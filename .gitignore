@@ -2,6 +2,7 @@ node_modules/
 dist/
 .astro/
 .wrangler/
+worker/types.d.ts
 .env
 .env.*
 .dev.vars

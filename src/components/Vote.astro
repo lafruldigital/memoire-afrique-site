@@ -1,0 +1,63 @@
+---
+import Verification from './Verification.astro';
+import { dateLongue } from '../donnees/episodes';
+import type { Vote } from '../donnees/votes';
+
+interface Props { vote: Vote; ouvert: boolean; cle: string | null }
+const { vote, ouvert, cle } = Astro.props;
+const fin = dateLongue(new Date(`${vote.fermeture}T00:00:00Z`));
+---
+
+<div class="vote" data-vote={vote.id} data-ouvert={ouvert ? '' : undefined}>
+  <h3>{vote.question}</h3>
+  <p class="quand">{ouvert ? `Vote ouvert jusqu’au ${fin}. Le résultat s’affiche après votre choix.` : `Vote terminé le ${fin}.`}</p>
+  {ouvert && cle && (
+    <form class="avec-js" novalidate>
+      <fieldset>
+        <legend class="hors-ecran">Votre choix</legend>
+        {vote.choix.map((c) => <label><input type="radio" name="choix" value={c.id} /><span>{c.titre}</span></label>)}
+      </fieldset>
+      <Verification cle={cle} action="vote" sombre />
+      <button class="etiquette-cousue" type="submit">Voter</button>
+      <p class="etat" role="status"></p>
+    </form>
+  )}
+  <div class="resultat" hidden>
+    <p class="total" role="status"></p>
+    <ol>
+      {vote.choix.map((c) => <li data-choix={c.id}><p><span class="sujet">{c.titre}</span> <span class="part"></span></p><span class="etoffe-vote" aria-hidden="true"><i></i></span></li>)}
+    </ol>
+    {ouvert && <button type="button" class="changer">Changer mon choix</button>}
+  </div>
+  <p class="sans-js">Le vote a besoin de JavaScript. Les sujets proposés : {vote.choix.map((c) => c.titre).join(' ; ')}.</p>
+</div>
+
+<script>
+  import '../scripts/vote';
+</script>
+
+<style>
+  h3 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.45rem, 1.25rem + 0.9vw, 1.9rem); line-height: 1.14; text-wrap: balance; }
+  .quand { margin: 0.6rem 0 1.25rem; color: var(--coton-doux); line-height: 1.4; }
+  form { position: relative; display: grid; gap: 1.1rem; justify-items: start; }
+  form[hidden], .resultat[hidden] { display: none; }
+  fieldset { display: grid; gap: 0.6rem; width: 100%; }
+  /* Chaque sujet est une bande dont les fils attendent d'être tissés. */
+  label { position: relative; display: block; padding-left: 3.4rem; cursor: pointer; background: linear-gradient(var(--encre), var(--encre)) 2.6rem 0 / 100% no-repeat, var(--chaine-libre) left center; outline: 1.5px dashed rgb(246 239 227 / 0.45); outline-offset: -1px; }
+  label span { display: flex; align-items: center; min-height: 3.5rem; padding: 0.6rem 0.9rem 0.6rem 0; line-height: 1.3; font-size: 1.1875rem; }
+  label input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  label:has(:checked) { background: linear-gradient(var(--encre), var(--encre)) 2.6rem 0 / 100% no-repeat, var(--trame), var(--indigo); outline: 2px solid var(--or); }
+  label:has(:focus-visible) { outline: 3px solid var(--or); outline-offset: 3px; }
+
+  .resultat ol { display: grid; gap: 1.1rem; margin-top: 0.9rem; }
+  .total { font-weight: 700; }
+  .resultat li p { display: flex; justify-content: space-between; gap: 1.25rem; line-height: 1.35; }
+  .part { flex: none; font-variant-numeric: tabular-nums; }
+  .etoffe-vote { display: block; height: 1.5rem; margin-top: 0.35rem; background: var(--chaine-libre) left center / auto 240px; outline: 1.5px dashed rgb(246 239 227 / 0.45); overflow: hidden; }
+  .etoffe-vote i { display: block; height: 100%; background: var(--trame), var(--indigo); border-right: 3px solid var(--coton); transform-origin: left; width: calc(var(--part, 0) * 100%); transition: width 600ms var(--tendre); }
+  .etoffe-vote i.nul { border: 0; }
+  .mien .sujet { font-weight: 700; color: var(--or); }
+  .mien .sujet::after { content: ' (votre choix)'; font-weight: 400; }
+  .mien .etoffe-vote i { background: var(--trame), var(--terre); }
+  .changer { min-height: 2.75rem; margin-top: 0.75rem; padding: 0; border: 0; background: none; color: var(--or); text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+</style>

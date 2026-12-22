@@ -11,6 +11,8 @@ const REGLES = [
   ['Texte de démonstration', 'il reste un texte de démonstration'],
   ['Maquette :', 'il reste une mention de la maquette'],
   ['adresse-a-completer.example', 'l’adresse du site n’est pas indiquée (variable ADRESSE_DU_SITE)'],
+  ['ouvre bientôt.', 'un formulaire est fermé : la clé publique de Turnstile manque (src/content/media/media.yaml)'],
+  ['1x00000000000000000000AA', 'la clé d’essai de Turnstile est encore présente'],
   ['/episodes/demonstration/', 'l’épisode de démonstration est encore présent'],
 ];
 const pages = readdirSync(DOSSIER, { recursive: true }).filter((f) => /\.(html|json|xml|txt)$/.test(f)).sort();
@@ -24,5 +26,13 @@ for (const p of pages.filter((x) => x.endsWith('.html'))) {
 }
 for (const [message, ou] of trouves) console.log(`• ${message} :\n    ${ou.length > 4 ? `${ou.length} pages, dont ${ou.slice(0, 3).join(', ')}` : ou.join(', ')}`);
 for (const [href, ou] of liens) console.log(`• lien sans page : ${href} (${ou.length} page${ou.length > 1 ? 's' : ''})`);
-if (trouves.length || liens.size) { console.log('\nLe site n’est pas prêt à être mis en ligne.'); process.exit(1); }
+const serveur = existsSync('wrangler.jsonc') ? readFileSync('wrangler.jsonc', 'utf8') : '';
+const reglages = [
+  ['00000000-0000-0000-0000-000000000000', 'la base de données n’est pas créée'],
+  ['"BREVO_LISTE": ""', 'la liste Brevo n’est pas indiquée'],
+  ['"BREVO_MODELE": ""', 'le modèle d’e-mail de confirmation Brevo n’est pas indiqué'],
+  ['"ACCES_EQUIPE": ""', 'l’accès à la page de gestion n’est pas réglé'],
+].filter(([motif]) => serveur.includes(motif));
+for (const [, message] of reglages) console.log(`• ${message} (wrangler.jsonc)`);
+if (trouves.length || liens.size || reglages.length) { console.log('\nLe site n’est pas prêt à être mis en ligne.'); process.exit(1); }
 console.log('Rien à compléter : le site peut être mis en ligne après votre accord.');

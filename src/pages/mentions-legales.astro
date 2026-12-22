@@ -4,7 +4,6 @@
 import Base from '../layouts/Base.astro';
 import Courriel from '../components/Courriel.astro';
 import Lecture from '../components/Lecture.astro';
-import { AVEC_DEMONSTRATION } from '../donnees/episodes';
 import { lireMedia } from '../donnees/media';
 
 const m = await lireMedia();
@@ -13,6 +12,8 @@ const sommaire = [
   { id: 'hebergeur', nom: 'Hébergeur' },
   { id: 'droits', nom: 'Textes, images et vidéos' },
   { id: 'donnees', nom: 'Vos données' },
+  { id: 'lettre', nom: 'La lettre' },
+  { id: 'propositions', nom: 'Propositions et votes' },
   { id: 'video', nom: 'Vidéos et cookies' },
   { id: 'vos-droits', nom: 'Vos droits' },
 ];
@@ -60,8 +61,22 @@ const sommaire = [
       <h3>Quand vous nous écrivez</h3>
       <p>Nous utilisons votre adresse e-mail et votre message pour vous répondre, rien d’autre. Nous les gardons le temps de traiter votre demande, puis un an au plus.</p>
       <h3>Vos réglages</h3>
-      <p>« Voir en liste » et « Arrêter les animations » sont retenus par votre navigateur, sur votre appareil. Ces choix ne nous sont pas envoyés.</p>
-      {AVEC_DEMONSTRATION && <p class="note">Maquette : la lettre d’information, les propositions de sujets et les votes seront décrits ici à l’étape 5, quand ils fonctionneront.</p>}
+      <p>« Voir en liste », « Arrêter les animations » et votre dernier vote sont retenus par votre navigateur, sur votre appareil. Ces choix ne nous sont pas envoyés.</p>
+    </section>
+
+    <section id="lettre">
+      <h2>La lettre</h2>
+      <p>Nous vous demandons votre adresse e-mail, pour vous envoyer un récit ou un mythe par semaine. Rien ne part sans votre accord : vous cochez la case, puis vous confirmez depuis l’e-mail reçu.</p>
+      <p>Votre adresse est confiée à Brevo, société française qui envoie la lettre pour nous. Elle ne sert à rien d’autre et n’est transmise à personne.</p>
+      <p>Chaque lettre contient un lien de désinscription, sans justification. Votre adresse est supprimée après votre désinscription. Au bout de trois ans, nous vous demandons si vous voulez continuer ; sans réponse, nous la supprimons.</p>
+    </section>
+
+    <section id="propositions">
+      <h2>Propositions et votes</h2>
+      <p>Une proposition contient votre sujet, votre question et votre source. Nous n’enregistrons ni votre nom, ni votre adresse e-mail, ni votre adresse IP : nous ne savons pas qui l’a écrite. Le fondateur la lit, elle n’est jamais publiée. Elle est effacée après un an, ou 30 jours après avoir été écartée.</p>
+      <p>Un vote contient votre choix et un numéro tiré au hasard, gardé dans votre navigateur. Il évite de compter deux fois le même appareil et change à chaque vote.</p>
+      <h3>Protection contre les robots</h3>
+      <p>Quand vous touchez à un formulaire, Turnstile, un service de Cloudflare, vérifie que vous n’êtes pas un robot. Il reçoit votre adresse IP et des informations techniques sur votre navigateur. C’est notre intérêt légitime : sans cela, les formulaires seraient inutilisables. Pour freiner les envois répétés, votre adresse IP sert aussi de compteur pendant une minute, sans être enregistrée.</p>
     </section>
 
     <section id="video">
@@ -85,6 +100,5 @@ const sommaire = [
   .fiche div { display: grid; gap: 0 1.5rem; padding: 0.7rem 0; border-top: 1px solid rgb(84 70 58 / 0.35); }
   .fiche dt { color: var(--encre-douce); }
   .fiche dd { font-weight: 700; }
-  .note { padding: 0.8rem 1rem; border: 2px dashed var(--terre); }
   @media (min-width: 48rem) { .fiche div { grid-template-columns: 15rem minmax(0, 1fr); } }
 </style>

@@ -15,8 +15,10 @@ Plan validé par le fondateur le 22 décembre 2026. Le cahier des charges reste 
 | Recherche | Écrite pour le site, dans le navigateur. Pagefind n'indexe que les pages existantes, donc pas les épisodes à venir, et ne comprend pas « XIVᵉ siècle ». |
 | Bibliothèques | Aucune dans les pages. d3-geo, topojson et world-atlas servent seulement à dessiner la carte (`npm run carte`). |
 | Hébergement | Cloudflare Workers. |
-| Lettre | Brevo, avec double confirmation. |
-| Propositions de sujets | Jamais affichées en public. Le fondateur choisit les sujets soumis au vote ; le résultat s'affiche après le vote. |
+| Lettre | Brevo, avec double confirmation. L'adresse n'est jamais enregistrée chez nous. |
+| Propositions de sujets | Jamais affichées en public, sans nom ni e-mail. Le fondateur choisit les sujets soumis au vote ; le résultat s'affiche après le vote. |
+| Un vote par personne | Un numéro au hasard gardé dans le navigateur, plus Turnstile. Pas de blocage par adresse IP : sur mobile, de nombreux visiteurs partagent la même. Le vote guide le choix, il ne le remplace pas. |
+| Page de gestion | Protégée par Cloudflare Access, fermée par défaut. |
 | Quiz | Questions tirées des fiches, validées par le fondateur, ouvert à partir de 5 questions sur des épisodes publiés. |
 | Statistiques | Cloudflare Web Analytics, après accord. |
 | Images BnF / Gallica | À éviter. |

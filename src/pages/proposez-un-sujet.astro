@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro';
+import Verification from '../components/Verification.astro';
+import Vote from '../components/Vote.astro';
+import { cleTurnstile } from '../donnees/turnstile';
+import { voteAMontrer } from '../donnees/votes';
+
+const cle = await cleTurnstile();
+const courant = await voteAMontrer();
+---
+
+<Base titre="Proposez un sujet · Mémoire d’Afrique" description="Proposez un sujet d’épisode à Mémoire d’Afrique et votez pour le prochain.">
+  <header class="tete">
+    <h1 class="titre-page">Proposez un sujet</h1>
+    <p>Un royaume, une personne, un lieu, une idée reçue à vérifier : dites-nous ce que vous aimeriez voir.</p>
+    {courant?.ouvert && <p class="vers-vote"><a href="#vote">Voter pour le prochain sujet</a></p>}
+  </header>
+  <div class="deux">
+    <section class="coton proposition" aria-labelledby="titre-proposition">
+      <h2 id="titre-proposition" class="titre-section">Votre proposition</h2>
+      {!cle ? <p>Ce formulaire ouvre bientôt.</p> : (
+        <>
+          <form class="avec-js" data-proposition novalidate>
+            <div>
+              <label for="sujet">Votre sujet</label>
+              <input id="sujet" name="sujet" maxlength="200" autocomplete="off" required data-vide="Écrivez votre sujet en quelques mots." aria-describedby="erreur-sujet" />
+              <p class="erreur" id="erreur-sujet" data-erreur="sujet"></p>
+            </div>
+            <div>
+              <label for="details">Votre question <span>(facultatif)</span></label>
+              <textarea id="details" name="details" rows="5" maxlength="1500" aria-describedby="aide-details erreur-details"></textarea>
+              <p class="aide" id="aide-details">Ce que vous voulez savoir, ou l’idée reçue à vérifier.</p>
+              <p class="erreur" id="erreur-details" data-erreur="details"></p>
+            </div>
+            <div>
+              <label for="source">Une source ou un lien <span>(facultatif)</span></label>
+              <input id="source" name="source" maxlength="500" autocomplete="off" aria-describedby="erreur-source" />
+              <p class="erreur" id="erreur-source" data-erreur="source"></p>
+            </div>
+            <Verification cle={cle} action="proposition" />
+            <p class="aide">Les propositions sont lues par le fondateur et ne sont jamais publiées. N’écrivez ni votre nom ni votre adresse : nous n’en avons pas besoin, et nous ne pouvons pas répondre à chacun. <a href="/mentions-legales/#propositions">Vos données</a></p>
+            <button class="etiquette-cousue etiquette-cousue--sombre" type="submit">Envoyer la proposition</button>
+            <p class="etat" role="status"></p>
+          </form>
+          <div class="recu" tabindex="-1" hidden>
+            <p></p>
+            <button type="button" class="etiquette-cousue etiquette-cousue--sombre">Proposer un autre sujet</button>
+          </div>
+          <p class="sans-js">Ce formulaire a besoin de JavaScript. Vous pouvez aussi nous écrire : l’adresse est sur la page <a href="/a-propos/#contact">À propos et contact</a>.</p>
+        </>
+      )}
+    </section>
+    <section id="vote" class="cote-vote" aria-labelledby="titre-vote" data-serie="empires-oublies">
+      <h2 id="titre-vote" class="titre-section">Votez pour le prochain sujet</h2>
+      {courant ? <Vote vote={courant.vote} ouvert={courant.ouvert} cle={cle} /> : <p>Aucun vote en ce moment. Le fondateur choisit les sujets soumis au vote, souvent parmi vos propositions.</p>}
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { brancher } from '../scripts/envoi';
+  const form = document.querySelector<HTMLFormElement>('[data-proposition]');
+  if (form) {
+    const recu = document.querySelector<HTMLElement>('.proposition .recu')!;
+    const lire = (n: string) => form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name=${n}]`)!.value;
+    brancher<{ message: string }>(form, {
+      adresse: '/api/propositions',
+      donnees: () => ({ sujet: lire('sujet'), details: lire('details'), source: lire('source') }),
+      reussi: ({ message }) => {
+        recu.querySelector('p')!.textContent = message;
+        recu.hidden = false;
+        form.hidden = true;
+        form.reset();
+        recu.focus();
+      },
+    });
+    recu.querySelector('button')!.addEventListener('click', () => { recu.hidden = true; form.hidden = false; form.querySelector<HTMLInputElement>('#sujet')!.focus(); });
+  }
+</script>
+
+<style>
+  .tete { padding: 1.5rem var(--marge) 2.25rem; background: var(--couture-h) repeat-x left bottom; }
+  h1 { font-size: clamp(2.2rem, 1.5rem + 3.2vw, 4rem); }
+  .tete p { max-width: 38rem; margin-top: 0.7rem; font-size: 1.1875rem; line-height: 1.42; text-wrap: pretty; }
+  .tete .vers-vote { margin-top: 0.35rem; }
+  .vers-vote a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .proposition { padding: 2rem var(--marge) 2.75rem; }
+  .cote-vote { padding: 2.25rem var(--marge) 3.5rem; scroll-margin-top: 3.5rem; }
+  h2 { margin-bottom: 1.1rem; }
+  form { position: relative; display: grid; gap: 1.25rem; max-width: 40rem; justify-items: start; }
+  form > div:not(.piege) { width: 100%; }
+  form[hidden], .recu[hidden] { display: none; }
+  label { display: block; font-weight: 700; margin-bottom: 0.35rem; }
+  label span { font-weight: 400; }
+  input:not([tabindex='-1']), textarea { width: 100%; min-height: 3.25rem; padding: 0.65rem 0.9rem; background: #fffdf8; color: var(--encre); border: 2px solid var(--encre); border-radius: 1px; }
+  textarea { display: block; resize: vertical; line-height: 1.45; }
+  [aria-invalid] { border-color: var(--terre) !important; border-width: 3px !important; }
+  .aide { color: var(--encre-douce); line-height: 1.4; max-width: 38rem; }
+  div > .aide, .erreur { margin-top: 0.35rem; }
+  .recu { display: grid; gap: 1.25rem; justify-items: start; }
+  .recu p { font-size: 1.3125rem; line-height: 1.4; }
+  @media (min-width: 64rem) {
+    .tete { padding-block: 2.5rem 2.75rem; }
+    .deux { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .proposition { padding-block: 2.75rem 4.5rem; }
+    .cote-vote { padding: 3.25rem var(--marge) 4.5rem 3.5rem; scroll-margin-top: 4.25rem; }
+  }
+</style>

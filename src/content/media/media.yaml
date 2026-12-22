@@ -19,6 +19,9 @@ reseaux:
   instagram: "[À COMPLÉTER]"
   facebook: "[À COMPLÉTER]"
 
+# Clé publique de Turnstile, la protection anti-robot des formulaires. Sans elle, les formulaires restent fermés.
+turnstile:
+
 hebergeur:
   nom: "Cloudflare, Inc."
   adresse: "101 Townsend Street, San Francisco, CA 94107, États-Unis"

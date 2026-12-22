@@ -11,8 +11,10 @@ interface Props {
   description: string;
   /** Page d'accueil : autorise l'animation A1. */
   accueil?: boolean;
+  /** Page à ne pas montrer dans les moteurs de recherche. */
+  cachee?: boolean;
 }
-const { titre, description, accueil = false } = Astro.props;
+const { titre, description, accueil = false, cachee = false } = Astro.props;
 const canonique = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -26,7 +28,7 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
     <link rel="canonical" href={canonique} />
     <link rel="icon" href="/sceau.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#1A1410" />
-    {AVEC_DEMONSTRATION && <meta name="robots" content="noindex" />}
+    {(AVEC_DEMONSTRATION || cachee) && <meta name="robots" content="noindex" />}
     <link rel="preload" href="/polices/gentium-plus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/polices/ojuju-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
     {/* Avant l'affichage : prépare A1 (une fois par session) et A4 (carreau vers en-tête). */}

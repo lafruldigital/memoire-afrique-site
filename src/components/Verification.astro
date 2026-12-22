@@ -1,0 +1,15 @@
+---
+// Protection contre les robots : un champ piège invisible, et Turnstile, chargé seulement quand on touche au formulaire.
+interface Props { cle: string; action: string; sombre?: boolean }
+const { cle, action, sombre = false } = Astro.props;
+---
+
+<div class="piege" aria-hidden="true">
+  <label>Ne remplissez pas ce champ <input name="site_web" tabindex="-1" autocomplete="off" /></label>
+</div>
+<div class="verification" data-cle={cle} data-action={action} data-theme={sombre ? 'dark' : 'light'}></div>
+
+<style>
+  .piege { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .verification:empty { display: none; }
+</style>

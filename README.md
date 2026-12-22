@@ -51,6 +51,17 @@ Le site refuse de se construire, avec un message en français qui donne le fichi
 - l'adresse TikTok est l'adresse courte : il faut la longue, avec `/video/` et des chiffres ;
 - deux épisodes d'une même série portent le même numéro.
 
+## Ouvrir un vote
+
+1. Dans `src/content/votes/`, copiez `demonstration.yaml` sous un autre nom, par exemple `janvier-2027.yaml`, et supprimez la ligne `demonstration: true`.
+2. Écrivez la question, les dates et deux à six sujets. Le vote ouvre et ferme à minuit, heure de Paris.
+
+Un seul vote peut être ouvert à la fois. Le résultat s'affiche après le choix du visiteur, puis pour tout le monde une fois le vote terminé.
+
+## Lire les propositions
+
+Les propositions n'apparaissent jamais sur le site. Vous les lisez, les retenez ou les écartez à l'adresse `/gestion/`, réservée à votre compte. Les propositions écartées sont effacées après 30 jours, les autres après un an.
+
 ## Remplir les informations du média
 
 Votre nom, votre adresse, l'e-mail de contact et les liens des réseaux sont dans un seul fichier : `src/content/media/media.yaml`. Remplacez chaque « [À COMPLÉTER] » : le pied de page et les pages À propos, Partenariats, Sources et Mentions légales se mettent à jour.
@@ -68,7 +79,9 @@ npm run dev
 
 L'adresse s'affiche dans le terminal. Cette version montre aussi l'épisode de démonstration et trois essais avec 48 épisodes fictifs : `/essai/toile-48/`, `/essai/frise-48/` et `/essai/carte-48/`.
 
-`npm run build` construit la vraie version dans `dist/`, sans démonstration. `npm test` vérifie la recherche.
+`npm run build` construit la vraie version dans `dist/`, sans démonstration. `npm test` vérifie la recherche et `npm run test:serveur` vérifie la lettre, les propositions et les votes, avec de faux services : rien n'est envoyé.
+
+Pour essayer les formulaires, copiez `.dev.vars.exemple` en `.dev.vars`, puis lancez `npm run maquette`.
 
 ## Où se trouve quoi
 
@@ -76,6 +89,9 @@ L'adresse s'affiche dans le terminal. Cette version montre aussi l'épisode de d
 | --- | --- |
 | `src/content/episodes/` | un fichier par épisode, et leurs images dans `images/` |
 | `src/content/series/` | un fichier par série |
+| `src/content/votes/` | un fichier par vote |
+| `worker/` | serveur : lettre, propositions, votes, page de gestion |
+| `migrations/` | structure de la base de données |
 | `src/content/media/` | nom, adresse, contact et réseaux du média |
 | `src/pages/` | textes des pages Sources, À propos, Partenariats et Mentions légales |
 | `src/assets/` | textures et motifs provisoires ; pour les remplacer, voir `src/assets/LISEZMOI.md` |

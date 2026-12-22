@@ -125,8 +125,24 @@ const media = defineCollection({
     siret: nombreOuVide,
     email: texte('email').refine((v) => v === aVenir || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), '« email » n’est pas une adresse e-mail.'),
     reseaux: champs({ tiktok: lien, instagram: lien, facebook: lien }),
+    turnstile: texteOuVide,
     hebergeur: champs({ nom: texte('hebergeur › nom'), adresse: texte('hebergeur › adresse'), telephone: texte('hebergeur › telephone'), site: lien }),
   }),
 });
 
-export const collections = { episodes, series, media };
+// Un vote = un fichier. Le fondateur choisit les sujets.
+const jour = (champ: string) => z.coerce.date({ error: `« ${champ} » doit s’écrire 2027-01-10.` }).transform((d) => d.toISOString().slice(0, 10));
+const votes = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/votes' }),
+  schema: champs({
+    question: texte('question'),
+    ouverture: jour('ouverture'),
+    fermeture: jour('fermeture'),
+    choix: z.array(champs({ id: z.string().regex(/^[a-z0-9-]{1,40}$/, '« choix › id » : lettres minuscules sans accent, chiffres et tirets.'), titre: texte('choix › titre') }))
+      .min(2, 'un vote a besoin d’au moins deux sujets.').max(6, 'six sujets au plus, pour rester lisible.')
+      .refine((c) => new Set(c.map((x) => x.id)).size === c.length, 'deux sujets portent le même « id ».'),
+    demonstration: z.boolean().default(false),
+  }).refine((v) => v.ouverture <= v.fermeture, 'le vote ferme avant d’ouvrir.'),
+});
+
+export const collections = { episodes, series, media, votes };

@@ -1,0 +1,9 @@
+# Vote FICTIF, visible sur la maquette seulement. Modèle à copier pour un vrai vote.
+question: "Quel sujet fictif voulez-vous voir en premier ?"
+ouverture: 2026-12-01
+fermeture: 2027-12-31     # dernier jour inclus, heure de Paris
+choix:
+  - { id: sujet-a, titre: "Sujet fictif A" }
+  - { id: sujet-b, titre: "Sujet fictif B, avec un titre un peu plus long" }
+  - { id: sujet-c, titre: "Sujet fictif C" }
+demonstration: true

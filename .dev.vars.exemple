@@ -1,0 +1,4 @@
+# Clé d'essai publique de Cloudflare Turnstile : elle accepte tout. Ne sert qu'en local.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+# Laissez vide pour voir le message « La lettre n'est pas encore ouverte ».
+BREVO_CLE=

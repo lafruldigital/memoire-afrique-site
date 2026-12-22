@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import Inscription from '../../components/Inscription.astro';
+import TetePage from '../../components/TetePage.astro';
+---
+
+<Base titre="La lettre de la semaine · Mémoire d’Afrique" description="Un récit ou un mythe par semaine, par e-mail, avec ses sources.">
+  <TetePage titre="La lettre de la semaine">Un récit ou un mythe par semaine, par e-mail. Vous confirmez votre adresse avant de recevoir quoi que ce soit, et chaque lettre contient un lien pour vous désinscrire en un clic.</TetePage>
+  <div class="page-lettre"><Inscription titre={false} /></div>
+</Base>
+
+<style>
+  .page-lettre :global(.inscription) { padding-top: 0.5rem; padding-bottom: 4rem; }
+</style>
