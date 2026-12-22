@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Quiz from '../components/Quiz.astro';
+import TetePage from '../components/TetePage.astro';
+import { lireQuestions, MINIMUM } from '../donnees/quiz';
+
+const questions = await lireQuestions();
+const ouvert = questions.length >= MINIMUM;
+const adresse = new URL('/quiz/', Astro.site).href;
+---
+
+<Base titre="Quiz : mythe ou réalité ? · Mémoire d’Afrique" description="Mythe, réalité ou plus compliqué ? Testez-vous sur l’histoire de l’Afrique, avec une explication et une source pour chaque réponse." cachee={!ouvert}>
+  {ouvert ? (
+    <>
+      <TetePage titre="Mythe ou réalité ?">Une affirmation, trois réponses possibles. Chaque réponse est expliquée, avec sa source.</TetePage>
+      <Quiz questions={questions} adresse={adresse} />
+    </>
+  ) : (
+    <>
+      <TetePage titre="Mythe ou réalité ?">Le quiz s’ouvrira avec les premiers épisodes : chaque question viendra d’un épisode publié.</TetePage>
+      <p style="padding: 0 var(--marge) 5rem"><a class="etiquette-cousue" href="/series/mythe-ou-realite/">Voir la série</a></p>
+    </>
+  )}
+</Base>

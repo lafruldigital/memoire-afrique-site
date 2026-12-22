@@ -1,0 +1,101 @@
+---
+import { VERDICTS } from '../donnees/episodes';
+import { PARTIE, type Question } from '../donnees/quiz';
+
+interface Props { questions: Question[]; adresse: string }
+const { questions, adresse } = Astro.props;
+const ordre = ['mythe', 'plus-complique', 'realite'] as const;
+const brouillons = questions.filter((q) => q.aValider).length;
+---
+
+<div class="quiz" data-partie={PARTIE} data-adresse={adresse} data-serie="mythe-ou-realite">
+  {brouillons > 0 && <p class="maquette">Maquette : {brouillons} question{brouillons > 1 ? 's' : ''} à valider par le fondateur avant publication.</p>}
+  <div class="fil-score avec-js" aria-hidden="true"></div>
+  <p class="avancement avec-js" role="status"></p>
+  <ol class="questions">
+    {questions.map((q) => (
+      <li class="question" data-id={q.id} data-reponse={q.reponse}>
+        <div class="etoffe-question"><h2 tabindex="-1">{q.affirmation}</h2></div>
+        <div class="choix avec-js" role="group" aria-label="Votre réponse">
+          {ordre.map((r) => <button type="button" data-choix={r}>{VERDICTS[r]}</button>)}
+        </div>
+        <details>
+          <summary>Voir la réponse</summary>
+          <div class="reponse">
+            <p class="bilan avec-js"></p>
+            <p class="tampon"><span class="hors-ecran">Réponse : </span>{VERDICTS[q.reponse]}</p>
+            <p class="explication">{q.explication}</p>
+            <p class="sources">Sources : {q.sources.map((s, i) => <>{i > 0 && ' ; '}{s.url ? <a href={s.url} rel="noopener">{s.titre}</a> : s.titre}</>)}.</p>
+            {q.episode && <p><a href={q.episode.adresse}>Voir l’épisode {q.episode.titre}</a></p>}
+          </div>
+        </details>
+        <button type="button" class="etiquette-cousue suivante avec-js" hidden>Question suivante</button>
+      </li>
+    ))}
+  </ol>
+  <section class="fin" hidden aria-labelledby="titre-fin">
+    <h2 id="titre-fin" class="titre-page" tabindex="-1"></h2>
+    <p class="mot-fin"></p>
+    <div class="gestes">
+      <a class="etiquette-cousue whatsapp" rel="noopener" href="https://wa.me/">Partager sur WhatsApp</a>
+      <button type="button" class="etiquette-cousue copier">Copier mon score</button>
+      <button type="button" class="recommencer">Rejouer</button>
+    </div>
+    <p class="etat" role="status"></p>
+  </section>
+</div>
+
+<script>
+  import '../scripts/quiz';
+</script>
+
+<style>
+  .quiz { padding: 0 var(--marge) 4rem; max-width: 62rem; }
+  .maquette { margin-bottom: 1rem; padding: 0.7rem 1rem; border: 2px dashed var(--or); }
+  /* Le score se noue sur un fil, question après question. */
+  .fil-score { display: flex; align-items: center; justify-content: space-between; max-width: 34rem; height: 1.6rem; background: repeating-linear-gradient(115deg, var(--or) 0 5px, #b57f1a 5px 6.5px) center / 100% 5px no-repeat; }
+  .fil-score :global(i) { width: 1.15rem; height: 1.15rem; border-radius: 50%; background: var(--encre); border: 2px solid var(--coton-doux); transition: scale 200ms var(--tendre); }
+  .fil-score :global(i.ici) { border-color: var(--or); border-width: 4px; scale: 1.15; }
+  .fil-score :global(i.juste) { background: var(--or); border-color: var(--coton); }
+  .fil-score :global(i.faux) { background: var(--terre); border-color: var(--coton); }
+  .avancement { margin: 0.6rem 0 1rem; color: var(--coton-doux); }
+
+  .question { margin-bottom: 2.5rem; }
+  .question[hidden], .suivante[hidden], .fin[hidden], .choix[hidden] { display: none; }
+  .etoffe-question { display: grid; align-items: center; min-height: 11rem; padding: 1.6rem 1.25rem; background: var(--couture-h) repeat-x left top, var(--couture-h) repeat-x left bottom, var(--trame), var(--bande); }
+  .etoffe-question h2 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.7rem, 1.25rem + 2.2vw, 3rem); line-height: 1.12; text-wrap: balance; }
+  h2:focus-visible { outline: none; }
+
+  .choix { display: grid; gap: 0.6rem; margin-top: 1rem; }
+  .choix button { min-height: 3.5rem; padding: 0.6rem 1rem; border: 2px solid var(--coton); border-radius: 1px; background: none; color: var(--coton); font-weight: 700; font-size: 1.1875rem; cursor: pointer; }
+  .choix button:hover:not([aria-disabled]) { background: var(--coton); color: var(--encre); }
+  .choix button[aria-disabled] { opacity: 1; cursor: default; border-color: rgb(246 239 227 / 0.35); color: var(--coton-doux); }
+  .choix button.bonne { background: var(--or); border-color: var(--or); color: var(--encre); }
+  .choix button.choisie:not(.bonne) { background: var(--terre); border-color: var(--coton); color: var(--coton); }
+
+  details { margin-top: 1rem; }
+  summary { min-height: 2.75rem; display: flex; align-items: center; color: var(--or); cursor: pointer; text-decoration: underline; }
+  :global(.js) summary { display: none; }
+  .reponse { display: grid; gap: 0.7rem; justify-items: start; padding-top: 0.5rem; }
+  .bilan { font-weight: 700; font-size: 1.25rem; }
+  .tampon { padding: 0.45rem 1rem 0.55rem; border: 3px solid var(--coton); outline: 1.5px dashed var(--coton); outline-offset: -8px; rotate: -1.5deg; background: var(--terre); font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.6rem; line-height: 1.2; }
+  .explication { max-width: 40rem; font-size: 1.1875rem; line-height: 1.5; text-wrap: pretty; }
+  .sources { max-width: 44rem; color: var(--coton-doux); line-height: 1.45; }
+  .suivante { margin-top: 1.1rem; scroll-margin-bottom: 1.25rem; }
+
+  .fin { padding-top: 1.75rem; }
+  .fin h2 { font-size: clamp(2.3rem, 1.6rem + 3.4vw, 4.25rem); }
+  .mot-fin { max-width: 34rem; margin: 0.7rem 0 1.4rem; font-size: 1.1875rem; }
+  .gestes { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: center; }
+  .recommencer { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--or); text-decoration: underline; cursor: pointer; }
+  .fin .etat { margin-top: 0.75rem; }
+
+  @media (min-width: 48rem) {
+    .etoffe-question { min-height: 15rem; padding: 2.25rem 2.5rem; }
+    .choix { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) details[open] .tampon { animation: tamponner 220ms var(--tendre) both; }
+  }
+  @keyframes tamponner { from { opacity: 0; scale: 1.35; } to { opacity: 1; scale: 1; } }
+</style>

@@ -145,4 +145,37 @@ const votes = defineCollection({
   }).refine((v) => v.ouverture <= v.fermeture, 'le vote ferme avant d’ouvrir.'),
 });
 
-export const collections = { episodes, series, media, votes };
+// Le quiz : des affirmations tirées des épisodes, validées une à une par le fondateur.
+const ouiNon = z.union([z.boolean(), z.enum(['oui', 'non'])], { error: '« valide » doit être oui ou non.' }).transform((v) => v === true || v === 'oui');
+const quiz = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/quiz' }),
+  schema: champs({
+    demonstration: z.boolean().default(false),
+    questions: z.array(champs({
+      id: z.string().regex(/^[a-z0-9-]{1,60}$/, '« id » : lettres minuscules sans accent, chiffres et tirets.'),
+      episode: texte('episode'),
+      affirmation: texte('affirmation').max(140, '« affirmation » : 140 caractères au plus.'),
+      reponse: z.enum(['mythe', 'realite', 'plus-complique'], { error: '« reponse » doit être mythe, realite ou plus-complique.' }),
+      explication: texte('explication').max(420, '« explication » : 420 caractères au plus.'),
+      sources: z.array(champs({ titre: texte('sources › titre'), url: adresse })).min(1, 'chaque question a besoin d’au moins une source.'),
+      valide: ouiNon.default(false),
+    })),
+  }),
+});
+
+// Une mise en avant sur l'accueil, programmée entre deux dates.
+const misesEnAvant = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/mises-en-avant' }),
+  schema: champs({
+    titre: texte('titre'),
+    texte: texte('texte'),
+    du: jour('du'),
+    au: jour('au'),
+    lien: z.string().regex(/^(\/|https:\/\/)/, '« lien » commence par / pour une page du site, ou par https://').nullish().transform((v) => v || null),
+    libelle: texteOuVide,
+    brouillon: ouiNon.default(false),
+    demonstration: z.boolean().default(false),
+  }).refine((m) => m.du <= m.au, 'la mise en avant finit avant de commencer.').refine((m) => !m.lien || m.libelle, 'écrivez aussi « libelle », le texte du lien.'),
+});
+
+export const collections = { episodes, series, media, votes, quiz, misesEnAvant };

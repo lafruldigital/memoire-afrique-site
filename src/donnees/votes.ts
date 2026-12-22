@@ -3,7 +3,7 @@ import { AVEC_DEMONSTRATION } from './episodes';
 
 export interface Vote { id: string; question: string; ouverture: string; fermeture: string; choix: { id: string; titre: string }[] }
 
-const jourParis = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(d);
+export const jourParis = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(d);
 
 /** Les votes ouverts, terminés, ou qui ouvrent demain. Un vote plus lointain reste secret. */
 export async function lireVotes(): Promise<Vote[]> {

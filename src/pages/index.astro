@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Toile from '../components/Toile.astro';
+import MiseEnAvant from '../components/MiseEnAvant.astro';
 import DernierEpisode from '../components/DernierEpisode.astro';
 import { lireEpisodes, lireSeries, versCarreau } from '../donnees/episodes';
 
@@ -11,6 +12,7 @@ const dernier = carreaux.find((c) => c.adresse);
 ---
 
 <Base accueil titre="Mémoire d’Afrique : l’histoire de l’Afrique et de ses diasporas, sources à l’appui" description="L’histoire de l’Afrique, de ses îles et de ses diasporas, racontée en vidéos courtes. Chaque épisode est publié avec son résumé et ses sources.">
+  <MiseEnAvant />
   <div class="accueil">
     <div class="une">
       <h1 class="titre-page">Mémoire d’Afrique</h1>

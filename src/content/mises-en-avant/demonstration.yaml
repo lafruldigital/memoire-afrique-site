@@ -1,0 +1,8 @@
+# Mise en avant FICTIVE, visible sur la maquette seulement. Modèle à copier.
+titre: "Mise en avant de démonstration"
+texte: "Texte de démonstration : une phrase, pour une date importante."
+du: 2026-12-01
+au: 2027-12-31      # dernier jour inclus, heure de Paris
+lien: /series/      # facultatif : une page du site, ou une adresse https://
+libelle: "Voir les séries"
+demonstration: true

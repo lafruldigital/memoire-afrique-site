@@ -2,6 +2,7 @@
 import '../../styles/toile.css';
 import Base from '../../layouts/Base.astro';
 import Carreau from '../../components/Carreau.astro';
+import { quizOuvert } from '../../donnees/quiz';
 import { lireEpisodes, lireSeries, motifPour, typo, versCarreau, type Episode, type Serie } from '../../donnees/episodes';
 
 export async function getStaticPaths() {
@@ -15,6 +16,7 @@ export async function getStaticPaths() {
 interface Props { serie: Serie; autres: Serie[]; episodes: Episode[] }
 const { serie, autres, episodes } = Astro.props;
 const nom = typo(serie.data.nom);
+const quiz = serie.data.idee_recue && (await quizOuvert());
 ---
 
 <Base titre={`${nom} · Mémoire d’Afrique`} description={`${nom} : ${typo(serie.data.presentation)}`}>
@@ -25,6 +27,13 @@ const nom = typo(serie.data.nom);
       <p>{typo(serie.data.presentation)}</p>
     </div>
   </header>
+  {quiz && (
+    <section class="vers-quiz" aria-labelledby="titre-quiz">
+      <h2 id="titre-quiz" class="titre-section">Testez-vous</h2>
+      <p>Dix affirmations au plus : mythe, réalité, ou plus compliqué ? Sans compte, avec une source pour chaque réponse.</p>
+      <a class="etiquette-cousue" href="/quiz/">Commencer le quiz</a>
+    </section>
+  )}
   <section class="episodes" aria-labelledby="titre-episodes">
     <h2 id="titre-episodes" class="titre-section">Les épisodes, dans l’ordre</h2>
     {episodes.length === 0
@@ -39,6 +48,9 @@ const nom = typo(serie.data.nom);
   .motif-serie { height: 7.5rem; background-repeat: repeat-x; background-position: center; background-size: auto 100%; }
   .mots { padding: 1.1rem var(--marge) 1.6rem; font-size: 1.1875rem; }
   h1 { font-size: clamp(2.2rem, 1.5rem + 3.4vw, 4rem); margin-bottom: 0.5rem; }
+  .vers-quiz { display: grid; gap: 0.7rem; justify-items: start; padding: 1.75rem var(--marge) 1.9rem; background: var(--couture-h) repeat-x left bottom; }
+  .vers-quiz p { max-width: 38rem; }
+  .vers-quiz a { margin-top: 0.4rem; }
   .episodes { padding: 1.75rem var(--marge) 4rem; }
   .episodes h2 { margin-bottom: 1.25rem; }
   .autres { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-top: 2rem; }

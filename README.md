@@ -51,6 +51,18 @@ Le site refuse de se construire, avec un message en français qui donne le fichi
 - l'adresse TikTok est l'adresse courte : il faut la longue, avec `/video/` et des chiffres ;
 - deux épisodes d'une même série portent le même numéro.
 
+## Ajouter des questions au quiz
+
+Les questions sont dans `src/content/quiz/`. Copiez le modèle de `demonstration.yaml` dans un autre fichier, sans la ligne `demonstration: true`.
+
+- Chaque question a une affirmation, une réponse (`mythe`, `realite` ou `plus-complique`), une explication et au moins une source.
+- Elle paraît seulement si vous avez écrit `valide: oui` et si son épisode est publié.
+- Le quiz ouvre à partir de cinq questions. Une partie en compte dix au plus, tirées au hasard.
+
+## Mettre une date en avant sur l'accueil
+
+Dans `src/content/mises-en-avant/`, un fichier donne le titre, le texte, les dates et un lien. Trois brouillons sont prêts pour 2027 : 10 mai, 25 mai et 23 août. Écrivez le texte, puis effacez la ligne `brouillon: oui`.
+
 ## Ouvrir un vote
 
 1. Dans `src/content/votes/`, copiez `demonstration.yaml` sous un autre nom, par exemple `janvier-2027.yaml`, et supprimez la ligne `demonstration: true`.
@@ -90,6 +102,8 @@ Pour essayer les formulaires, copiez `.dev.vars.exemple` en `.dev.vars`, puis la
 | `src/content/episodes/` | un fichier par épisode, et leurs images dans `images/` |
 | `src/content/series/` | un fichier par série |
 | `src/content/votes/` | un fichier par vote |
+| `src/content/quiz/` | questions du quiz |
+| `src/content/mises-en-avant/` | annonces datées sur l'accueil |
 | `worker/` | serveur : lettre, propositions, votes, page de gestion |
 | `migrations/` | structure de la base de données |
 | `src/content/media/` | nom, adresse, contact et réseaux du média |

@@ -1,0 +1,28 @@
+---
+import { lireMisesEnAvant } from '../donnees/mises-en-avant';
+const liste = await lireMisesEnAvant();
+---
+
+{liste.map((m) => (
+  <aside class="mise-en-avant" data-du={m.du} data-au={m.au} hidden={!m.active} aria-label={m.titre}>
+    <p class="titre">{m.titre}</p>
+    <p>{m.texte} {m.lien && <a href={m.lien}>{m.libelle}</a>}</p>
+  </aside>
+))}
+{liste.length > 0 && (
+  <script is:inline>
+    {
+      const jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+      for (const m of document.querySelectorAll('.mise-en-avant')) m.hidden = jour < m.dataset.du || jour > m.dataset.au;
+    }
+  </script>
+)}
+
+<style>
+  .mise-en-avant { padding: 0.9rem var(--marge) 1rem; background: var(--or); color: var(--encre); line-height: 1.4; }
+  .mise-en-avant[hidden] { display: none; }
+  .titre { font-weight: 700; font-size: 1.1875rem; }
+  a { display: inline-block; padding-block: 0.15rem; color: var(--encre); font-weight: 700; }
+  a:focus-visible { outline-color: var(--encre); }
+  @media (min-width: 64rem) { .mise-en-avant { display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-items: baseline; } }
+</style>

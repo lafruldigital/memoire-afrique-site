@@ -1,0 +1,76 @@
+# Questions FICTIVES, visibles sur la maquette seulement. Modèle à copier.
+# reponse : mythe | realite | plus-complique
+demonstration: true
+questions:
+  - id: demonstration-1
+    episode: demonstration
+    affirmation: "Affirmation fictive et fausse, numéro 1"
+    reponse: mythe
+    explication: "Texte de démonstration : deux ou trois phrases qui expliquent la réponse, avec le fait vérifié."
+    sources:
+      - { titre: "Source de démonstration", url: "https://example.org/source" }
+    valide: oui
+  - id: demonstration-2
+    episode: demonstration
+    affirmation: "Affirmation fictive et vraie, numéro 2"
+    reponse: realite
+    explication: "Texte de démonstration : deux ou trois phrases qui expliquent la réponse, avec le fait vérifié."
+    sources:
+      - { titre: "Source de démonstration", url: "https://example.org/source" }
+    valide: oui
+  - id: demonstration-3
+    episode: demonstration
+    affirmation: "Affirmation fictive et nuancée, numéro 3"
+    reponse: plus-complique
+    explication: "Texte de démonstration : deux ou trois phrases qui expliquent la réponse, avec le fait vérifié."
+    sources:
+      - { titre: "Source de démonstration", url: "https://example.org/source" }
+    valide: oui
+  - id: demonstration-4
+    episode: demonstration
+    affirmation: "Affirmation fictive et fausse, numéro 4"
+    reponse: mythe
+    explication: "Texte de démonstration : deux ou trois phrases qui expliquent la réponse, avec le fait vérifié."
+    sources:
+      - { titre: "Source de démonstration", url: "https://example.org/source" }
+    valide: oui
+  - id: demonstration-5
+    episode: demonstration
+    affirmation: "Affirmation fictive et vraie, numéro 5"
+    reponse: realite
+    explication: "Texte de démonstration : deux ou trois phrases qui expliquent la réponse, avec le fait vérifié."
+    sources:
+      - { titre: "Source de démonstration", url: "https://example.org/source" }
+    valide: oui
+  - id: demonstration-6
+    episode: demonstration
+    affirmation: "Affirmation fictive et nuancée, numéro 6"
+    reponse: plus-complique
+    explication: "Texte de démonstration : deux ou trois phrases qui expliquent la réponse, avec le fait vérifié."
+    sources:
+      - { titre: "Source de démonstration", url: "https://example.org/source" }
+    valide: oui
+  - id: demonstration-7
+    episode: demonstration
+    affirmation: "Affirmation fictive et fausse, numéro 7"
+    reponse: mythe
+    explication: "Texte de démonstration : deux ou trois phrases qui expliquent la réponse, avec le fait vérifié."
+    sources:
+      - { titre: "Source de démonstration", url: "https://example.org/source" }
+    valide: oui
+  - id: demonstration-8
+    episode: demonstration
+    affirmation: "Affirmation fictive et vraie, numéro 8"
+    reponse: realite
+    explication: "Texte de démonstration : deux ou trois phrases qui expliquent la réponse, avec le fait vérifié."
+    sources:
+      - { titre: "Source de démonstration", url: "https://example.org/source" }
+    valide: oui
+  - id: demonstration-9
+    episode: demonstration
+    affirmation: "Affirmation fictive et nuancée, numéro 9"
+    reponse: plus-complique
+    explication: "Texte de démonstration : deux ou trois phrases qui expliquent la réponse, avec le fait vérifié."
+    sources:
+      - { titre: "Source de démonstration", url: "https://example.org/source" }
+    valide: oui

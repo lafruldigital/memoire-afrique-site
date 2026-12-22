@@ -19,7 +19,8 @@ Plan validé par le fondateur le 22 décembre 2026. Le cahier des charges reste 
 | Propositions de sujets | Jamais affichées en public, sans nom ni e-mail. Le fondateur choisit les sujets soumis au vote ; le résultat s'affiche après le vote. |
 | Un vote par personne | Un numéro au hasard gardé dans le navigateur, plus Turnstile. Pas de blocage par adresse IP : sur mobile, de nombreux visiteurs partagent la même. Le vote guide le choix, il ne le remplace pas. |
 | Page de gestion | Protégée par Cloudflare Access, fermée par défaut. |
-| Quiz | Questions tirées des fiches, validées par le fondateur, ouvert à partir de 5 questions sur des épisodes publiés. |
+| Quiz | Questions tirées des fiches, validées une à une par le fondateur, ouvert à partir de 5 questions sur des épisodes publiés. Aucun compte, aucun score enregistré. Les questions sur des épisodes non annoncés restent hors du dépôt tant qu'il est public. |
+| Mises en avant | Un fichier par date, vérifiée dans le navigateur à l'heure de Paris. |
 | Statistiques | Cloudflare Web Analytics, après accord. |
 | Images BnF / Gallica | À éviter. |
 | Animations | Un bouton « Arrêter les animations », près de la Toile et en pied de page, en plus du réglage du téléphone. |
