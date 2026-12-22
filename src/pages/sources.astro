@@ -3,11 +3,12 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Courriel from '../components/Courriel.astro';
 import Lecture from '../components/Lecture.astro';
+import { lireArchive, lireArchives } from '../donnees/archives';
 import { dateLongue, lireEpisodes, lireSeries, titreAffiche, typo, versArchive } from '../donnees/episodes';
 
 const series = new Map((await lireSeries()).map((s) => [s.id, s]));
 const publies = (await lireEpisodes()).filter((e) => e.data.statut === 'publie').map((e) => ({ adresse: `/episodes/${e.id}/`, titre: titreAffiche(e.data.titre, series.get(e.data.serie)!), sources: e.data.sources.length, corrections: e.data.corrections }));
-const images = (await lireEpisodes()).filter((e) => !e.data.demonstration).flatMap((e) => { const i = versArchive(e); return i ? [{ ...i, titre: titreAffiche(e.data.titre, series.get(e.data.serie)!) }] : []; });
+const images = [...(await lireEpisodes()).filter((e) => !e.data.demonstration).flatMap((e) => { const i = versArchive(e); return i ? [{ ...i, titre: titreAffiche(e.data.titre, series.get(e.data.serie)!) }] : []; }), ...(await lireArchives())];
 const corrections = publies.flatMap((e) => e.corrections.map((c) => ({ ...c, e }))).sort((a, b) => b.date.getTime() - a.date.getTime());
 
 const sommaire = [
@@ -27,7 +28,7 @@ const etapes = [
 ---
 
 <Base titre="Sources et corrections · Mémoire d’Afrique" description="Comment Mémoire d’Afrique vérifie ses épisodes, où trouver les sources de chacun, et la liste datée des erreurs corrigées.">
-  <Lecture titre="Sources et corrections" sommaire={sommaire}>
+  <Lecture titre="Sources et corrections" sommaire={sommaire} archive={await lireArchive('tables-tombouctou')}>
     <Fragment slot="chapeau">Chaque épisode est publié avec ses sources. Quand nous nous trompons, nous le disons ici, avec la date.</Fragment>
 
     <section id="methode">

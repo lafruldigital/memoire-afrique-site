@@ -26,6 +26,7 @@ image:
   licence: "Domaine public"
   source: "https://commons.wikimedia.org/wiki/File:On_the_Calculation_of_Numbers_in_the_Science_of_Astronomy_WDL466.jpg"
   centre: "50% 12%"
+  repere: "Tombouctou"
 video: { type: tiktok, url: }
 reseaux: { tiktok: , instagram: , facebook: }
 sources: [ { titre: , auteur: , annee: , url: , appuie: } ]

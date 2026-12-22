@@ -1,9 +1,11 @@
 ---
+import { Picture } from 'astro:assets';
+import '../../styles/toile.css';
 import Base from '../../layouts/Base.astro';
 import TetePage from '../../components/TetePage.astro';
 import PreparerTissu from '../../components/PreparerTissu.astro';
 import Tissu from '../../components/Tissu.astro';
-import { lireEpisodes, lireSeries, motifPour, typo } from '../../donnees/episodes';
+import { lireEpisodes, lireSeries, mesuresArchive, motifPour, typo, versArchive } from '../../donnees/episodes';
 
 const series = await lireSeries();
 const episodes = await lireEpisodes();
@@ -12,6 +14,7 @@ const compter = (id: string) => {
   const n = siens.filter((e) => e.data.statut === 'publie').length, b = siens.length - n;
   return [n && `${n} épisode${n > 1 ? 's' : ''}`, b && `${b} à venir`].filter(Boolean).join(', ');
 };
+const document = (id: string) => episodes.filter((e) => e.data.serie === id && !e.data.demonstration).map(versArchive).find(Boolean);
 ---
 
 <Base titre="Séries · Mémoire d’Afrique" description="Les séries de Mémoire d’Afrique : une bande de la Toile par série.">
@@ -19,33 +22,46 @@ const compter = (id: string) => {
   <Tissu />
   <TetePage titre="Séries">Une série, une bande de la Toile. Chaque page donne les épisodes dans l’ordre.</TetePage>
   <ul class="series">
-    {series.map((s) => (
-      <li class="suspendu" data-tissu="panneau" data-serie={s.id}>
-        <div class="motif" data-zone="motif" style={`background-image:url('${motifPour(s.id, 1)}')`} aria-hidden="true"></div>
-        <div class="mots" data-zone="texte">
-          <h2><a href={`/series/${s.id}/`}>{typo(s.data.nom)}</a></h2>
-          <p>{typo(s.data.presentation)}</p>
-          <p class="compte">{compter(s.id)}</p>
-        </div>
-      </li>
-    ))}
+    {series.map((s) => {
+      const a = document(s.id);
+      return (
+        <li class="suspendu" data-tissu="panneau" data-serie={s.id}>
+          <div class="motif" data-zone="motif" style={`background-image:url('${motifPour(s.id, 1)}')`} aria-hidden="true"></div>
+          <div class="mots" data-zone="texte">
+            {a && <span class="penombre"><Picture src={a.fichier} formats={['avif']} fallbackFormat="webp" quality="mid" widths={mesuresArchive(a.fichier.width)} sizes="(min-width: 48rem) 44vw, 90vw" alt={a.alt} loading="eager" decoding="async" style={`object-position:${a.centre}`} /></span>}
+            <h2><a href={`/series/${s.id}/`}>{typo(s.data.nom)}</a></h2>
+            <p>{typo(s.data.presentation)}</p>
+            <p class="compte">{compter(s.id)}</p>
+            {a && <p class="credit-image"><a href="/sources/#images">Image : {a.credit}</a></p>}
+          </div>
+        </li>
+      );
+    })}
   </ul>
 </Base>
 
+<script>
+  import '../../scripts/lueur';
+</script>
+
 <style>
-  .series { display: grid; gap: 4.9rem; padding: 0.8rem var(--marge) 7rem; }
-  .motif { height: 8rem; background-size: auto 100%; }
-  .mots { padding: 1rem 1.35rem 1.6rem; }
-  h2 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.9rem, 1.4rem + 2.4vw, 3rem); line-height: 1.08; }
-  a { color: var(--coton); text-decoration-thickness: 2px; }
-  a::after { content: ''; position: absolute; inset: 0; }
-  a:focus-visible { outline: none; }
-  li:has(a:focus-visible) { outline: 3px solid var(--or) !important; outline-offset: 3px; }
-  p { margin-top: 0.5rem; max-width: 34rem; }
+  .series { display: grid; gap: 5.4rem 3.5rem; padding: 0.8rem var(--marge) 7rem; }
+  .motif { height: 4rem; background-size: auto 200%; }
+  .mots { padding: 0.9rem 1.5rem 1.4rem; }
+  .penombre { height: clamp(10rem, 27svh, 15rem); margin: 0.2rem 0 1.1rem; }
+  h2 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(2rem, 1.4rem + 2.2vw, 3.4rem); line-height: 1.04; }
+  h2 a { color: var(--coton); text-decoration-thickness: 2px; }
+  h2 a::after { content: ''; position: absolute; inset: 0; }
+  h2 a:focus-visible { outline: none; }
+  li:has(h2 a:focus-visible) { outline: 3px solid var(--or) !important; outline-offset: 3px; }
+  p { margin-top: 0.4rem; max-width: 34rem; }
   .compte { font-weight: 700; }
+  .credit-image a { color: var(--coton); }
+  /* Les deux séries se partagent l'écran. */
   @media (min-width: 48rem) {
-    li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; }
-    .motif { height: 18rem; }
-    .mots { padding-inline: 2.75rem; font-size: 1.25rem; }
+    .series { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .motif { height: 5.4rem; }
+    .mots { padding: 1.3rem 2.4rem 1.8rem; font-size: 1.25rem; }
+    .penombre { height: clamp(13rem, 37svh, 24rem); }
   }
 </style>

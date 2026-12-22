@@ -1,4 +1,6 @@
 ---
+import TetePage from '../components/TetePage.astro';
+import { lireArchive } from '../donnees/archives';
 import Base from '../layouts/Base.astro';
 import Verification from '../components/Verification.astro';
 import Vote from '../components/Vote.astro';
@@ -10,11 +12,10 @@ const courant = await voteAMontrer();
 ---
 
 <Base titre="Proposez un sujet · Mémoire d’Afrique" description="Proposez un sujet d’épisode à Mémoire d’Afrique et votez pour le prochain.">
-  <header class="tete">
-    <h1 class="titre-page">Proposez un sujet</h1>
-    <p>Un royaume, une personne, un lieu, une idée reçue à vérifier : dites-nous ce que vous aimeriez voir.</p>
-    {courant?.ouvert && <p class="vers-vote"><a href="#vote">Voter pour le prochain sujet</a></p>}
-  </header>
+  <TetePage titre="Proposez un sujet" archive={await lireArchive('zimbabwe-couloir')} serie="mythe-ou-realite">
+    Un royaume, une personne, un lieu, une idée reçue à vérifier : dites-nous ce que vous aimeriez voir.
+    {courant?.ouvert && <a class="vers-vote" href="#vote">Voter pour le prochain sujet</a>}
+  </TetePage>
   <div class="deux">
     <section class="coton proposition" aria-labelledby="titre-proposition">
       <h2 id="titre-proposition" class="titre-section">Votre proposition</h2>
@@ -79,11 +80,7 @@ const courant = await voteAMontrer();
 </script>
 
 <style>
-  .tete { padding: 1.5rem var(--marge) 2.25rem; border-bottom: 1px solid rgb(217 207 192 / 0.3); }
-  h1 { font-size: clamp(2.2rem, 1.5rem + 3.2vw, 4rem); }
-  .tete p { max-width: 38rem; margin-top: 0.7rem; font-size: 1.1875rem; line-height: 1.42; text-wrap: pretty; }
-  .tete .vers-vote { margin-top: 0.35rem; }
-  .vers-vote a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .vers-vote { display: flex; align-items: center; width: fit-content; min-height: 2.75rem; margin-top: 0.3rem; }
   .proposition { padding: 2rem var(--marge) 2.75rem; }
   .cote-vote { padding: 2.25rem var(--marge) 3.5rem; scroll-margin-top: 3.5rem; }
   h2 { margin-bottom: 1.1rem; }
@@ -100,7 +97,6 @@ const courant = await voteAMontrer();
   .recu { display: grid; gap: 1.25rem; justify-items: start; }
   .recu p { font-size: 1.3125rem; line-height: 1.4; }
   @media (min-width: 64rem) {
-    .tete { padding-block: 2.5rem 2.75rem; }
     .deux { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
     .proposition { padding-block: 2.75rem 4.5rem; }
     .cote-vote { padding: 3.25rem var(--marge) 4.5rem 3.5rem; scroll-margin-top: 4.25rem; }

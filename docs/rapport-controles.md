@@ -2,6 +2,30 @@
 
 Mesuré le 22 décembre 2026, sur un ordinateur de test, avec le site construit comme pour la mise en ligne. Les chiffres seront refaits sur la vraie adresse à l'étape 8.
 
+## Le même niveau partout (branche `premium-partout`)
+
+Mesuré le 22 décembre 2026, une mesure par page (Lighthouse mobile, 90 demandés).
+
+| Page | Vitesse sans la 3D | Avec la 3D | Contenu principal | Poids |
+| --- | --- | --- | --- | --- |
+| Accueil | 99 | non remesuré | 2,0 s | 350 Ko |
+| Épisode | 99 | non remesuré | 2,3 s | 311 Ko |
+| Séries | 95 | 94 | 1,9 s | 266 Ko |
+| Une série | 98 | 94 | 2,0 s | 312 Ko |
+| Frise | 99 | 98 | 2,1 s | 360 Ko |
+| Carte | 99 | 92 | 2,1 s | 362 Ko |
+| Quiz | 100 | 93 | 0,9 s | 215 Ko |
+| Recherche | 100 | sans objet | 1,9 s | 255 Ko |
+| Proposez un sujet | 100 | sans objet | 1,8 s | 178 Ko |
+| Lettre | 100 | sans objet | 1,5 s | 156 Ko |
+| Sources, À propos, Partenariats | 100 | sans objet | 1,7 s au plus | 194 Ko au plus |
+
+- JavaScript : 42 Ko au plus, pour 100 Ko permis. Saut de page : 0,001 au plus.
+- Accessibilité : 96 contrôles automatiques à 320, 360, 768 et 1440 px, aucun défaut. Clavier et version sans JavaScript vérifiés sur les 18 pages.
+- Contraste des textes sur le tissu : 4,64 au plus bas pour 4,5 demandés. Noms de lieux de la carte : 8,3 au plus bas.
+- Lettre : refus, panne puis envoi réussi, vérifiés avec un serveur simulé, sur ordinateur et téléphone.
+- Pas encore vérifié : un vrai téléphone, Safari, Firefox, et les légendes par le Vérificateur.
+
 ## Version adoptée : archives et geste signature
 
 Le geste « l'archive se tisse » et les cinq changements, mesurés le 22 décembre 2026 sur l'ordinateur de test, sans carte graphique.

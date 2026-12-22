@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { AVEC_DEMONSTRATION, lireEpisodes, lireSeries, titreAffiche, typo, VERDICTS } from './episodes';
+import { AVEC_DEMONSTRATION, lireEpisodes, lireSeries, titreAffiche, typo, VERDICTS, versArchive, type Archive } from './episodes';
 
 export const MINIMUM = 5; // le quiz ouvre à partir de cinq questions
 export const PARTIE = 10; // questions par partie, au plus
@@ -9,6 +9,8 @@ export interface Question {
   sources: { titre: string; url: string | null }[];
   episode: { titre: string; adresse: string } | null;
   aValider: boolean;
+  /** Le document de l'épisode, montré après la réponse. */
+  image: Archive | null;
 }
 
 /** Les questions à montrer : validées, et dont l'épisode est publié. Sur la maquette, les brouillons aussi. */
@@ -33,6 +35,7 @@ export async function lireQuestions(): Promise<Question[]> {
       sources: q.sources.map((s) => ({ titre: typo(s.titre), url: s.url })),
       episode: e && publie ? { titre: titreAffiche(e.data.titre, series.get(e.data.serie)!), adresse: `/episodes/${e.id}/` } : null,
       aValider: !q.valide,
+      image: q.image && e ? versArchive(e) : null,
     });
   }
   return questions;

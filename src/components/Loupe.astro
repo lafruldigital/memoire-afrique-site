@@ -1,0 +1,42 @@
+---
+// Une carte ancienne dans la pénombre, et une loupe qui se promène dessus. La loupe se tient à la souris, au doigt ou aux flèches.
+import { getImage, Picture } from 'astro:assets';
+import { mesuresArchive, type Archive } from '../donnees/episodes';
+
+interface Props { archive: Archive; tailles?: string; prioritaire?: boolean; x?: number; y?: number }
+const { archive: a, tailles = '100vw', prioritaire = false, x = 0.52, y = 0.36 } = Astro.props;
+// Une grande image par taille d'écran : le téléphone n'en charge qu'une légère.
+const grande = await getImage({ src: a.fichier, format: 'avif', width: a.fichier.width, quality: 42 });
+const petite = await getImage({ src: a.fichier, format: 'avif', width: 1500, quality: 42 });
+const secours = await getImage({ src: a.fichier, format: 'webp', width: 1500, quality: 50 });
+---
+
+<figure class="loupe" data-loupe data-grande={grande.src} data-petite={petite.src} data-secours={secours.src} style={`--forme:${a.fichier.width} / ${a.fichier.height};--x:${x};--y:${y}`}>
+  <div class="loupe-cadre">
+    <Picture src={a.fichier} formats={['avif']} fallbackFormat="webp" quality="mid" widths={mesuresArchive(a.fichier.width)} sizes={tailles} alt={a.alt} loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : undefined} decoding="async" />
+    <button type="button" class="verre avec-js" aria-label="Loupe : déplacez-la avec les flèches du clavier"></button>
+  </div>
+  <figcaption><span>{a.legende}</span> <a href={a.source} rel="noopener">Image : {a.credit}</a>. {a.licence}.</figcaption>
+</figure>
+
+<script>
+  import '../scripts/loupe';
+</script>
+
+<style>
+  .loupe-cadre { --d: clamp(8.5rem, 24vw, 17rem); position: relative; aspect-ratio: var(--forme); overflow: clip; background: #2b211a; }
+  .loupe-cadre :global(picture) { display: contents; }
+  .loupe-cadre :global(img) { width: 100%; height: 100%; object-fit: cover; transition: filter 600ms; }
+  :global(.js) .loupe-cadre :global(img) { filter: brightness(0.5) saturate(0.8); }
+  .verre {
+    position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: var(--d); height: var(--d); margin: calc(var(--d) / -2); padding: 0; cursor: grab; touch-action: none;
+    border: 6px solid var(--or); border-radius: 50%; outline: 2px solid var(--encre); outline-offset: -8px; background: var(--grande) no-repeat #8b8d86; background-size: var(--tx) var(--ty); background-position: var(--px) var(--py);
+    box-shadow: 0 14px 30px rgb(0 0 0 / 0.55); -webkit-tap-highlight-color: transparent;
+  }
+  .verre:focus-visible { outline: 4px solid var(--coton); outline-offset: 3px; }
+  .verre { transition: scale 260ms var(--ressort), border-color 160ms; }
+  .verre:hover { border-color: var(--coton); }
+  .verre:active { cursor: grabbing; scale: 0.96; }
+  figcaption { margin-top: 0.8rem; color: var(--coton-doux); font-size: 1rem; line-height: 1.4; }
+  figcaption a { color: inherit; }
+</style>

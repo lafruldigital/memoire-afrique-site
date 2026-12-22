@@ -2,13 +2,40 @@
 import Base from '../../layouts/Base.astro';
 import Inscription from '../../components/Inscription.astro';
 import TetePage from '../../components/TetePage.astro';
+import Voile from '../../components/Voile.astro';
+import { lireArchive } from '../../donnees/archives';
 ---
 
 <Base titre="La lettre de la semaine · Mémoire d’Afrique" description="Un récit ou un mythe par semaine, par e-mail, avec ses sources.">
-  <TetePage titre="La lettre de la semaine">Un récit ou un mythe par semaine, par e-mail. Vous confirmez votre adresse avant de recevoir quoi que ce soit, et chaque lettre contient un lien pour vous désinscrire en un clic.</TetePage>
-  <div class="page-lettre"><Inscription titre={false} /></div>
+  <div class="page-lettre">
+    <div class="ecrire">
+      <TetePage titre="La lettre de la semaine">Un récit ou un mythe par semaine, par <span class="insecable">e-mail</span>. Vous confirmez votre adresse avant de recevoir quoi que ce soit, et chaque lettre contient un lien pour vous désinscrire en un clic.</TetePage>
+      <div class="feuille coton"><Inscription titre={false} clair /></div>
+    </div>
+    <Voile archive={await lireArchive('manuscrit-etoiles')} prioritaire />
+  </div>
 </Base>
 
 <style>
-  .page-lettre :global(.inscription) { padding-top: 0.5rem; padding-bottom: 4rem; }
+  .page-lettre { display: grid; gap: 3rem; padding-bottom: 4rem; }
+  /* La lettre se déplie : deux plis marquent la feuille. */
+  .feuille {
+    margin-inline: var(--marge); padding: 0.4rem 0; transform-origin: 50% 0; box-shadow: 0 24px 40px rgb(0 0 0 / 0.45);
+    background-image: linear-gradient(rgb(84 70 58 / 0) calc(33.3% - 1.1rem), rgb(84 70 58 / 0.16) 33.3%, rgb(255 255 255 / 0.5) calc(33.3% + 1px), rgb(84 70 58 / 0) calc(33.3% + 1.4rem), rgb(84 70 58 / 0) calc(66.6% - 1.1rem), rgb(84 70 58 / 0.16) 66.6%, rgb(255 255 255 / 0.5) calc(66.6% + 1px), rgb(84 70 58 / 0) calc(66.6% + 1.4rem)), var(--papier);
+  }
+  .feuille :global(.inscription) { padding: 1.7rem clamp(1.2rem, 4vw, 2.6rem) 2.1rem; }
+  .feuille :global(input[type='email']) { background: #fffdf8; border-color: var(--encre); }
+  .feuille :global(.accord input) { accent-color: var(--terre); }
+  .feuille :global(.recu) { border-color: var(--terre); }
+  :global(.js:not(.calme)) .feuille { animation: deplier 900ms 150ms cubic-bezier(0.3, 0.9, 0.35, 1) both; }
+  @keyframes deplier { 0% { transform: perspective(1100px) rotateX(-82deg); } 55% { transform: perspective(1100px) rotateX(9deg); } 78% { transform: perspective(1100px) rotateX(-3deg); } 100% { transform: none; } }
+  .page-lettre > :global(.voile .voile-cadre) { height: clamp(16rem, 48svh, 26rem); }
+  .page-lettre > :global(.voile figcaption) { padding-inline: var(--marge); }
+  @media (min-width: 64rem) {
+    .page-lettre { grid-template-columns: minmax(0, 1fr) 40vw; gap: clamp(2rem, 5vw, 6rem); padding-bottom: 0; align-items: start; }
+    .ecrire { padding-bottom: 5rem; }
+    .feuille { margin-right: 0; max-width: 40rem; }
+    .page-lettre > :global(.voile .voile-cadre) { height: calc(100svh - 9.5rem); }
+    .page-lettre > :global(.voile figcaption) { padding-left: 0; }
+  }
 </style>

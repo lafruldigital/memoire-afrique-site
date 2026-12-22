@@ -27,6 +27,18 @@ const champs = <T extends z.ZodRawShape>(forme: T) =>
 
 const A_REMPLIR = /\[À COMPLÉTER\]|texte de démonstration/i;
 
+const centre = z.string().regex(/^\d{1,3}% \d{1,3}%$/, '« centre » s’écrit « 50% 90% ».').nullish().or(z.literal('')).transform((v) => v || '50% 50%');
+
+// Les archives des autres pages : une fiche par document, avec les mêmes obligations que pour un épisode.
+const archives = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/archives' }),
+  schema: ({ image }) => champs({
+    fichier: image(), alt: texte('alt'), legende: texte('legende'), credit: texte('credit'), licence: texte('licence'),
+    source: z.url({ error: 'donnez l’adresse de la page où l’on peut vérifier l’image.' }), retouche: texteOuVide, centre,
+    pages: texte('pages'), // où le document paraît, pour la liste des images
+  }),
+});
+
 const episodes = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/episodes' }),
   schema: ({ image }) =>
@@ -64,7 +76,9 @@ const episodes = defineCollection({
         // Ce que nous avons changé : recadrage, teinte.
         retouche: texteOuVide,
         // Le point à garder quand l'image est coupée, par exemple « 50% 90% ».
-        centre: z.string().regex(/^\d{1,3}% \d{1,3}%$/, '« centre » s’écrit « 50% 90% ».').nullish().or(z.literal('')).transform((v) => v || '50% 50%'),
+        centre,
+        // Épisode à plusieurs dates : le lieu du document. L'image ne paraît qu'à ce point de la frise.
+        repere: texteOuVide,
       }).nullish(),
       video: champs({
         type: z.enum(['tiktok', 'youtube', 'fichier', 'aucune'], { error: '« video › type » doit être tiktok, youtube, fichier ou aucune.' }),
@@ -169,6 +183,8 @@ const quiz = defineCollection({
       explication: texte('explication').max(420, '« explication » : 420 caractères au plus.'),
       sources: z.array(champs({ titre: texte('sources › titre'), url: adresse })).min(1, 'chaque question a besoin d’au moins une source.'),
       valide: ouiNon.default(false),
+      // « image: oui » : le document de l'épisode paraît après la réponse, s'il parle bien de la question.
+      image: ouiNon.default(false),
     })),
   }),
 });
@@ -188,4 +204,4 @@ const misesEnAvant = defineCollection({
   }).refine((m) => m.du <= m.au, 'la mise en avant finit avant de commencer.').refine((m) => !m.lien || m.libelle, 'écrivez aussi « libelle », le texte du lien.'),
 });
 
-export const collections = { episodes, series, media, votes, quiz, misesEnAvant };
+export const collections = { archives, episodes, series, media, votes, quiz, misesEnAvant };

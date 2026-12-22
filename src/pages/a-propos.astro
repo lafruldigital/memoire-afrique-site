@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Courriel from '../components/Courriel.astro';
 import Lecture from '../components/Lecture.astro';
 import Reseaux from '../components/Reseaux.astro';
+import { lireArchive } from '../donnees/archives';
 import { lireSeries, typo } from '../donnees/episodes';
 import { lireMedia } from '../donnees/media';
 
@@ -17,7 +18,7 @@ const sommaire = [
 ---
 
 <Base titre="À propos et contact · Mémoire d’Afrique" description="Qui est derrière Mémoire d’Afrique, ce que racontent ses vidéos et comment nous écrire.">
-  <Lecture titre="À propos" sommaire={sommaire}>
+  <Lecture titre="À propos" sommaire={sommaire} archive={await lireArchive('meroe-pyramide')}>
     <Fragment slot="chapeau">Mémoire d’Afrique raconte l’histoire, la culture et les innovations de l’Afrique, de ses îles et de ses diasporas, en vidéos courtes.</Fragment>
 
     <section id="projet">

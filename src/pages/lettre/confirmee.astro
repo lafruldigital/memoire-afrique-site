@@ -1,10 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
 import TetePage from '../../components/TetePage.astro';
+import { lireArchive } from '../../donnees/archives';
+
+const image = await lireArchive('manuscrit-etoiles');
 ---
 
 <Base titre="Votre inscription est confirmée · Mémoire d’Afrique" description="Votre inscription est confirmée" cachee>
-  <TetePage titre="Votre inscription est confirmée">Merci. Vous recevrez la prochaine lettre à son envoi. Chaque lettre contient un lien pour vous désinscrire en un clic.</TetePage>
+  <TetePage titre="Votre inscription est confirmée" archive={image}>Merci. Vous recevrez la prochaine lettre à son envoi. Chaque lettre contient un lien pour vous désinscrire en un clic.</TetePage>
   <p class="suite"><a class="etiquette-cousue" href="/">Voir les épisodes</a></p>
 </Base>
 

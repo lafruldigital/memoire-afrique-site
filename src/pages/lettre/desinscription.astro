@@ -1,10 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
 import TetePage from '../../components/TetePage.astro';
+import { lireArchive } from '../../donnees/archives';
+
+const image = await lireArchive('meroe-pyramide');
 ---
 
 <Base titre="Votre désinscription est prise en compte · Mémoire d’Afrique" description="Votre désinscription est prise en compte" cachee>
-  <TetePage titre="Votre désinscription est prise en compte">Vous ne recevrez plus d’e-mail de notre part. Les épisodes restent accessibles ici, sans inscription.</TetePage>
+  <TetePage titre="Votre désinscription est prise en compte" archive={image}>Vous ne recevrez plus <span class="insecable">d’e-mail</span> de notre part. Les épisodes restent accessibles ici, sans inscription.</TetePage>
   <p class="suite"><a class="etiquette-cousue" href="/">Voir les épisodes</a></p>
 </Base>
 

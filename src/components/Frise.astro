@@ -1,4 +1,6 @@
 ---
+import '../styles/toile.css';
+import { Picture } from 'astro:assets';
 import { PERIODES, periodeDe } from '../donnees/periodes';
 import { motifPour } from '../donnees/episodes';
 import { enumerer, type Repere } from '../donnees/reperes';
@@ -39,9 +41,13 @@ const periodes = PERIODES.map((p) => ({
                   <circle cx="16" cy="16" r="12.5" class="tissu"></circle>
                   <path class="boucle" pathLength="1" d="M3 16C6 5 15 6 16 16S26 27 29 16 17 6 16 16 6 27 3 16"></path>
                 </svg>
+                {e.image && (!e.lieuImage || ou === e.lieuImage) && (
+                  <span class="penombre"><Picture src={e.image.fichier} formats={['avif']} fallbackFormat="webp" quality="low" widths={[360, 640]} sizes="(min-width: 64rem) 17rem, 80vw" alt={e.image.alt} loading="lazy" decoding="async" style={`object-position:${e.image.centre}`} /></span>
+                )}
                 <p class="quand">{quand}</p>
                 <h3>{e.adresse ? <a href={e.adresse}>{e.titre}</a> : e.titre}</h3>
                 <p class="ou">{[ou, e.nomSerie].filter(Boolean).join('. ')}{!e.adresse && <b>Bientôt</b>}</p>
+                {e.image && (!e.lieuImage || ou === e.lieuImage) && <p class="credit-image"><a href="/sources/#images">Image : {e.image.credit}</a></p>}
               </li>
             ))}
           </ol>
@@ -102,7 +108,11 @@ const periodes = PERIODES.map((p) => ({
   .point[data-serie='empires-oublies']::before { background-size: auto 250%; }
   .point--bientot { padding-top: 1.1rem; background: #241b15; outline: 0; }
   .point--bientot::before { display: none; }
-  .point:not(.point--bientot) :is(.quand, .ou) { color: var(--coton); }
+  .point:not(.point--bientot) :is(.quand, .ou), .point:not(.point--bientot) .credit-image a { color: var(--coton); }
+  /* Le document sort de la pénombre quand la corde l'atteint. */
+  .point .penombre { height: 9rem; margin-bottom: 0.9rem; }
+  .point .penombre::after { background: rgb(20 14 10 / 0.72); transition: opacity 900ms 200ms var(--tendre); }
+  .noue .penombre::after, .frise:not(.suit) .penombre::after { opacity: 0; }
   /* Le tissu 3D est prêt : l'étoffe dessinée s'efface. */
   :global(.t3d-pret) .point { background: none; outline: 0; }
   :global(.t3d-pret) .point::before { display: none; }
@@ -112,6 +122,9 @@ const periodes = PERIODES.map((p) => ({
     .point { --bandeau: 4.6rem; min-width: min(38rem, 100%); margin-top: 3rem; padding-inline: 2rem; }
     .point--bientot { padding-block: 1.7rem; }
     .point h3 { font-size: 2.35rem; }
+    .point:has(.penombre) { padding-right: calc(17rem + 2.4rem); min-height: 13rem; }
+    .point .penombre { position: absolute; right: 1.1rem; top: 1.1rem; bottom: 1.1rem; width: 17rem; height: auto; margin: 0; }
+    .point:not(.point--bientot) .penombre { top: calc(var(--bandeau) + 1.4rem); }
     .frise { --axe: 24rem; }
     .periode { display: grid; grid-template-columns: 20rem minmax(0, 1fr); column-gap: 7.5rem; padding: 2.5rem 0 3rem; background-position: left top; }
     .periode h2 { position: sticky; top: 6.5rem; align-self: start; padding-right: 1rem; }

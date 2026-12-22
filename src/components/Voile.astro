@@ -1,0 +1,39 @@
+---
+// Un document couvert d'une étoffe : le voile se tire quand il entre à l'écran. Sans JavaScript, il n'y a pas de voile.
+import { Picture } from 'astro:assets';
+import { mesuresArchive, type Archive } from '../donnees/episodes';
+
+interface Props { archive: Archive; tailles?: string; prioritaire?: boolean; legende?: boolean; serie?: string; centre?: string }
+const { archive: a, tailles = '(min-width: 64rem) 46vw, 100vw', prioritaire = false, legende = true, serie = 'empires-oublies', centre = Astro.props.archive.centre } = Astro.props;
+---
+
+<figure class="voile" data-voile data-serie={serie}>
+  <div class="voile-cadre">
+    <Picture src={a.fichier} formats={['avif']} fallbackFormat="webp" quality="mid" widths={mesuresArchive(a.fichier.width)} sizes={tailles} alt={a.alt} loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : undefined} decoding="async" style={`object-position:${centre}`} />
+    <i class="pan-voile" aria-hidden="true"></i>
+  </div>
+  <figcaption>{legende && <span>{a.legende}</span>} <a href={a.source} rel="noopener">Image : {a.credit}</a>. {a.licence}.</figcaption>
+</figure>
+
+<script>
+  import '../scripts/voile';
+</script>
+
+<style is:global>
+  .voile-cadre { position: relative; overflow: hidden; background: #2b211a; }
+  .voile-cadre picture { display: contents; }
+  .voile-cadre img { width: 100%; height: 100%; object-fit: cover; }
+  .voile figcaption { margin-top: 0.7rem; color: var(--coton-doux); font-size: 1rem; line-height: 1.4; }
+  .voile figcaption span { display: block; margin-bottom: 0.25rem; }
+  .voile figcaption a { color: inherit; }
+  .pan-voile { display: none; }
+  .js:not(.calme) .pan-voile {
+    position: absolute; inset: -1% 0; display: block; transform-origin: 100% 0; border-left: 5px solid var(--or);
+    background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.4) 0, rgb(0 0 0 / 0) 9%, rgb(255 255 255 / 0.07) 14%, rgb(0 0 0 / 0) 19%, rgb(0 0 0 / 0.4) 25%), repeating-linear-gradient(0deg, rgb(0 0 0 / 0.16) 0 1.5px, #0000 1.5px 4px), var(--bande);
+  }
+  .js:not(.calme) .voile-cadre img { transform: scale(1.09); }
+  .js:not(.calme) .tire .pan-voile { animation: tirer-voile 1000ms cubic-bezier(0.55, 0, 0.2, 1) both; }
+  .js:not(.calme) .tire .voile-cadre img { transform: none; transition: transform 1600ms var(--tendre); }
+  /* Le tissu se fronce vers le bord ; le bas suit avec un temps de retard. */
+  @keyframes tirer-voile { 0% { transform: none; } 50% { transform: scaleX(0.52) skewX(-5deg); } 99% { transform: scaleX(0.02); visibility: visible; } 100% { transform: scaleX(0); visibility: hidden; } }
+</style>

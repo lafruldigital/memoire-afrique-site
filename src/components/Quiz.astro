@@ -1,4 +1,5 @@
 ---
+import Voile from './Voile.astro';
 import { motifPour, VERDICTS } from '../donnees/episodes';
 import { PARTIE, type Question } from '../donnees/quiz';
 
@@ -28,6 +29,7 @@ const brouillons = questions.filter((q) => q.aValider).length;
             <p class="bilan avec-js"></p>
             <p class="tampon" data-tissu="tampon" data-teinte="coton"><span class="hors-ecran">Réponse : </span>{VERDICTS[q.reponse]}</p>
             <p class="explication">{q.explication}</p>
+            {q.image && <Voile archive={q.image} serie="mythe-ou-realite" tailles="(min-width: 64rem) 30rem, 92vw" />}
             <p class="sources">Sources : {q.sources.map((s, i) => <>{i > 0 && ' ; '}{s.url ? <a href={s.url} rel="noopener">{s.titre}</a> : s.titre}</>)}.</p>
             {q.episode && <p><a href={q.episode.adresse}>Voir l’épisode {q.episode.titre}</a></p>}
           </div>
@@ -96,6 +98,13 @@ const brouillons = questions.filter((q) => q.aValider).length;
   .tampon { padding: 0.45rem 1rem 0.55rem; border: 3px solid var(--coton); outline: 1.5px dashed var(--coton); outline-offset: -8px; rotate: -1.5deg; background: var(--terre); font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.6rem; line-height: 1.2; }
   .explication { max-width: 40rem; font-size: 1.1875rem; line-height: 1.5; text-wrap: pretty; }
   .sources { max-width: 44rem; color: var(--coton-doux); line-height: 1.45; }
+  .reponse :global(.voile) { width: 100%; max-width: 34rem; margin-top: 0.6rem; }
+  .reponse :global(.voile-cadre) { height: clamp(11rem, 30svh, 17rem); }
+  @media (min-width: 64rem) {
+    .reponse:has(:global(.voile)) { grid-template-columns: minmax(0, 1fr) 30rem; column-gap: 4rem; }
+    .reponse :global(.voile) { grid-column: 2; grid-row: 1 / span 9; margin-top: 0; }
+    .reponse > :global(:not(.voile)) { grid-column: 1; }
+  }
   .suivante { margin-top: 1.1rem; scroll-margin-bottom: 1.25rem; }
 
   .fin { padding-top: 1.75rem; }

@@ -119,6 +119,39 @@ Le fondateur a choisi le geste « l'archive se tisse » et cinq changements, apr
 
 L'image du récit d'ouverture est celle du dernier épisode publié. S'il n'y en a pas, c'est le premier épisode annoncé qui a une archive.
 
+## Le même niveau partout (22 décembre 2026, branche `premium-partout`, à valider)
+
+Demande du fondateur : étendre la version premium à toutes les pages. Le sceau, les couleurs et les textes ne changent pas. Le geste « l'archive se tisse » reste réservé à l'accueil et aux épisodes. Chaque autre page a son propre effet.
+
+| Page | Premier écran | Effet |
+| --- | --- | --- |
+| Séries | deux grands pagnes côte à côte, chacun avec un document | la lumière suit la souris ; au doigt, elle vient au centre de l'écran |
+| Une série | la bannière, puis un épisode par rangée, image et texte en alternance | un voile se tire sur chaque document |
+| Frise | la corde et ses nœuds | le document sort de la pénombre quand la corde l'atteint |
+| Carte | la carte brodée et la liste | choisir un épisode ouvre son document ; plus bas, une loupe se promène sur une carte de 1570 |
+| Quiz | la question | le document et sa source paraissent après la réponse, jamais avant |
+| Recherche | un grand champ | un fil d'or s'allonge avec les mots |
+| À propos, Sources, Partenariats, Proposez un sujet | titre et document sous un voile | le voile se tire une fois ; dans le sommaire, la navette suit la lecture |
+| Lettre | une feuille et un manuscrit | la feuille se déplie |
+| Page introuvable | une carte ancienne | la loupe |
+
+**Images.** Cinq archives de plus, une fiche par document dans `src/content/archives/`. Licences lues sur Wikimedia Commons le 22 décembre 2026.
+
+| Document | Où | Licence |
+| --- | --- | --- |
+| « Africae Tabula Nova », A. Ortelius, Anvers, 1570 | Carte, page introuvable | Domaine public |
+| Une grande pyramide à Assour, F. Cailliaud, 1826 | À propos | Domaine public |
+| Grand Zimbabwe, photographie du CDC, 1975 | Proposez un sujet | Domaine public |
+| Tables d'astronomie, manuscrit 2163, Institut Ahmed-Baba | Sources | Domaine public |
+| Manuscrit de Tombouctou sur les étoiles, date inconnue selon la notice | Lettre | Domaine public |
+
+- Une fiche incomplète bloque la construction du site. La page Sources les liste toutes.
+- Quiz : la ligne `image: oui` montre le document de l'épisode. À mettre seulement si le document parle de la question.
+- Sans JavaScript ou avec les animations réduites, il n'y a ni voile, ni pénombre, ni loupe : l'image est nette tout de suite.
+- La loupe se tient à la souris, au doigt ou aux flèches du clavier. Sa grande image ne se charge qu'à l'arrivée à l'écran : 211 Ko sur téléphone, 533 Ko sur ordinateur.
+
+**Textes nouveaux, à valider.** « L'Afrique, vue d'Anvers en 1570 », « Promenez la loupe sur la carte. », et les cinq légendes.
+
 ## À décider
 
 - « L'Afrique n'avait pas d'écriture » : points à placer sur la carte pour l'Égypte et le Cameroun.

@@ -1,4 +1,6 @@
 ---
+import '../styles/toile.css';
+import { Picture } from 'astro:assets';
 import terres from '../assets/carte/terres.svg?url';
 import patron from '../assets/carte/patron.webp?url';
 import patronFin from '../assets/carte/patron-fin.webp?url';
@@ -67,6 +69,12 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
             {e.lieux.length ? enumerer(e.lieux.map((l) => l.nom)) : 'Lieu à venir'}
             {e.lieux.some((l) => l.conteste) && <span class="nuance">Emplacement approximatif ou discuté : {enumerer(e.lieux.filter((l) => l.conteste).map((l) => l.nom))}.</span>}
           </p>
+          {e.image && (
+            <div class="tiroir"><div>
+              <span class="penombre"><Picture src={e.image.fichier} formats={['avif']} fallbackFormat="webp" quality="low" widths={[360, 640]} sizes="(min-width: 64rem) 22rem, 90vw" alt={e.image.alt} loading="lazy" decoding="async" style={`object-position:${e.image.centre}`} /></span>
+              <p class="credit-image"><a href="/sources/#images">Image : {e.image.credit}</a></p>
+            </div></div>
+          )}
           <p class="suite">{e.adresse ? <a href={e.adresse}>Voir l’épisode</a> : <b>Bientôt</b>}</p>
         </li>
       ))}
@@ -140,6 +148,13 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
   .liste-carte h2 button:active { scale: 0.97; }
   .liste-carte .choisi h2 button { color: var(--or); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
   .liste-carte .choisi::before { width: 1rem; }
+  /* Un épisode choisi ouvre son document, comme un tiroir. */
+  .tiroir { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 420ms var(--tendre); }
+  .tiroir > div { overflow: hidden; min-height: 0; }
+  .tiroir .penombre { height: 4.2rem; margin-top: 0.7rem; transition: height 420ms var(--tendre); }
+  .tiroir .penombre::after { transition: opacity 500ms var(--tendre); background: rgb(20 14 10 / 0.5); }
+  .choisi .tiroir .penombre { height: 12rem; }
+  .choisi .tiroir .penombre::after, li:hover .tiroir .penombre::after { opacity: 0; }
   .nuance { display: block; font-style: italic; color: var(--coton-doux); }
   .suite a { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 2.75rem; }
   .suite b { color: var(--or); }

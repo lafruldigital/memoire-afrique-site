@@ -33,6 +33,7 @@ const reperes: Repere[] = tous.map(([serie, n]) => {
   return {
     id: `${serie}-${n}`, serie, nomSerie: typo(series.find((s) => s.id === serie)!.data.nom), adresse: '/episodes/demonstration/', titre: titre(serie, n),
     debut, fin: serie === 'empires-oublies' ? debut + Math.round(r() * 700) : debut, libelle: `Date fictive (${debut})`, reperes: [],
+    image: null, lieuImage: null,
     lieux: Array.from({ length: 1 + Math.floor(r() * 3) }, (_, i) => ({ nom: `Fictif ${n}${'abc'[i]}`, lat: -28 + r() * 58, lon: r() < 0.12 ? -75 + r() * 30 : -12 + r() * 50, conteste: r() < 0.08 })),
   };
 });

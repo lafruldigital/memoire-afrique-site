@@ -1,14 +1,14 @@
 ---
 // Une page de texte : titre sur fond sombre, lecture sur coton, sommaire qui reste visible sur ordinateur.
-interface Props { titre: string; sommaire: { id: string; nom: string }[] }
-const { titre, sommaire } = Astro.props;
+import TetePage from './TetePage.astro';
+import type { Archive } from '../donnees/episodes';
+
+interface Props { titre: string; sommaire: { id: string; nom: string }[]; archive?: Archive; centre?: string }
+const { titre, sommaire, archive, centre } = Astro.props;
 ---
 
 <article class="page-lecture">
-  <header>
-    <h1 class="titre-page">{titre}</h1>
-    <p><slot name="chapeau" /></p>
-  </header>
+  <TetePage titre={titre} archive={archive} centre={centre}><slot name="chapeau" /></TetePage>
   <div class="coton">
     <div class="corps">
       <nav aria-label="Sur cette page">
@@ -19,14 +19,16 @@ const { titre, sommaire } = Astro.props;
   </div>
 </article>
 
+<script>
+  import '../scripts/lecture';
+</script>
+
 <style>
-  header { padding: 1.5rem var(--marge) 2.25rem; border-bottom: 1px solid rgb(217 207 192 / 0.3); }
-  h1 { font-size: clamp(2.1rem, 1.4rem + 3vw, 3.75rem); }
-  header p { max-width: 40rem; margin-top: 0.7rem; font-size: 1.1875rem; line-height: 1.42; text-wrap: pretty; }
   .corps { padding: 0.75rem var(--marge) 4rem; }
   nav ul { display: flex; flex-wrap: wrap; gap: 0 1.35rem; }
   nav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
   .texte { max-width: 42rem; }
+  .texte :global(section:first-of-type > p:first-of-type) { font-size: 1.3125rem; line-height: 1.5; text-wrap: pretty; }
   .texte :global(section) { padding-top: 2.25rem; scroll-margin-top: 4rem; }
   .texte :global(h2) { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.6rem, 1.35rem + 1.1vw, 2.2rem); line-height: 1.1; margin-bottom: 0.8rem; text-wrap: balance; }
   .texte :global(h3) { font-size: 1.1875rem; line-height: 1.3; margin: 1.4rem 0 0.25rem; }
@@ -35,10 +37,14 @@ const { titre, sommaire } = Astro.props;
   .texte :global(.points > li + li) { margin-top: 0.5rem; }
   .texte :global(.points > li::before) { content: ''; position: absolute; left: 0; top: 0.72em; width: 0.95rem; height: 3px; background: var(--terre); }
   @media (min-width: 64rem) {
-    header { padding-block: 2.75rem 3.25rem; }
     .corps { display: grid; grid-template-columns: 16rem minmax(0, 42rem); gap: clamp(2.5rem, 7vw, 7rem); padding-block: 1.25rem 6rem; }
     nav { position: sticky; top: 6.5rem; align-self: start; margin-top: 1.75rem; }
-    nav ul { display: grid; }
+    nav ul { position: relative; display: grid; padding-left: 1.5rem; }
+    /* Le fil de lecture : un trait fin, et la navette à la hauteur de ce que vous lisez. */
+    nav ul::before { content: ''; position: absolute; left: 0.4rem; top: 0.6rem; bottom: 0.6rem; width: 2px; background: rgb(84 70 58 / 0.3); }
+    nav ul::after { content: ''; position: absolute; left: calc(0.4rem - 4px); top: 0; width: 10px; height: 34px; background: var(--terre); clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); transform: translateY(var(--ici, 5px)); transition: transform 420ms var(--ressort); }
+    :global(:root:not(.js)) nav ul::after { display: none; }
+    nav a[aria-current] { font-weight: 700; text-decoration-thickness: 2px; }
     .texte :global(section) { scroll-margin-top: 4.5rem; }
   }
 </style>

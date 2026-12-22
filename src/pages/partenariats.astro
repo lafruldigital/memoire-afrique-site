@@ -1,4 +1,5 @@
 ---
+import { lireEpisodes, versArchive } from '../donnees/episodes';
 import Base from '../layouts/Base.astro';
 import Courriel from '../components/Courriel.astro';
 import Lecture from '../components/Lecture.astro';
@@ -16,10 +17,12 @@ const formes = [
   ['Créateurs et associations', 'Vous vous adressez au même public : un épisode en commun, une reprise ou une rencontre se préparent ensemble.'],
   ['Soutien d’une série', 'Vous souhaitez aider le média à produire : votre soutien est annoncé clairement, sans droit de regard sur le contenu.'],
 ];
+const mali = (await lireEpisodes()).find((e) => e.id === 'empire-du-mali');
+const caravane = mali && (versArchive(mali) ?? undefined);
 ---
 
 <Base titre="Partenariats · Mémoire d’Afrique" description="Mémoire d’Afrique, sa ligne éditoriale et les façons de travailler ensemble.">
-  <Lecture titre="Partenariats" sommaire={sommaire}>
+  <Lecture titre="Partenariats" sommaire={sommaire} archive={caravane} centre="56% 95%">
     <Fragment slot="chapeau">Un partenariat est toujours signalé clairement. Il n’influence jamais le contenu.</Fragment>
 
     <section id="media">

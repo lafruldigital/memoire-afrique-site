@@ -1,8 +1,8 @@
 ---
 import Verification from './Verification.astro';
 import { cleTurnstile } from '../donnees/turnstile';
-interface Props { titre?: boolean }
-const { titre = true } = Astro.props;
+interface Props { titre?: boolean; /** Sur du papier clair. */ clair?: boolean }
+const { titre = true, clair = false } = Astro.props;
 const cle = await cleTurnstile();
 ---
 
@@ -24,7 +24,7 @@ const cle = await cleTurnstile();
           <span>J’accepte de recevoir la lettre de Mémoire d’Afrique. <a href="/mentions-legales/#lettre">Vos données</a></span>
         </label>
         <p class="erreur" id="erreur-accord" data-erreur="accord"></p>
-        <Verification cle={cle} action="lettre" sombre />
+        <Verification cle={cle} action="lettre" sombre={!clair} />
         <button class="etiquette-cousue" type="submit">Recevoir la lettre</button>
         <p class="etat" role="status"></p>
       </form>

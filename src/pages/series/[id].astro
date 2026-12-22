@@ -1,7 +1,7 @@
 ---
 import '../../styles/toile.css';
 import Base from '../../layouts/Base.astro';
-import Carreau from '../../components/Carreau.astro';
+import Voile from '../../components/Voile.astro';
 import PreparerTissu from '../../components/PreparerTissu.astro';
 import Tissu from '../../components/Tissu.astro';
 import { quizOuvert } from '../../donnees/quiz';
@@ -31,6 +31,34 @@ const quiz = serie.data.idee_recue && (await quizOuvert());
       <p>{typo(serie.data.presentation)}</p>
     </div>
   </header>
+  <section class="episodes" aria-labelledby="titre-episodes">
+    <h2 id="titre-episodes" class="titre-section">Les épisodes, dans l’ordre</h2>
+    {episodes.length === 0
+      ? <p>Les premiers épisodes arrivent bientôt.</p>
+      : (
+        <ol>
+          {episodes.map((e) => versCarreau(e, serie)).map((c) => (
+            <li class="rangee" data-serie={c.serie} data-episode={c.adresse ?? undefined}>
+              <div class="etoffe">
+                {c.image
+                  ? <Voile archive={c.image} serie={c.serie} legende={false} tailles="(min-width: 64rem) 58vw, 100vw" />
+                  : <img src={c.motifs[0]} alt="" class="sans-image" loading="lazy" />}
+              </div>
+              <div class="recit">
+                <span class="numero" aria-hidden="true">{c.numero}</span>
+                <p class="rang">{c.etiquette}</p>
+                <h3>{c.adresse ? <a href={c.adresse}>{c.titre}</a> : c.titre}</h3>
+                <p>{c.periode}</p>
+                <p class="lieux">{c.lieux.join(', ')}</p>
+                {c.verdict && <p class="verdict">Verdict : {c.verdict}</p>}
+                {c.adresse ? <p><a class="etiquette-cousue" href={c.adresse} tabindex="-1" aria-hidden="true">Voir l’épisode</a></p> : <p class="bientot">Bientôt</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    <p class="autres">{autres.map((s) => <a href={`/series/${s.id}/`}>{typo(s.data.nom)}</a>)}<a href="/">Retour à la Toile</a></p>
+  </section>
   {quiz && (
     <section class="vers-quiz" aria-labelledby="titre-quiz">
       <h2 id="titre-quiz" class="titre-section">Testez-vous</h2>
@@ -38,26 +66,43 @@ const quiz = serie.data.idee_recue && (await quizOuvert());
       <a class="etiquette-cousue" data-aimant href="/quiz/">Commencer le quiz</a>
     </section>
   )}
-  <section class="episodes" aria-labelledby="titre-episodes">
-    <h2 id="titre-episodes" class="titre-section">Les épisodes, dans l’ordre</h2>
-    {episodes.length === 0
-      ? <p>Les premiers épisodes arrivent bientôt.</p>
-      : <ol class="grille-carreaux" data-grille>{episodes.map((e) => <Carreau carreau={versCarreau(e, serie)} niveau="h3" />)}</ol>}
-    <p class="autres">{autres.map((s) => <a href={`/series/${s.id}/`}>{typo(s.data.nom)}</a>)}<a href="/">Retour à la Toile</a></p>
-  </section>
 </Base>
 
 <style>
   .tete-serie { margin: 1.9rem var(--marge) 4.6rem; }
   .motif-serie { height: 7.5rem; background-size: auto 100%; }
   .mots { padding: 1.1rem 1.35rem 1.7rem; font-size: 1.1875rem; }
-  .grille-carreaux { gap: 1.4rem; }
   h1 { font-size: clamp(2.4rem, 1.2rem + 5.4vw, 6.5rem); line-height: 1; margin-bottom: 0.7rem; }
-  .vers-quiz { display: grid; gap: 0.7rem; justify-items: start; padding: 0 var(--marge) 1.9rem; }
+  .vers-quiz { display: grid; gap: 0.7rem; justify-items: start; padding: 2.5rem var(--marge) 5rem; border-top: 1px solid rgb(217 207 192 / 0.3); }
   .vers-quiz p { max-width: 38rem; }
   .vers-quiz a { margin-top: 0.4rem; }
-  .episodes { padding: 1.75rem var(--marge) 4rem; }
-  .episodes h2 { margin-bottom: 1.25rem; }
+  .episodes { padding: 0.5rem var(--marge) 4rem; overflow: clip; }
+  .episodes h2 { margin-bottom: 1.6rem; }
+  .episodes ol { display: grid; gap: 4rem; }
+  .rangee { position: relative; display: grid; gap: 1.2rem; }
+  .rangee :global(.voile-cadre), .sans-image { width: 100%; height: clamp(14rem, 44svh, 22rem); object-fit: cover; }
+  .recit { position: relative; isolation: isolate; line-height: 1.4; }
+  /* Le numéro, en creux, dans la couleur de la série. */
+  .numero { position: absolute; right: 0; top: -0.12em; z-index: -1; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(6.5rem, 24vw, 15rem); line-height: 1; color: var(--encre); -webkit-text-stroke: 3px var(--trait); paint-order: stroke; pointer-events: none; }
+  .rangee[data-serie='empires-oublies'] { --trait: #7d8ecb; }
+  .rangee[data-serie='mythe-ou-realite'] { --trait: #c8674a; }
+  .rang { font-style: italic; }
+  .rangee h3 { margin: 0.15rem 0 0.5rem; max-width: 15ch; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(2rem, 1.3rem + 2.6vw, 3.6rem); line-height: 1.04; text-wrap: balance; }
+  .rangee h3 a { color: var(--coton); text-decoration-color: var(--or); text-decoration-thickness: 2px; }
+  .lieux { color: var(--coton-doux); }
+  .verdict { margin-top: 0.4rem; font-weight: 700; }
+  .bientot { margin-top: 0.4rem; color: var(--or); font-weight: 700; }
+  .rangee .etiquette-cousue { margin-top: 0.8rem; }
+  @media (min-width: 64rem) {
+    .episodes ol { gap: 6rem; }
+    .rangee { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); gap: clamp(2rem, 5vw, 5.5rem); align-items: center; margin-left: calc(-1 * var(--marge)); }
+    .rangee:nth-child(even) { margin: 0 calc(-1 * var(--marge)) 0 0; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); }
+    .rangee:nth-child(even) .etoffe { order: 1; }
+    .rangee :global(.voile-cadre), .sans-image { height: clamp(24rem, 66svh, 38rem); }
+    .rangee:nth-child(odd) :global(figcaption) { padding-left: var(--marge); }
+    .recit { font-size: 1.25rem; }
+    .numero { position: static; display: block; margin: 0 0 1rem -0.04em; }
+  }
   .autres { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-top: 2rem; }
   .autres a { display: inline-flex; align-items: center; min-height: 2.75rem; }
   @media (min-width: 48rem) { .motif-serie { height: 11rem; } .mots { padding: 1.75rem 2.75rem 2.6rem; font-size: 1.25rem; } .grille-carreaux { gap: 2rem; } }

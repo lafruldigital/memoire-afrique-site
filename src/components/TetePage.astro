@@ -1,16 +1,33 @@
 ---
-interface Props { titre: string }
-const { titre } = Astro.props;
+// Le premier écran des pages : le titre, une phrase et, à côté, un document sous son voile.
+import Voile from './Voile.astro';
+import type { Archive } from '../donnees/episodes';
+
+interface Props { titre: string; archive?: Archive; centre?: string; serie?: string }
+const { titre, archive, centre, serie } = Astro.props;
 ---
 
-<header class="tete-page">
-  <h1 class="titre-page">{titre}</h1>
-  <p><slot /></p>
+<header class:list={['tete-page', { 'tete-page--image': archive }]}>
+  <div class="tete-mots">
+    <h1 class="titre-page">{titre}</h1>
+    <div class="chapeau"><slot /></div>
+  </div>
+  {archive && <Voile archive={archive} centre={centre} serie={serie} prioritaire tailles="(min-width: 64rem) 52vw, 100vw" />}
 </header>
 
 <style>
   .tete-page { padding: 1.5rem var(--marge) 1.5rem; }
-  h1 { font-size: clamp(2.2rem, 1.5rem + 3vw, 3.75rem); }
-  p { max-width: 38rem; margin-top: 0.6rem; font-size: 1.1875rem; line-height: 1.42; text-wrap: pretty; }
-  @media (min-width: 64rem) { .tete-page { padding-block: 2.5rem 2rem; } }
+  h1 { font-size: clamp(2.3rem, 1.4rem + 3.6vw, 4.75rem); line-height: 1.02; }
+  .chapeau { max-width: 36rem; margin-top: 0.8rem; font-size: 1.25rem; line-height: 1.45; text-wrap: pretty; }
+  .tete-page--image { display: grid; gap: 1.6rem; padding-inline: 0; }
+  .tete-page--image .tete-mots { padding-inline: var(--marge); }
+  .tete-page :global(.voile-cadre) { height: clamp(11rem, 31svh, 19rem); }
+  .tete-page :global(figcaption) { padding-inline: var(--marge); }
+  @media (min-width: 64rem) {
+    .tete-page { padding-block: 2.5rem 2rem; }
+    .tete-page--image { grid-template-columns: minmax(0, 1fr) 52vw; gap: clamp(2rem, 4vw, 4.5rem); align-items: center; padding-block: 0 2.25rem; }
+    .tete-page--image .tete-mots { padding-right: 0; }
+    .tete-page--image :global(.voile-cadre) { height: clamp(22rem, 58svh, 34rem); }
+    .tete-page--image :global(figcaption) { padding-left: 0; }
+  }
 </style>

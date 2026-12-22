@@ -13,6 +13,9 @@ if (zone) {
   const carreaux = [...grille.children] as HTMLElement[];
   const parId = new Map(carreaux.map((c) => [c.dataset.id!, c]));
   let base: ReturnType<typeof preparer> = [];
+  const tirer = () => q.parentElement!.style.setProperty('--saisie', String(q.value ? Math.min(1, 0.06 + q.value.length / 22) : 0));
+  q.addEventListener('input', tirer);
+  addEventListener('pageshow', tirer);
 
 
   /** A7 : les carreaux glissent vers leur nouvelle place (300 ms). */

@@ -1,4 +1,4 @@
-import { titreAffiche, typo, type Episode, type Serie } from './episodes';
+import { titreAffiche, typo, versArchive, type Archive, type Episode, type Serie } from './episodes';
 import { placer } from './projection';
 import type { Temps } from './periodes';
 
@@ -12,6 +12,9 @@ export interface Repere extends Temps {
   libelle: string;
   reperes: { annee: number; libelle: string; lieu: string | null }[];
   lieux: { nom: string; lat: number; lon: number; conteste: boolean }[];
+  image: Archive | null;
+  /** Le lieu du document, quand l'épisode en compte plusieurs. */
+  lieuImage: string | null;
 }
 
 export function versRepere(e: Episode, serie: Serie): Repere {
@@ -27,6 +30,8 @@ export function versRepere(e: Episode, serie: Serie): Repere {
     libelle: typo(d.periode.libelle),
     reperes: d.reperes.map((r) => ({ annee: r.annee, libelle: typo(r.libelle), lieu: r.lieu })),
     lieux: d.lieux,
+    image: versArchive(e),
+    lieuImage: d.image?.repere ?? null,
   };
 }
 

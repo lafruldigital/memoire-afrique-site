@@ -39,7 +39,7 @@ function preparer(theatre: Theatre): Jeu {
   function piece(e: HTMLElement, genre: Genre, hote: HTMLElement | null, r: Rect, plus: Partial<Piece>): Piece {
     const a = connues.get(e), s = getComputedStyle(e), bande = couleur(s, '--bande'), fils = couleur(s, '--fils');
     const p: Piece = {
-      genre, e, hote, r, rh: hote ? placer(hote) : r, attache: r.y, souple: SUSPENDUES[genre]?.souple ?? 0.5,
+      genre, e, hote, r, rh: hote ? placer(hote) : r, attache: r.y, souple: (SUSPENDUES[genre]?.souple ?? 0.5) * (genre === 'panneau' ? Math.min(1, 300 / r.h) : 1), // un grand pagne est plus lourd : il ondule moins, le texte reste loin de la couture
       base: bande ? lineaire(bande) : ENCRE, teintes: fils ? fils.split(/\s+/).flatMap(lineaire) : FILS_COTON, texte: -99,
       motif: null, motifN: [1, 1], maille: [4, 5], zone: [0, 0, 0, 0], img: null, image: null, ratio: 1, voir: 0,
       debut: 0, arrive: 0, leve: 0, elan: 0, actif: false, plan: [0, 0, 0], ...plus,

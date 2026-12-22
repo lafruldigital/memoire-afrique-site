@@ -77,3 +77,4 @@ a { color: var(--or); text-underline-offset: 0.18em; text-decoration-thickness: 
 .erreur::before, .etat--erreur::before { content: ''; display: inline-block; width: 0.95rem; height: 3px; margin-right: 0.55rem; vertical-align: middle; background: currentColor; }
 .coton .erreur, .coton .etat--erreur { color: var(--terre); }
 [aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+.insecable { white-space: nowrap; }

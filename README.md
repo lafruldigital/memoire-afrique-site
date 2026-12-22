@@ -67,6 +67,7 @@ Les questions sont dans `src/content/quiz/`. Copiez le modèle de `demonstration
 
 - Chaque question a une affirmation, une réponse (`mythe`, `realite` ou `plus-complique`), une explication et au moins une source.
 - Elle paraît seulement si vous avez écrit `valide: oui` et si son épisode est publié.
+- Ajoutez `image: oui` si le document de l'épisode parle bien de la question. Il paraît après la réponse.
 - Le quiz ouvre à partir de cinq questions. Une partie en compte dix au plus, tirées au hasard.
 
 ## Mettre une date en avant sur l'accueil
@@ -89,6 +90,15 @@ Les propositions n'apparaissent jamais sur le site. Vous les lisez, les retenez 
 Votre nom, votre adresse, l'e-mail de contact et les liens des réseaux sont dans un seul fichier : `src/content/media/media.yaml`. Remplacez chaque « [À COMPLÉTER] » : le pied de page et les pages À propos, Partenariats, Sources et Mentions légales se mettent à jour.
 
 Avant la mise en ligne, `npm run pret` liste ce qu'il reste à compléter et les liens sans page.
+
+## Ajouter une archive à une page
+
+1. Trouvez un document libre de droits. Notez sa page, son auteur et sa licence.
+2. Placez l'image dans `src/content/archives/images/`.
+3. Copiez une fiche de `src/content/archives/` et remplissez-la : `alt`, `legende`, `credit`, `licence`, `source`, `pages`. S'il en manque une, le site ne se construit pas.
+4. Le document paraît tout seul dans la liste des images de la page Sources.
+
+La légende dit seulement ce que la notice ou le document dit.
 
 ## Voir le site sur un ordinateur
 
@@ -123,6 +133,8 @@ Pour essayer les formulaires, copiez `.dev.vars.exemple` en `.dev.vars`, puis la
 | `src/donnees/periodes.ts` | grandes périodes de la frise et de la recherche |
 | `src/donnees/navigation.ts` | la liste des pages : barre, menu, pied de page |
 | `src/components/Ouverture.astro`, `Archive.astro` | le premier écran et l'archive qui se tisse |
+| `src/components/Voile.astro`, `Loupe.astro` | le document sous son voile, la carte ancienne et sa loupe |
+| `src/content/archives/` | les fiches des documents des autres pages |
 | `outils/archives.mjs` | recadre et teinte les images d'archives |
 | `src/components/Entree.astro` | l'entrée avec le sceau |
 | `src/styles/boutons.css` | l'animation de tous les boutons |
