@@ -39,6 +39,15 @@ Plan validé par le fondateur le 22 décembre 2026. Le cahier des charges reste 
 - Images de partage dessinées à la construction avec `satori` et `sharp` (outils de construction : rien n'est envoyé aux visiteurs).
 - `css-what` est forcé en 8.1.0 dans `package.json` : la version demandée par Astro a trois failles connues. À retirer quand Astro l'aura mise à jour.
 
+## Maquette de la Toile en 3D (à valider)
+
+Page d'essai `/essai/accueil-3d/`, visible sur la maquette seulement (`npm run maquette`). Le site en ligne n'est pas changé.
+
+- Le tissu est calculé par la carte graphique (`src/scripts/tissu/`), derrière la page HTML : les textes, les liens et le clavier restent ceux de la page. Aucune bibliothèque : 10 Ko compressés.
+- Les motifs SVG du site sont relus maille par maille. Un motif dessiné à la main se tissera de la même façon.
+- Secours : sans carte graphique, la Toile actuelle s'affiche. Avec « réduire les animations », le tissu est immobile. Si le téléphone est lent, le dessin s'allège, puis le mouvement s'arrête.
+- À revoir si elle est retenue : tissage une fois par session (A1), essai avec 48 épisodes, mesures sur de vrais téléphones.
+
 ## À décider
 
 - « L'Afrique n'avait pas d'écriture » : points à placer sur la carte pour l'Égypte et le Cameroun.
