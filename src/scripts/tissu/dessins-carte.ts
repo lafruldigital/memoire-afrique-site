@@ -57,6 +57,8 @@ void main(){
   vec2 q=vec2((col+.5)*4.4,(m+.5-h1(col+53.)*7.)*21.); vec4 za=zone(uZonesAvant,q),zb=zone(uZones,q);
   float defait=.02+.36*tirage*tirage;
   bool neuf=zb.a>max(defait,(1.-uPousse)*1.04+(tirage-.5)*.1),vieux=za.a>max(defait,uPousse*1.04+(tirage-.5)*.1);
+  // Présent avant et après : le territoire reste en place.
+  if(min(za.a,zb.a)>defait&&distance(za.rgb,zb.rgb)<.02) neuf=true;
   if(neuf||vieux){
     vec3 teinte=pow(neuf?zb.rgb:za.rgb,vec3(2.2)); float fin=smoothstep(.4,.5,abs(my));
     g=vec2(sin(PI*mx)*1.1,fin*sign(my)*.6)*mix(.5,1.,detail)+vec2(.2,-.28)*sin(p.y*1.15+p.x*2.7)*detail;

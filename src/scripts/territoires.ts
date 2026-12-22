@@ -32,7 +32,8 @@ if (atlas) {
     recul.hidden = !cadre;
     dispatchEvent(new Event('carte-cadre'));
   }
-  function peindre() {
+  /** « rejouer » : les fils se tendent et les points se nouent de nouveau (A6). Dans le temps, seuls les nouveaux venus bougent. */
+  function peindre(rejouer = true) {
     const vu = (id: string) => (choisi ? id === choisi : actifs.has(id));
     atlas!.classList.toggle('choix', !!choisi);
     zones.forEach((z) => z.classList.toggle('actif', vu(z.dataset.notice!)));
@@ -43,6 +44,7 @@ if (atlas) {
       l.classList.toggle('vu', oui && !!choisi);
     });
     nommer();
+    if (!rejouer) { atlas!.classList.remove('trace'); dispatchEvent(new Event('carte-zones')); return; }
     atlas!.classList.remove('trace'); void atlas!.offsetWidth; atlas!.classList.add('trace');
     dispatchEvent(new Event('carte-trace'));
   }
@@ -156,7 +158,7 @@ if (atlas) {
     if (cle === [...actifs].join()) return;
     actifs = new Set(ici.map((x) => x.dataset.notice!));
     notices.forEach((x) => x.classList.toggle('hors', !actifs.has(x.dataset.notice!)));
-    peindre();
+    peindre(false);
   }
   annee.addEventListener('input', remonter);
   toutes.addEventListener('click', () => { annee.value = '1000'; remonter(); annee.focus(); });

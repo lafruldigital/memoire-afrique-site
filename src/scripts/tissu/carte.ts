@@ -132,6 +132,7 @@ function preparer({ ou, moteur, tactile, doigt, demander, vide }: Theatre): Jeu 
     vueLue = nom;
   }
   addEventListener('carte-trace', () => { trace = performance.now(); semer(); if (vueLue !== (atlas.dataset.cadre ?? atlas.dataset.vue)) mesurer(); demander(); });
+  addEventListener('carte-zones', () => { semer(); demander(); });
   addEventListener('carte-cadre', () => { mesurer(); demander(); });
 
   const doux = (t: number) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
