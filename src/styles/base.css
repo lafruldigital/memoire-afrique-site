@@ -10,33 +10,12 @@
   --lecture: 'Gentium Plus', 'Gentium', Georgia, 'Noto Serif', serif;
   --titres: 'Ojuju', var(--lecture);
   --titres-graisse: 700;
-  --titres-carreau: var(--titres);
-  --titres-carreau-graisse: var(--titres-graisse);
-  --echelle: 1;
-  --echelle-carreau: 1;
   --interligne-titre: 1.06;
 
   --marge: clamp(1rem, 4vw, 3.5rem);
   --tendre: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
 }
-[data-titres='tac-one'] {
-  --titres: 'Tac One', var(--lecture);
-  --titres-graisse: 400;
-  --echelle: 1.12;
-  --echelle-carreau: 1.16;
-  --interligne-titre: 1.04;
-}
-[data-titres='danfo'] {
-  --titres: 'Danfo', var(--lecture);
-  --titres-graisse: 400;
-  --echelle: 0.92;
-  --interligne-titre: 1.12;
-  --titres-carreau: var(--lecture);
-  --titres-carreau-graisse: 700;
-  --echelle-carreau: 1.02;
-}
-
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 5rem; }
 body {
@@ -58,7 +37,7 @@ a { color: var(--or); text-underline-offset: 0.18em; text-decoration-thickness: 
   line-height: var(--interligne-titre);
   text-wrap: balance;
 }
-.titre-section { font-size: calc(clamp(1.6rem, 1.3rem + 1.2vw, 2.3rem) * var(--echelle)); }
+.titre-section { font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.3rem); }
 
 /* Fond de lecture */
 .coton { background: var(--coton) var(--papier); color: var(--encre); color-scheme: light; }
@@ -101,3 +80,8 @@ a { color: var(--or); text-underline-offset: 0.18em; text-decoration-thickness: 
   ::view-transition-old(episode), ::view-transition-new(episode) { height: 100%; width: 100%; object-fit: cover; object-position: top; animation-duration: 450ms; }
   ::view-transition-group(episode) { overflow: clip; z-index: 2; }
 }
+
+/* Bouton « Arrêter les animations » : même effet que le réglage « réduire les animations » du téléphone. */
+.calme *, .calme *::before, .calme *::after { animation: none !important; transition: none !important; }
+.bouton-calme { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--or); cursor: pointer; text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.18em; }
+.bouton-calme:hover { text-decoration-thickness: 2px; }

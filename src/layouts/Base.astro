@@ -28,13 +28,15 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
     <meta name="theme-color" content="#1A1410" />
     {AVEC_DEMONSTRATION && <meta name="robots" content="noindex" />}
     <link rel="preload" href="/polices/gentium-plus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    {!AVEC_DEMONSTRATION && <link rel="preload" href="/polices/ojuju-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />}
+    <link rel="preload" href="/polices/ojuju-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
     {/* Avant l'affichage : prépare A1 (une fois par session) et A4 (carreau vers en-tête). */}
     <script is:inline>
       (() => {
         const h = document.documentElement;
-        const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        try { calme ||= localStorage.getItem('animations') === 'non'; } catch {}
         h.classList.add('js');
+        h.classList.toggle('calme', calme);
         if (!calme && 'accueil' in h.dataset) {
           try {
             if (!sessionStorage.getItem('toile-tissee')) {
@@ -59,6 +61,7 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
           vt.finished.finally(() => (etoffe.style.viewTransitionName = ''));
         };
         addEventListener('pageswap', (e) => {
+          if (h.classList.contains('calme')) return e.viewTransition?.skipTransition();
           if (!e.viewTransition || !e.activation?.entry?.url) return;
           const cible = trouver(e.activation.entry.url);
           const choisi = touche?.dataset.episode === new URL(e.activation.entry.url).pathname ? touche : cible;
@@ -68,19 +71,13 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
           }
         });
         addEventListener('pagereveal', (e) => {
+          if (h.classList.contains('calme')) return e.viewTransition?.skipTransition();
           const depuis = window.navigation?.activation?.from?.url;
           if (!e.viewTransition || !depuis || document.querySelector('.entete-episode')) return;
           nommer(trouver(depuis), e.viewTransition);
         });
       })();
     </script>
-    {AVEC_DEMONSTRATION && (
-      <script is:inline>
-        {/* Maquette seulement : ?titres=tac-one ou ?titres=danfo pour comparer les polices. */}
-        const choix = new URLSearchParams(location.search).get('titres');
-        if (choix) document.documentElement.dataset.titres = choix;
-      </script>
-    )}
     <slot name="tete" />
   </head>
   <body>
@@ -88,5 +85,8 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
     <Entete />
     <main id="contenu"><slot /></main>
     <Pied />
+    <script>
+      import '../scripts/animations';
+    </script>
   </body>
 </html>

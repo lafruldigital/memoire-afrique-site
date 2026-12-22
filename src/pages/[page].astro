@@ -6,7 +6,6 @@ import { AVEC_DEMONSTRATION } from '../donnees/episodes';
 export function getStaticPaths() {
   if (!AVEC_DEMONSTRATION) return [];
   const pages: [string, string, number][] = [
-    ['series', 'Séries', 3], ['frise', 'Frise', 3], ['carte', 'Carte', 3], ['recherche', 'Recherche', 3],
     ['sources', 'Sources et corrections', 4], ['a-propos', 'À propos et contact', 4], ['partenariats', 'Partenariats', 4],
     ['mentions-legales', 'Mentions légales et confidentialité', 4], ['proposez-un-sujet', 'Proposez un sujet', 5],
   ];

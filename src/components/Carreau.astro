@@ -6,7 +6,7 @@ interface Props {
   carreau: DonneesCarreau;
   /** Rang dans la bande : sert à l'ordre de tissage de A1. */
   rang?: number;
-  niveau?: 'h3' | 'h4';
+  niveau?: 'h2' | 'h3' | 'h4';
   as?: 'li' | 'div';
 }
 const { carreau: c, rang = 0, niveau: Titre = 'h4', as: Cadre = 'li' } = Astro.props;
@@ -19,6 +19,7 @@ const lieu = n <= 3
 <Cadre
   class:list={['carreau', c.adresse ? 'carreau--tisse' : 'carreau--bientot']}
   data-serie={c.serie}
+  data-id={c.id}
   data-episode={c.adresse ?? undefined}
   style={`--rang:${rang}`}
 >
@@ -26,7 +27,7 @@ const lieu = n <= 3
   <div class="etoffe">
     {c.adresse && (
       <span class="tissage" aria-hidden="true">
-        <span class="motif" style={fondMotifs(c.motifs)}></span>
+        <span class="motif" style={`--premier:url('${c.motifs[0]}');${fondMotifs(c.motifs)}`}></span>
       </span>
       <span class="navette" aria-hidden="true"></span>
     )}

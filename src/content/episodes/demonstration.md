@@ -5,7 +5,7 @@ numero: 0
 statut: publie
 demonstration: true # Épisode fictif : à supprimer avant la mise en ligne.
 date_publication: 2026-12-22
-periode: { debut: 0, fin: 100, libelle: "Période de démonstration" }
+periode: { debut: 1, fin: 100, libelle: "Période de démonstration" }
 lieux:
   - { nom: "Lieu de démonstration", lat: 0, lon: 0 }
 personnes: ["Personne de démonstration"]

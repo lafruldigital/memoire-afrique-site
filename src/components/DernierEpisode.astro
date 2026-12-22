@@ -30,7 +30,7 @@ const { carreau: c } = Astro.props;
   .visuel { min-height: 8.5rem; }
   .mots { padding: 0.7rem 0.9rem 0.8rem; font-size: 1rem; line-height: 1.35; }
   .quoi { font-style: italic; }
-  h2 { font-family: var(--titres-carreau); font-weight: var(--titres-carreau-graisse); font-size: calc(1.4rem * var(--echelle-carreau)); line-height: 1.12; margin: 0.2rem 0 0.4rem; text-wrap: balance; }
+  h2 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.4rem; line-height: 1.12; margin: 0.2rem 0 0.4rem; text-wrap: balance; }
   a { color: var(--coton); text-decoration: none; }
   a::after { content: ''; position: absolute; inset: 0; }
   a:focus-visible { outline: none; }
@@ -40,6 +40,6 @@ const { carreau: c } = Astro.props;
     .etoffe { grid-template-columns: 1fr; }
     .visuel { aspect-ratio: 16 / 9; }
     .mots { padding: 1.1rem 1.35rem 1.35rem; font-size: 1.125rem; }
-    h2 { font-size: calc(2rem * var(--echelle-carreau)); }
+    h2 { font-size: 2rem; }
   }
 </style>

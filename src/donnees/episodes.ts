@@ -20,6 +20,7 @@ export function typo(texte: string): string {
     .replace(/\s+([?!;»])/g, '\u202f$1')
     .replace(/\s+([:–])/g, '\u00a0$1')
     .replace(/notre ère/g, 'notre\u00a0ère')
+    .replace(/([ᵉʳ]) (siècles?)/g, '$1\u00a0$2')
     .replace(/«\s*/g, '«\u202f');
 }
 

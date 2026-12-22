@@ -13,7 +13,10 @@ const liens = [
   <nav aria-label="Pied de page">
     <ul>{liens.map((l) => <li><a href={l.href}>{l.nom}</a></li>)}</ul>
   </nav>
+  <div>
   <p>TikTok, Instagram, Facebook : <span>[À COMPLÉTER]</span></p>
+  <button type="button" class="bouton-calme avec-js" data-calme>Arrêter les animations</button>
+  </div>
 </footer>
 
 <style>
@@ -30,10 +33,10 @@ const liens = [
   @media (min-width: 48rem) {
     .pied { grid-template-columns: auto 1fr; align-items: start; column-gap: 3rem; }
     ul { grid-template-columns: repeat(2, max-content); column-gap: 3rem; }
-    p { grid-column: 2; }
+    div { grid-column: 2; }
   }
   @media (min-width: 64rem) {
     .pied { grid-template-columns: auto 1fr auto; }
-    p { grid-column: auto; }
+    div { grid-column: auto; }
   }
 </style>

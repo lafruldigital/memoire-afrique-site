@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Atlas from '../components/Atlas.astro';
+import { lireEpisodes, lireSeries } from '../donnees/episodes';
+import { versRepere } from '../donnees/reperes';
+
+const series = new Map((await lireSeries()).map((s) => [s.id, s]));
+const episodes = (await lireEpisodes()).map((e) => versRepere(e, series.get(e.data.serie)!));
+---
+
+<Base titre="Carte · Mémoire d’Afrique" description="Tous les épisodes de Mémoire d’Afrique placés sur l’Afrique, les îles et les diasporas, sur une carte sans frontières.">
+  <h1 class="titre-page">Carte</h1>
+  <Atlas episodes={episodes} />
+</Base>
+
+<style>
+  h1 { padding: 0.9rem var(--marge) 0.6rem; font-size: clamp(1.9rem, 1.5rem + 2vw, 2.6rem); }
+</style>

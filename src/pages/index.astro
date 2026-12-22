@@ -24,7 +24,7 @@ const dernier = carreaux.find((c) => c.adresse);
 
 <style>
   .une { display: grid; gap: 0.9rem; padding: 0.75rem var(--marge) 1.25rem; justify-items: start; }
-  h1 { font-size: calc(clamp(2.35rem, 1.2rem + 5.2vw, 4.25rem) * var(--echelle)); }
+  h1 { font-size: clamp(2.35rem, 1.2rem + 5.2vw, 4.25rem); }
   .phrase { font-size: 1.125rem; line-height: 1.38; max-width: 34rem; text-wrap: pretty; }
   .une :global(.dernier) { width: 100%; }
   @media (min-width: 48rem) and (max-width: 63.99rem) {

@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Carreau from '../../components/Carreau.astro';
 import LecteurVideo from '../../components/LecteurVideo.astro';
 import Inscription from '../../components/Inscription.astro';
+import { periodeDe } from '../../donnees/periodes';
 import { dateLongue, lireEpisodes, lireSeries, motifPour, typo, versCarreau, type Episode, type Serie } from '../../donnees/episodes';
 
 export async function getStaticPaths() {
@@ -38,6 +39,7 @@ const lieux = d.lieux.map((l) => l.nom).join(', ');
         <h1 class="titre-page">{c.titre}</h1>
         <p>{c.periode}</p>
         {lieux && <p>{lieux}</p>}
+        <p class="situer"><a href={`/frise/#${periodeDe(d.reperes[0]?.annee ?? d.periode.debut).id}`}>Voir sur la frise</a>{lieux && <a href={`/carte/#${episode.id}`}>Voir sur la carte</a>}</p>
       </div>
     </header>
 
@@ -138,7 +140,9 @@ const lieux = d.lieux.map((l) => l.nom).join(', ');
   .cartouche p { line-height: 1.4; }
   .cartouche a { color: inherit; }
   .serie { font-style: italic; }
-  h1 { font-size: calc(clamp(2rem, 1.35rem + 3.6vw, 4rem) * var(--echelle)); margin: 0.3rem 0 0.8rem; max-width: 18ch; }
+  .situer { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 0.4rem; }
+  .situer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  h1 { font-size: clamp(2rem, 1.35rem + 3.6vw, 4rem); margin: 0.3rem 0 0.8rem; max-width: 18ch; }
 
   .corps { display: grid; gap: 2rem; padding: 1.5rem var(--marge) 3.5rem; }
   .lecture { max-width: 42rem; }
@@ -149,7 +153,7 @@ const lieux = d.lieux.map((l) => l.nom).join(', ');
 
   .verdict-page { display: inline-grid; margin-bottom: 1.4rem; padding: 0.7rem 1.1rem 0.8rem; color: var(--terre); border: 3px solid currentColor; outline: 1.5px dashed currentColor; outline-offset: -8px; rotate: -1.2deg; line-height: 1.15; }
   .verdict-page span { font-style: italic; }
-  .verdict-page strong { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: calc(1.75rem * var(--echelle)); }
+  .verdict-page strong { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.75rem; }
 
   .gestes { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
   .etat-copie { flex-basis: 100%; }

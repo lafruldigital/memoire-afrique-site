@@ -12,12 +12,14 @@
 [data-serie='empires-oublies'] {
   --bande: #23305c;
   --chaine: url('../assets/textures/provisoires/chaine-empires-oublies.svg');
+  --chaine-libre: url('../assets/textures/provisoires/chaine-libre-empires-oublies.svg');
   --frange: url('../assets/textures/provisoires/frange-empires-oublies.svg');
   --h-motif: 18rem;
 }
 [data-serie='mythe-ou-realite'] {
   --bande: #a4472a;
   --chaine: url('../assets/textures/provisoires/chaine-mythe-ou-realite.svg');
+  --chaine-libre: url('../assets/textures/provisoires/chaine-libre-mythe-ou-realite.svg');
   --frange: url('../assets/textures/provisoires/frange-mythe-ou-realite.svg');
   --h-motif: 4.9rem;
 }

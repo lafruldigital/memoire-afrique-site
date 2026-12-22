@@ -1,31 +1,45 @@
 ---
-// Essai de la Toile après trois mois : 12 empires et 36 mythes FICTIFS. Jamais construit pour le site en ligne.
+// Essais avec 48 épisodes FICTIFS (12 empires, 36 mythes), soit environ trois mois de publication.
+// Jamais construits pour le site en ligne.
 import Base from '../../layouts/Base.astro';
 import Toile from '../../components/Toile.astro';
-import { AVEC_DEMONSTRATION, lireSeries, motifsPour, type DonneesCarreau } from '../../donnees/episodes';
+import Frise from '../../components/Frise.astro';
+import Atlas from '../../components/Atlas.astro';
+import { AVEC_DEMONSTRATION, lireSeries, motifsPour, typo, type DonneesCarreau } from '../../donnees/episodes';
+import type { Repere } from '../../donnees/reperes';
 
 export function getStaticPaths() {
-  return AVEC_DEMONSTRATION ? [{ params: { nom: 'toile-48' } }] : [];
+  return AVEC_DEMONSTRATION ? ['toile-48', 'frise-48', 'carte-48'].map((nom) => ({ params: { nom } })) : [];
 }
+const { nom } = Astro.params;
 const series = await lireSeries();
-const fictif = (serie: string, numero: number, mythe: boolean): DonneesCarreau => ({
-  id: `${serie}-${numero}`,
-  adresse: '/episodes/demonstration/',
-  titre: mythe ? `«\u202fIdée reçue fictive numéro ${numero}\u202f»` : `Empire fictif numéro ${numero}`,
-  serie,
-  etiquette: mythe ? `Idée reçue n°\u00a0${numero}` : `Épisode ${numero}`,
-  numero,
-  motifs: motifsPour(series.find((s) => s.id === serie)!, numero),
-  periode: 'Période fictive',
-  lieux: ['Lieu fictif'],
-  verdict: mythe ? 'Mythe' : null,
-  image: null,
-});
 const suite = (n: number) => Array.from({ length: n }, (_, i) => n - i);
-const carreaux = [...suite(12).map((n) => fictif('empires-oublies', n, false)), ...suite(36).map((n) => fictif('mythe-ou-realite', n, true))];
+const tous = [...suite(12).map((n) => ['empires-oublies', n] as const), ...suite(36).map((n) => ['mythe-ou-realite', n] as const)];
+const titre = (serie: string, n: number) => (serie === 'mythe-ou-realite' ? `«\u202fIdée reçue fictive numéro ${n}\u202f»` : `Empire fictif numéro ${n}`);
+
+const carreaux: DonneesCarreau[] = tous.map(([serie, n]) => ({
+  id: `${serie}-${n}`, adresse: '/episodes/demonstration/', titre: titre(serie, n), serie,
+  etiquette: serie === 'mythe-ou-realite' ? `Idée reçue n°\u00a0${n}` : `Épisode ${n}`, numero: n,
+  motifs: motifsPour(series.find((s) => s.id === serie)!, n), periode: 'Période fictive', lieux: ['Lieu fictif'],
+  verdict: serie === 'mythe-ou-realite' ? 'Mythe' : null, image: null,
+}));
+
+// Dates et lieux tirés au hasard, toujours les mêmes, sans rapport avec un fait réel.
+let g = 41;
+const r = () => (g = (g * 16807) % 2147483647) / 2147483647;
+const reperes: Repere[] = tous.map(([serie, n]) => {
+  const debut = Math.round(-3400 + 5300 * r() ** 0.6);
+  return {
+    id: `${serie}-${n}`, serie, nomSerie: typo(series.find((s) => s.id === serie)!.data.nom), adresse: '/episodes/demonstration/', titre: titre(serie, n),
+    debut, fin: serie === 'empires-oublies' ? debut + Math.round(r() * 700) : debut, libelle: `Date fictive (${debut})`, reperes: [],
+    lieux: Array.from({ length: 1 + Math.floor(r() * 3) }, (_, i) => ({ nom: `Fictif ${n}${'abc'[i]}`, lat: -28 + r() * 58, lon: r() < 0.12 ? -75 + r() * 30 : -12 + r() * 50, conteste: r() < 0.08 })),
+  };
+});
 ---
 
-<Base titre="Essai : 48 carreaux fictifs" description="Page d’essai">
-  <h1 class="hors-ecran">Essai : 48 carreaux fictifs</h1>
-  <Toile series={series} carreaux={carreaux} />
+<Base titre="Essai : 48 épisodes fictifs" description="Page d’essai">
+  <h1 class="hors-ecran">Essai : 48 épisodes fictifs</h1>
+  {nom === 'toile-48' && <Toile series={series} carreaux={carreaux} />}
+  {nom === 'frise-48' && <div style="padding: 1rem var(--marge) 4rem"><Frise episodes={reperes} /></div>}
+  {nom === 'carte-48' && <Atlas episodes={reperes} />}
 </Base>

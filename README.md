@@ -17,7 +17,7 @@ numero: 3
 statut: bientot                      # puis publie
 date_publication: 2027-01-04         # année-mois-jour
 periode: { debut: -2500, fin: 350, libelle: "Ce qui s'affiche sur le carreau" }
-reperes: []                          # facultatif : plusieurs dates au lieu d'une seule période
+reperes: []                          # facultatif, pour plusieurs dates : - { annee: 350, libelle: "IVᵉ siècle", lieu: "Aksoum" }
 lieux:
   - { nom: "Nom du lieu", lat: 0.00, lon: 0.00 }          # ajoutez conteste: true si le lieu est discuté
 personnes: []
@@ -37,6 +37,8 @@ corrections: []                      # après publication : - { date: 2027-02-01
 
 La transcription complète.
 ```
+
+Le nouveau fichier suffit : le carreau, la page de la série, la frise, la carte et la recherche se mettent à jour à la construction.
 
 ### Ce qui bloque la construction du site
 
@@ -58,9 +60,9 @@ npm install
 npm run dev
 ```
 
-L'adresse s'affiche dans le terminal. Cette version montre aussi l'épisode de démonstration et les pages d'essai. Pour comparer les polices de titre, ajoutez `?titres=tac-one` ou `?titres=danfo` à l'adresse.
+L'adresse s'affiche dans le terminal. Cette version montre aussi l'épisode de démonstration et trois essais avec 48 épisodes fictifs : `/essai/toile-48/`, `/essai/frise-48/` et `/essai/carte-48/`.
 
-`npm run build` construit la vraie version dans `dist/`, sans démonstration.
+`npm run build` construit la vraie version dans `dist/`, sans démonstration. `npm test` vérifie la recherche.
 
 ## Où se trouve quoi
 
@@ -69,5 +71,7 @@ L'adresse s'affiche dans le terminal. Cette version montre aussi l'épisode de d
 | `src/content/episodes/` | un fichier par épisode, et leurs images dans `images/` |
 | `src/content/series/` | un fichier par série |
 | `src/assets/` | textures et motifs provisoires ; pour les remplacer, voir `src/assets/LISEZMOI.md` |
+| `src/assets/carte/` | fond de carte, dessiné par `npm run carte` à partir de Natural Earth |
+| `src/donnees/periodes.ts` | grandes périodes de la frise et de la recherche |
 | `src/styles/base.css` | couleurs et polices |
 | `docs/` | décisions prises |

@@ -8,17 +8,22 @@ Plan validé par le fondateur le 22 décembre 2026. Le cahier des charges reste 
 | Bandes de longueur inégale | Carreaux « Empires oubliés » plus hauts, puis fils non tissés en bout de bande. |
 | Dates des carreaux | Celles des fiches Notion vérifiées. |
 | Champs ajoutés aux épisodes | `verdict`, `reperes`, `image.alt`, `lieux.conteste`, `sources.appuie`. |
-| Carte | Aucune frontière, même en option. |
+| Police des titres | Ojuju (choix du fondateur, 22 décembre 2026). Tac One et Danfo sont retirées. |
+| Carte | Aucune frontière, même en option. Projection azimutale équivalente de Lambert, centrée sur l'Afrique : les surfaces sont respectées. |
+| Périodes de la frise | Des bornes en années et en siècles, sans nom de période, pour ne pas plaquer un découpage européen sur l'histoire africaine. |
+| Lieux discutés | Point en pointillé et mention dans la liste (`conteste: true`). Kirina est dans ce cas. |
+| Recherche | Écrite pour le site, dans le navigateur. Pagefind n'indexe que les pages existantes, donc pas les épisodes à venir, et ne comprend pas « XIVᵉ siècle ». |
+| Bibliothèques | Aucune dans les pages. d3-geo, topojson et world-atlas servent seulement à dessiner la carte (`npm run carte`). |
 | Hébergement | Cloudflare Workers. |
 | Lettre | Brevo, avec double confirmation. |
 | Propositions de sujets | Jamais affichées en public. Le fondateur choisit les sujets soumis au vote ; le résultat s'affiche après le vote. |
 | Quiz | Questions tirées des fiches, validées par le fondateur, ouvert à partir de 5 questions sur des épisodes publiés. |
 | Statistiques | Cloudflare Web Analytics, après accord. |
 | Images BnF / Gallica | À éviter. |
-| Animations | Un bouton « Arrêter les animations » (étape 3), en plus du réglage du téléphone. |
+| Animations | Un bouton « Arrêter les animations », près de la Toile et en pied de page, en plus du réglage du téléphone. |
 
 ## À décider
 
-- Police des titres : Ojuju, Tac One ou Danfo. Danfo n'a que des capitales : elle sert aux grands titres seulement, les carreaux restent en Gentium Plus.
+- « L'Afrique n'avait pas d'écriture » : points à placer sur la carte pour l'Égypte et le Cameroun.
 - Épisodes prêts pour le 4 janvier 2027.
 - Nom, adresse, contact et liens des réseaux : [À COMPLÉTER].

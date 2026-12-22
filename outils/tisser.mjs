@@ -68,6 +68,21 @@ function chaine(teintes, graine) {
     .map(([t, d]) => `<path fill="none" stroke="${t}" stroke-width="1.3" d="${d.join('')}"/>`).join(''));
 }
 
+// Les mêmes fils, détendus : ils se courbent un peu. En glissant vers le bas, le dessin les fait onduler (A8).
+function chaineLibre(teintes, graine) {
+  const r = hasard(graine), l = 180, h = 240;
+  const parTeinte = {};
+  for (let x = 1.5; x < l; x += 3.6 + r() * 1.6) {
+    const t = teintes[Math.floor(r() * teintes.length)];
+    const a = (0.45 + r() * 0.6) * (r() < 0.5 ? -1 : 1), d = r() * 60;
+    let p = '';
+    for (let y = 0; y <= h; y += 20) p += `${y ? 'L' : 'M'}${n(x + a * Math.sin(((y + d) * 2 * Math.PI) / (h / 2)))} ${y}`;
+    (parTeinte[t] ??= []).push(p);
+  }
+  return svg(l, h, Object.entries(parTeinte)
+    .map(([t, d]) => `<path fill="none" stroke="${t}" stroke-width="1.3" stroke-linejoin="round" d="${d.join('')}"/>`).join(''));
+}
+
 // Couture à la main entre deux bandes.
 function couture(horizontale) {
   const r = hasard(23), long = 156, larg = 10;
@@ -255,7 +270,9 @@ const motifsMythes = [
 
 ecrire(`${TEXTURES}/trame.svg`, trame());
 ecrire(`${TEXTURES}/chaine-empires-oublies.svg`, chaine(['#8E9CCB', '#5A6CA6', '#C9C6C4', '#5A6CA6'], 5));
+ecrire(`${TEXTURES}/chaine-libre-empires-oublies.svg`, chaineLibre(['#8E9CCB', '#5A6CA6', '#C9C6C4', '#5A6CA6'], 5));
 ecrire(`${TEXTURES}/chaine-mythe-ou-realite.svg`, chaine(['#C96A47', '#D58A62', '#D9CDBD', '#A4472A'], 9));
+ecrire(`${TEXTURES}/chaine-libre-mythe-ou-realite.svg`, chaineLibre(['#C96A47', '#D58A62', '#D9CDBD', '#A4472A'], 9));
 ecrire(`${TEXTURES}/couture-verticale.svg`, couture(false));
 ecrire(`${TEXTURES}/couture-horizontale.svg`, couture(true));
 ecrire(`${TEXTURES}/duites.svg`, duites());

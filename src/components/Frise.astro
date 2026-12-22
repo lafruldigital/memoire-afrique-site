@@ -1,0 +1,99 @@
+---
+import { PERIODES, periodeDe } from '../donnees/periodes';
+import { enumerer, type Repere } from '../donnees/reperes';
+
+interface Props { episodes: Repere[] }
+const { episodes } = Astro.props;
+
+// Un nœud par épisode, ou un par date quand l'épisode en compte plusieurs.
+const noeuds = episodes.flatMap((e) =>
+  e.reperes.length
+    ? e.reperes.map((r) => ({ e, annee: r.annee, quand: r.libelle, ou: r.lieu }))
+    : [{ e, annee: e.debut, quand: e.libelle, ou: e.lieux.length ? enumerer(e.lieux.map((l) => l.nom)) : null }],
+).sort((a, b) => a.annee - b.annee);
+const periodes = PERIODES.map((p) => ({
+  ...p,
+  noeuds: noeuds.filter((n) => periodeDe(n.annee) === p),
+  suite: episodes.filter((e) => !e.reperes.length && periodeDe(e.debut) !== p && e.debut < p.debut && e.fin >= p.debut),
+}));
+---
+
+<div class="frise">
+<div class="axe" aria-hidden="true"><i></i></div>
+<ol>
+  {periodes.map((p) => (
+    <li class:list={['periode', { vide: !p.noeuds.length }]} id={p.id}>
+      <h2>{p.nom}</h2>
+      <div class="contenu">
+        {p.suite.map((e) => (
+          <p class="suite" data-serie={e.serie}>Se poursuit : {e.adresse ? <a href={e.adresse}>{e.titre}</a> : e.titre} <span>({e.libelle[0]!.toLowerCase() + e.libelle.slice(1)})</span></p>
+        ))}
+        {p.noeuds.length > 0 && (
+          <ol>
+            {p.noeuds.map(({ e, quand, ou }) => (
+              <li class="point" data-serie={e.serie}>
+                <svg class="noeud" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+                  <circle cx="16" cy="16" r="12.5" class="tissu"></circle>
+                  <path class="boucle" pathLength="1" d="M3 16C6 5 15 6 16 16S26 27 29 16 17 6 16 16 6 27 3 16"></path>
+                </svg>
+                <p class="quand">{quand}</p>
+                <h3>{e.adresse ? <a href={e.adresse}>{e.titre}</a> : e.titre}</h3>
+                <p class="ou">{[ou, e.nomSerie].filter(Boolean).join('. ')}{!e.adresse && <b>Bientôt</b>}</p>
+              </li>
+            ))}
+          </ol>
+        )}
+        {!p.noeuds.length && !p.suite.length && <p class="rien">Aucun épisode pour l’instant.</p>}
+      </div>
+    </li>
+  ))}
+</ol>
+</div>
+
+<script>
+  import '../scripts/frise';
+</script>
+
+<style>
+  .frise { --axe: 1rem; position: relative; }
+  .axe { position: absolute; z-index: 1; left: var(--axe); top: 0; bottom: 0; width: 6px; margin-left: -3px; overflow: hidden; }
+  .axe i { display: block; height: 100%; background: repeating-linear-gradient(155deg, var(--or) 0 5px, #b57f1a 5px 6.5px); }
+  /* La navette, au bout du fil. */
+  .axe i::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: var(--coton); clip-path: polygon(0 0, 100% 0, 50% 100%); opacity: var(--tire, 0); }
+
+  .periode { padding: 1.4rem 0 1.6rem 3rem; background: var(--couture-h) repeat-x left 3rem top; }
+  .periode h2 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.1rem); line-height: 1.12; text-wrap: balance; }
+  .vide h2 { color: var(--coton-doux); font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem); }
+  .rien, .suite { margin-top: 0.5rem; color: var(--coton-doux); line-height: 1.4; }
+  .suite a { color: var(--coton); }
+  .suite::before { content: ''; display: inline-block; width: 1.6rem; height: 0.7rem; margin-right: 0.55rem; background: var(--trame), var(--bande); outline: 1px solid var(--coton-doux); }
+
+  .point { position: relative; margin-top: 1.5rem; }
+  .noeud { position: absolute; z-index: 2; left: calc(-3rem + var(--axe) - 16px); top: 0; overflow: visible; }
+  .tissu { fill: var(--bande); stroke: var(--coton); stroke-width: 2; stroke-dasharray: 5 3.2; }
+  .boucle { fill: none; stroke: var(--or); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 1; }
+  .quand { font-size: 1.25rem; line-height: 1.3; font-weight: 700; color: var(--or); }
+  .point h3 { margin: 0.1rem 0 0.2rem; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem); line-height: 1.14; text-wrap: balance; }
+  .point h3 a { display: inline-block; padding-block: 0.2rem; color: var(--coton); text-decoration-thickness: 2px; text-decoration-color: var(--or); }
+  .point h3 a:hover { color: var(--or); }
+  .ou { color: var(--coton-doux); line-height: 1.4; }
+  .ou b { display: block; color: var(--or); }
+
+  /* A5 : le fil d'or suit le défilement et noue un point à chaque épisode. */
+  .suit .axe i { transform: translateY(calc((var(--avance, 0) - 1) * 100%)); --tire: 1; }
+  .suit.fini .axe i { --tire: 0; }
+  .suit .noeud { transform: scale(0); }
+  .suit .boucle { stroke-dashoffset: 1; }
+  .suit .noue .noeud { transform: none; transition: transform 220ms var(--tendre); }
+  .suit .noue .boucle { stroke-dashoffset: 0; transition: stroke-dashoffset 420ms 60ms linear; }
+
+  @media (min-width: 64rem) {
+    .frise { --axe: 24rem; }
+    .periode { display: grid; grid-template-columns: 20rem minmax(0, 1fr); column-gap: 7.5rem; padding: 2.5rem 0 3rem; background-position: left top; }
+    .periode h2 { position: sticky; top: 6.5rem; align-self: start; padding-right: 1rem; }
+    .noeud { left: calc(-3.5rem - 16px); }
+    .contenu > :first-child, .contenu li:first-child { margin-top: 0; }
+    .suite + ol { margin-top: 1.75rem; }
+    .point { margin-top: 2.25rem; }
+  }
+</style>

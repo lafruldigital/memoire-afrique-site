@@ -1,0 +1,169 @@
+---
+import terres from '../assets/carte/terres.svg?url';
+import { TAILLE, VUES } from '../donnees/projection';
+import { placerNoms } from '../donnees/etiquettes';
+import { enumerer, placerLieux, tracerFil, type Repere } from '../donnees/reperes';
+
+interface Props { episodes: Repere[] }
+const { episodes } = Astro.props;
+const points = placerLieux(episodes);
+const fils = episodes.map((e) => ({ e, d: tracerFil(e.lieux) })).filter((f) => f.d);
+
+// Cadrage de départ : le plus serré qui montre tous les lieux.
+const dedans = (v: (typeof VUES)['afrique']) => points.every((p) => p.x > v.x && p.x < v.x + v.l && p.y > v.y && p.y < v.y + v.h);
+const depart: keyof typeof VUES = dedans(VUES.afrique) ? 'afrique' : 'monde';
+const cotes = placerNoms(points, VUES[depart], 340);
+const mers = [
+  { nom: 'Océan Atlantique', x: 640, y: 1130 },
+  { nom: 'Océan Indien', x: 1352, y: 1075 },
+  { nom: 'Méditerranée', x: 1022, y: 652 },
+];
+const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+---
+
+<section class:list={["atlas", { dense: fils.length > 6 }]} data-vue={depart}>
+  <div class="colonne-carte">
+    <div class="carte" role="img" aria-label={`Carte de l’Afrique, des îles et des diasporas, sans frontières, avec ${pluriel(points.length, 'lieu').replace('lieus', 'lieux')}. La liste des épisodes donne les mêmes lieux.`}>
+      <div class="fond">
+        <img src={terres} alt="" width={TAILLE} height={TAILLE} fetchpriority="high" />
+        <svg viewBox={`0 0 ${TAILLE} ${TAILLE}`} aria-hidden="true">
+          {fils.map(({ e, d }) => (
+            <g class="fil" data-serie={e.serie} data-episode-id={e.id}>
+              <path class="gaine" pathLength="1" d={d}></path>
+              <path class="ame" pathLength="1" d={d}></path>
+            </g>
+          ))}
+        </svg>
+        {mers.map((m) => <span class:list={["mer", { fine: m.nom === "Méditerranée" }]} style={`--x:${m.x};--y:${m.y}`}>{m.nom}</span>)}
+        {points.map((p, i) => (
+          <span
+            class:list={['lieu', { conteste: p.conteste }]}
+            data-lieu={p.nom} data-episodes={p.episodes.join(' ')}
+            data-cote={cotes[i]}
+            style={`--x:${p.x.toFixed(1)};--y:${p.y.toFixed(1)}`}
+          ><i></i><b>{p.nom}</b></span>
+        ))}
+      </div>
+    </div>
+    <div class="barre-carte">
+      <div class="vues avec-js" role="group" aria-label="Cadrage de la carte">
+        {Object.entries(VUES).map(([id, v]) => <button type="button" data-voir={id} aria-pressed={id === depart ? 'true' : 'false'}>{v.nom}</button>)}
+      </div>
+    </div>
+    <p class="etat-carte" role="status"></p>
+  </div>
+
+  <div class="colonne-liste">
+    <p class="aide avec-js">Touchez un épisode ou un point de la carte.</p>
+    <ol class="liste-carte">
+      {episodes.map((e) => (
+        <li id={e.id} data-serie={e.serie} data-id={e.id}>
+          <h2><button type="button" aria-pressed="false">{e.titre}</button></h2>
+          <p>{e.libelle}</p>
+          <p>
+            {e.lieux.length ? enumerer(e.lieux.map((l) => l.nom)) : 'Lieu à venir'}
+            {e.lieux.some((l) => l.conteste) && <span class="nuance">Emplacement approximatif ou discuté : {enumerer(e.lieux.filter((l) => l.conteste).map((l) => l.nom))}.</span>}
+          </p>
+          <p class="suite">{e.adresse ? <a href={e.adresse}>Voir l’épisode</a> : <b>Bientôt</b>}</p>
+        </li>
+      ))}
+    </ol>
+    <button type="button" class="tout avec-js" hidden>Montrer tous les épisodes</button>
+    <p class="credit">Fond de carte : Natural Earth, domaine public. Les surfaces sont respectées. Aucune frontière n’est tracée.</p>
+  </div>
+</section>
+
+<script>
+  import '../scripts/carte';
+</script>
+
+<style define:vars={{ taille: TAILLE }}>
+  .atlas { --vx: 545; --vy: 592; --vl: 905; --vh: 830; }
+  .atlas[data-vue='monde'] { --vx: 30; --vy: 270; --vl: 1450; --vh: 1330; }
+
+  .colonne-carte { position: relative; background: var(--encre); }
+  .carte { position: relative; height: min(91.7vw, 62svh); overflow: hidden; container-type: size; }
+  /* Le fond entier est mis à l'échelle ; la fenêtre ne montre que le cadrage choisi. */
+  .fond { --k: min(100cqw / var(--vl), 100cqh / var(--vh)); position: absolute; width: calc(var(--taille) * var(--k)); height: calc(var(--taille) * var(--k)); left: calc(50cqw - (var(--vx) + var(--vl) / 2) * var(--k)); top: calc(50cqh - (var(--vy) + var(--vh) / 2) * var(--k)); }
+  .fond > img, .fond > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+
+  .fil path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-dasharray: 1; }
+  /* Beaucoup d'épisodes : les fils n'apparaissent qu'au choix, pour garder la carte lisible. */
+  .dense:not(.choix) .fil, .dense .fil:not(.vu) { display: none; }
+  .gaine { stroke: var(--coton); stroke-width: 6px; }
+  .ame { stroke: var(--bande); stroke-width: 3px; }
+  .mer, .lieu { position: absolute; left: calc(var(--x) * var(--k)); top: calc(var(--y) * var(--k)); }
+  .mer { translate: -50% -50%; color: var(--coton-doux); font-style: italic; font-size: 1rem; line-height: 1.1; text-align: center; width: min-content; }
+  .fine { display: none; }
+  .atlas[data-vue='monde'] .mer { display: none; }
+
+  .lieu { width: 0; height: 0; }
+  .lieu i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--or); border: 2.5px solid var(--encre); outline: 1.5px solid var(--coton); }
+  .lieu.conteste i { background: var(--coton); border-style: dotted; }
+  .lieu b { position: absolute; font-size: 1rem; line-height: 1.2; white-space: nowrap; padding: 0 3px; background: rgb(246 239 227 / 0.86); color: var(--encre); }
+  .lieu[data-cote='d'] b, .lieu[data-cote='discret'] b { left: 11px; top: -0.6em; }
+  .lieu[data-cote='g'] b { right: 11px; top: -0.6em; }
+  .lieu[data-cote='h'] b { bottom: 9px; translate: -50% 0; }
+  .lieu[data-cote='b'] b { top: 9px; translate: -50% 0; }
+  .lieu[data-cote='hd'] b { left: 5px; bottom: 5px; }
+  .lieu[data-cote='bd'] b { left: 5px; top: 5px; }
+  .lieu[data-cote='hg'] b { right: 5px; bottom: 5px; }
+  .lieu[data-cote='bg'] b { right: 5px; top: 5px; }
+  .lieu[data-cote='discret'] b { display: none; }
+
+  /* Un choix est fait : le reste s'efface. */
+  .choix .lieu:not(.vu), .choix .fil:not(.vu) { opacity: 0.22; }
+  .choix .lieu:not(.vu) b { display: none; }
+  .choix .lieu.vu { z-index: 2; }
+  .choix .lieu.vu b { display: block !important; }
+
+  .barre-carte { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; padding: 0 var(--marge); }
+  .vues { display: flex; gap: 1.25rem; }
+  .vues button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--or); cursor: pointer; }
+  .vues button[aria-pressed='true'] { color: var(--coton); text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--or); text-underline-offset: 0.35em; }
+  .etat-carte { position: absolute; left: var(--marge); bottom: 3.25rem; padding: 0.2rem 0.7rem; background: var(--or); color: var(--encre); font-weight: 700; pointer-events: none; }
+  .etat-carte:empty { display: none; }
+
+  .colonne-liste { padding: 1rem var(--marge) 3rem; }
+  .aide, .credit { color: var(--coton-doux); line-height: 1.4; }
+  .credit { margin-top: 1.5rem; font-size: 1rem; }
+  .liste-carte li { position: relative; padding: 1.1rem 0 1rem 1.5rem; background: var(--couture-h) repeat-x left top; line-height: 1.4; }
+  .liste-carte li::before { content: ''; position: absolute; left: 0; top: 1.4rem; bottom: 1rem; width: 0.7rem; background: var(--trame), var(--bande); outline: 1px solid var(--coton-doux); }
+  .liste-carte h2 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.4rem; line-height: 1.15; }
+  .liste-carte h2 button { padding: 0.35rem 0; border: 0; background: none; color: var(--coton); font: inherit; text-align: left; cursor: pointer; }
+  :global(.js) .liste-carte h2 button::after { content: ''; position: absolute; inset: 0; }
+  .liste-carte h2 button:hover { color: var(--or); }
+  .liste-carte .choisi h2 button { color: var(--or); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  .liste-carte .choisi::before { width: 1rem; }
+  .nuance { display: block; font-style: italic; color: var(--coton-doux); }
+  .suite a { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .suite b { color: var(--or); }
+  .choix .liste-carte li:not(.choisi) { opacity: 0.75; }
+  .tout { min-height: 2.75rem; margin-top: 0.75rem; padding: 0; border: 0; background: none; color: var(--or); text-decoration: underline; cursor: pointer; }
+  .tout[hidden] { display: none; }
+
+  /* A6 : le fil relie les lieux (500 ms), puis les points apparaissent (800 ms en tout). */
+  @media (prefers-reduced-motion: no-preference) {
+    .trace .fil.vu path, .atlas.trace:not(.choix) .fil path { animation: a6-fil 520ms cubic-bezier(0.45, 0, 0.3, 1) both; }
+    .trace .lieu.vu i, .atlas.trace:not(.choix) .lieu i { animation: a6-point 280ms 520ms var(--tendre) both; }
+  }
+  @keyframes a6-fil { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes a6-point { from { transform: scale(0); } to { transform: none; } }
+
+  /* Sur téléphone, la carte reste visible pendant qu'on parcourt la liste. */
+  @media (max-width: 63.99rem) and (min-height: 38rem) {
+    .colonne-carte { position: sticky; top: 3.5rem; z-index: 5; box-shadow: 0 10px 14px -8px var(--encre); }
+    .carte { height: min(91.7vw, 44svh); }
+    .liste-carte li { scroll-margin-top: calc(44svh + 8rem); }
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) { .colonne-carte { top: 4.25rem; } }
+  @media (min-width: 64rem) {
+    .atlas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 27rem); }
+    .colonne-carte { position: sticky; top: 4.25rem; align-self: start; }
+    .carte { height: calc(100svh - 8rem); }
+    .colonne-liste { padding: 1rem var(--marge) 4rem 1.5rem; }
+    .lieu b { font-size: 1.125rem; }
+    .fine { display: block; }
+    .liste-carte li { scroll-margin-top: 6rem; }
+  }
+</style>

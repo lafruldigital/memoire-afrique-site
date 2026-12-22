@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Recherche from '../components/Recherche.astro';
+import { lireEpisodes, lireSeries, versCarreau } from '../donnees/episodes';
+
+const series = await lireSeries();
+const parId = new Map(series.map((s) => [s.id, s]));
+const carreaux = (await lireEpisodes()).map((e) => versCarreau(e, parId.get(e.data.serie)!));
+---
+
+<Base titre="Recherche · Mémoire d’Afrique" description="Cherchez un épisode de Mémoire d’Afrique par mot, lieu, personne ou période.">
+  <h1 class="titre-page">Recherche</h1>
+  <Recherche series={series} carreaux={carreaux} />
+</Base>
+
+<style>
+  h1 { padding: 1.25rem var(--marge) 1rem; font-size: clamp(2rem, 1.5rem + 2.4vw, 3.25rem); }
+</style>
