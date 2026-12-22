@@ -30,7 +30,7 @@ vec3 onde(vec2 p){
 }
 void main(){
   vec2 p=uRect.xy+a*uRect.zw;
-  float z=relief(p); vec3 o=onde(p)*tenue(p.y);
+  float z=relief(p); vec3 o=onde(p)*tenue(p.y)*(1.-uGrille.y);
   vS=vec2(relief(p+vec2(5.,0.))-z,relief(p+vec2(0.,5.))-z)/5.+o.yz+uPlan.yz;
   z+=o.x+uPlan.x+dot(uPlan.yz,p-(uRect.xy+uRect.zw*.5));
   vP=a*uRect.zw; vZ=z;
@@ -70,15 +70,15 @@ uniform vec3 uBase;
 uniform vec4 uZone,uZoneImage;
 uniform vec2 uMaille,uMotifN;
 uniform sampler2D uMotif,uImage;
-uniform float uFront,uTexte,uOurlet,uPoint,uImageMix,uImageRatio,uOmbreHaut;
+uniform float uFront,uPasses,uTexte,uOurlet,uPoint,uImageMix,uImageRatio,uOmbreHaut;
 vec4 maille(vec2 c){ if(c.y<0.||c.y>=uMotifN.y) return vec4(0.); return texelFetch(uMotif,ivec2(mod(floor(c.x),uMotifN.x),floor(c.y)),0); }
 void main(){
-  vec2 p=vP; float rang=floor(p.y/4.2);
+  vec2 p=vP, dx=dFdx(p), dy=dFdy(p); float rang=floor(p.y/4.2);
   float lis=h1(rang)*1.7*(1.-uOurlet);
   if(p.x<lis||p.x>uTaille.x-lis) discard;
   float fil=0.;
   if(uFront<900.){
-    float P=max(uTaille.y/ceil(uTaille.y/52.),1.), k=floor(p.y/P), f=floor(uFront), r=fract(uFront), x=p.x/uTaille.x;
+    float P=max(uTaille.y/uPasses,1.), k=floor(p.y/P), f=floor(uFront), r=fract(uFront), x=p.x/uTaille.x;
     if(mod(k,2.)>.5) x=1.-x;
     if(k>f) discard;
     if(k==f){
@@ -130,7 +130,8 @@ void main(){
       vec2 cote=vec2(1.4,1.05); float r=uZoneImage.z/uZoneImage.w/uImageRatio; vec2 k2=r>1.?vec2(1.,1./r):vec2(r,1.);
       vec2 z=((floor(p/cote)+.5)*cote-uZoneImage.xy)/uZoneImage.zw-.5; z*=k2;
       float a=uImageMix*step(h1(floor(p.y/4.2)*1.7),uImageMix*1.01);
-      base=mix(base,pow(textureGrad(uImage,clamp(z+.5,0.,1.),dFdx(q)*k2,dFdy(q)*k2).rgb,vec3(2.2)),a);
+      vec4 vue=textureGrad(uImage,clamp(z+.5,0.,1.),dx/uZoneImage.zw*k2,dy/uZoneImage.zw*k2); a*=vue.a; // un motif sans fond laisse voir l'étoffe
+      base=mix(base,pow(vue.rgb,vec3(2.2)),a);
       g=mix(g,(trame?vec2(s.x*.25,s.y*.6):vec2(s.x*.6,s.y*.25))*detail,a); creux=mix(creux,mix(.72,1.05,k.x*k.y),a); b=mix(b,.25,a);
     }
   }
@@ -146,7 +147,7 @@ void main(){
     else if(n<2.1&&uOurlet>.5) creux*=.74;
   }
   creux*=mix(1.,.42,uOmbreHaut*smoothstep(34.,0.,p.y));
-  rendre(eclairer(base,g,T,b,creux,mix(1.9,1.03,zoneTexte)),1.);
+  rendre(eclairer(base,g,T,b,creux,mix(1.9,.98,zoneTexte)),1.);
 }`;
 
 /** Les fils tendus qui attendent la trame, et la frange nouée. */

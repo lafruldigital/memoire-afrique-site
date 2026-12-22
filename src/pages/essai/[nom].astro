@@ -2,7 +2,8 @@
 // Essais avec 48 épisodes FICTIFS (12 empires, 36 mythes), soit environ trois mois de publication.
 // Jamais construits pour le site en ligne.
 import Base from '../../layouts/Base.astro';
-import Toile from '../../components/Toile.astro';
+import Accueil from '../../components/Accueil.astro';
+import PreparerTissu from '../../components/PreparerTissu.astro';
 import Frise from '../../components/Frise.astro';
 import Atlas from '../../components/Atlas.astro';
 import { AVEC_DEMONSTRATION, lireSeries, motifsPour, typo, type DonneesCarreau } from '../../donnees/episodes';
@@ -38,8 +39,9 @@ const reperes: Repere[] = tous.map(([serie, n]) => {
 ---
 
 <Base titre="Essai : 48 épisodes fictifs" description="Page d’essai">
-  <h1 class="hors-ecran">Essai : 48 épisodes fictifs</h1>
-  {nom === 'toile-48' && <Toile series={series} carreaux={carreaux} />}
+  <Fragment slot="tete">{nom === 'toile-48' && <PreparerTissu />}</Fragment>
+  {nom !== 'toile-48' && <h1 class="hors-ecran">Essai : 48 épisodes fictifs</h1>}
+  {nom === 'toile-48' && <Accueil series={series} carreaux={carreaux} />}
   {nom === 'frise-48' && <div style="padding: 1rem var(--marge) 4rem"><Frise episodes={reperes} /></div>}
   {nom === 'carte-48' && <Atlas episodes={reperes} />}
 </Base>

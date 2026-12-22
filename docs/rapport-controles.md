@@ -2,6 +2,24 @@
 
 Mesuré le 22 décembre 2026, sur un ordinateur de test, avec le site construit comme pour la mise en ligne. Les chiffres seront refaits sur la vraie adresse à l'étape 8.
 
+## Nouvel accueil en 3D
+
+L'accueil a changé après ce rapport. Mesures refaites le même jour, sur l'accueil seulement :
+
+| Contrôle | Avec la 3D | Version de secours, sans 3D |
+| --- | --- | --- |
+| Vitesse, Lighthouse mobile | 96 (93 au plus bas sur 5 mesures) | 99 (98 au plus bas sur 3 mesures) |
+| Contenu principal | 1,8 s au plus | 2,0 s au plus |
+| Saut de mise en page | 0 | 0,003 |
+| JavaScript compressé | 14 Ko | 14 Ko |
+| Contraste des textes sur le tissu, 3 tailles d'écran | 4,55 au plus bas pour 4,5 demandés | 4,69 au plus bas |
+
+**Limite importante.** L'ordinateur de test n'a pas de carte graphique. La note « avec la 3D » compte tout le travail de la page, mais pas le dessin fait par la carte graphique. La fluidité et la batterie sont à mesurer sur de vrais téléphones.
+
+Vérifié aussi : clavier, sans JavaScript, animations réduites, « Voir en liste », 48 épisodes, accueil sans aucun épisode publié.
+
+La suite décrit les mesures de l'étape 7, avec l'ancien accueil.
+
 ## Résultat
 
 | Exigence | Seuil | Mesuré | Atteint |

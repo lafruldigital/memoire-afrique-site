@@ -21,6 +21,7 @@ for (const b of boutons) {
     afficher();
   });
 }
+addEventListener('calme', afficher); // l'accueil peut aussi figer le tissu sur un appareil lent
 reglage.addEventListener('change', () => { if (reglage.matches) racine.classList.add('calme'); afficher(); });
 afficher();
 

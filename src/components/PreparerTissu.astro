@@ -1,0 +1,13 @@
+---
+// À placer dans l'en-tête de la page : décide, avant l'affichage, si le tissu 3D sera tendu.
+---
+
+<script is:inline>
+  if ('WebGL2RenderingContext' in window) {
+    const h = document.documentElement;
+    h.classList.add('t3d');
+    if (h.classList.contains('a1')) h.dataset.tisser = ''; // première visite : A1
+    // Connexion lente ou panne : la Toile dessinée revient.
+    setTimeout(() => { if (!h.classList.contains('t3d-pret')) h.classList.remove('t3d'); }, 4000);
+  }
+</script>

@@ -39,14 +39,15 @@ Plan validé par le fondateur le 22 décembre 2026. Le cahier des charges reste 
 - Images de partage dessinées à la construction avec `satori` et `sharp` (outils de construction : rien n'est envoyé aux visiteurs).
 - `css-what` est forcé en 8.1.0 dans `package.json` : la version demandée par Astro a trois failles connues. À retirer quand Astro l'aura mise à jour.
 
-## Maquette de la Toile en 3D (à valider)
+## La Toile en 3D (validée le 22 décembre 2026)
 
-Page d'essai `/essai/accueil-3d/`, visible sur la maquette seulement (`npm run maquette`). Le site en ligne n'est pas changé.
+L'accueil est un vrai tissu en trois dimensions, calculé par la carte graphique (`src/scripts/tissu/`).
 
-- Le tissu est calculé par la carte graphique (`src/scripts/tissu/`), derrière la page HTML : les textes, les liens et le clavier restent ceux de la page. Aucune bibliothèque : 10 Ko compressés.
+- Il est placé derrière la page HTML : les textes, les liens et le clavier restent ceux de la page. Aucune bibliothèque.
+- Le nom du média est tissé dans un pagne de coton à l'arrivée (A1, 1,1 s, une fois par session). Chaque carreau se tisse en 400 ms (A2) et se soulève en 200 ms (A3).
 - Les motifs SVG du site sont relus maille par maille. Un motif dessiné à la main se tissera de la même façon.
-- Secours : sans carte graphique, la Toile actuelle s'affiche. Avec « réduire les animations », le tissu est immobile. Si le téléphone est lent, le dessin s'allège, puis le mouvement s'arrête.
-- À revoir si elle est retenue : tissage une fois par session (A1), essai avec 48 épisodes, mesures sur de vrais téléphones.
+- Le dernier épisode reste à côté de la Toile pendant le défilement, sur ordinateur.
+- Secours : sans vraie carte graphique, la Toile dessinée s'affiche. Avec « réduire les animations », le tissu est immobile. Sur un appareil lent, le dessin s'allège, puis se fige, puis laisse la place à la Toile dessinée.
 
 ## À décider
 
