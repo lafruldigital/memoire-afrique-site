@@ -22,6 +22,13 @@ export function tirer<T extends { reponse: string }>(questions: readonly T[], no
   return melanger(choix, hasard);
 }
 
+/** Met une question donnée en premier. Si elle n'est pas dans la partie, elle remplace une question de même réponse. */
+export function commencerPar<T extends { reponse: string }>(partie: readonly T[], premiere: T): T[] {
+  let place = partie.indexOf(premiere);
+  if (place < 0) place = partie.findIndex((q) => q.reponse === premiere.reponse);
+  return [premiere, ...partie.filter((_, i) => i !== Math.max(place, 0))];
+}
+
 export function motDeFin(score: number, total: number): string {
   const part = score / total;
   if (part === 1) return 'Sans faute. Les épisodes vous réservent sans doute encore des détails.';

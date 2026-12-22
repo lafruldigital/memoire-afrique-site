@@ -33,6 +33,12 @@ Plan validé par le fondateur le 22 décembre 2026. Le cahier des charges reste 
 - Partenariats : les quatre formes proposées et les trois règles.
 - Mentions légales : les messages reçus sont gardés un an au plus après réponse ; aucun journal des visites (ne pas activer les journaux du Worker sans mettre cette page à jour).
 
+## Sécurité et partage (étape 7)
+
+- Politique de sécurité stricte : seuls les scripts écrits dans nos pages s'exécutent. Un nouveau service extérieur (mesure d'audience, vidéo) doit être ajouté dans `outils/apres-construction.mjs`, sinon le navigateur le bloque.
+- Images de partage dessinées à la construction avec `satori` et `sharp` (outils de construction : rien n'est envoyé aux visiteurs).
+- `css-what` est forcé en 8.1.0 dans `package.json` : la version demandée par Astro a trois failles connues. À retirer quand Astro l'aura mise à jour.
+
 ## À décider
 
 - « L'Afrique n'avait pas d'écriture » : points à placer sur la carte pour l'Égypte et le Cameroun.

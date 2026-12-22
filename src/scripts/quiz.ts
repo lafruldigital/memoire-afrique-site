@@ -1,4 +1,4 @@
-import { motDeFin, tirer } from './tirage';
+import { commencerPar, motDeFin, tirer } from './tirage';
 
 const quiz = document.querySelector<HTMLElement>('.quiz');
 if (quiz) {
@@ -6,6 +6,7 @@ if (quiz) {
   const liste = $('.questions'), fil = $('.fil-score'), avancement = $('.avancement'), fin = $('.fin'), etat = $('.fin .etat');
   const toutes = [...liste.querySelectorAll<HTMLElement>('.question')].map((el) => ({ el, reponse: el.dataset.reponse! }));
   let partie: typeof toutes = [], rang = 0, score = 0;
+  let affichee = toutes.find((q) => !q.el.hidden); // choisie par la page avant l'affichage
 
   function montrer(viser: boolean) {
     toutes.forEach((q) => (q.el.hidden = q !== partie[rang]));
@@ -15,6 +16,8 @@ if (quiz) {
   }
   function commencer(viser = false) {
     partie = tirer(toutes, Number(quiz!.dataset.partie));
+    if (affichee) partie = commencerPar(partie, affichee);
+    affichee = undefined;
     rang = score = 0;
     for (const { el } of toutes) {
       $('.choix', el).querySelectorAll('button').forEach((b) => { b.removeAttribute('aria-disabled'); b.className = ''; });

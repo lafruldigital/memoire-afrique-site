@@ -25,7 +25,8 @@ export async function lireQuestions(): Promise<Question[]> {
     if (vues.has(q.id)) throw new Error(`\n\nQuiz : la question « ${q.id} » est écrite deux fois (src/content/quiz/${f.id}.yaml).\n`);
     vues.add(q.id);
     const e = episodes.get(q.episode), publie = e?.data.statut === 'publie';
-    if (q.valide && !e && !AVEC_DEMONSTRATION) throw new Error(`\n\nQuiz : la question « ${q.id} » renvoie à l’épisode « ${q.episode} », qui n’existe pas dans src/content/episodes/.\n`);
+    // Une question peut être validée avant la création de son épisode : elle attend, et la construction le signale.
+    if (q.valide && !e) console.warn(`Quiz : la question « ${q.id} » attend l’épisode « ${q.episode} » (src/content/episodes/${q.episode}.md).`);
     if (!AVEC_DEMONSTRATION && !(q.valide && publie)) continue;
     questions.push({
       id: q.id, affirmation: `«\u202f${typo(q.affirmation)}\u202f»`, reponse: q.reponse, explication: typo(q.explication),

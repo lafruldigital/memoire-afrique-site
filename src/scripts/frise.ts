@@ -3,6 +3,7 @@ const frise = document.querySelector<HTMLElement>('.frise');
 const racine = document.documentElement;
 
 if (frise) {
+  const fil = frise.querySelector<HTMLElement>('.axe i')!;
   const points = [...frise.querySelectorAll<HTMLElement>('.point')];
   let hauteurs: number[] = [];
   let haut = 0, total = 1, prevu = false;
@@ -18,7 +19,8 @@ if (frise) {
     prevu = false;
     const bas = scrollY + innerHeight >= racine.scrollHeight - 4;
     const bout = bas ? total : Math.min(total, Math.max(0, scrollY + innerHeight * 0.66 - haut));
-    frise.style.setProperty('--avance', String(bout / total));
+    // Sur le fil seul : une variable posée sur la frise ferait recalculer le style de tous les épisodes.
+    fil.style.transform = `translateY(${(bout / total - 1) * 100}%)`;
     frise.classList.toggle('fini', bout >= total);
     // Un nœud fait reste noué : le texte, lui, est toujours lisible.
     points.forEach((p, i) => { if (hauteurs[i]! <= bout) p.classList.add('noue'); });
@@ -28,6 +30,7 @@ if (frise) {
     const actif = !racine.classList.contains('calme');
     frise.classList.toggle('suit', actif);
     removeEventListener('scroll', suivre);
+    if (!actif) fil.style.transform = '';
     if (actif) { addEventListener('scroll', suivre, { passive: true }); mesurer(); }
   };
   new ResizeObserver(() => { if (frise.classList.contains('suit')) mesurer(); }).observe(frise);

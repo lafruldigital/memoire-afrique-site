@@ -33,6 +33,14 @@ const brouillons = questions.filter((q) => q.aValider).length;
       </li>
     ))}
   </ol>
+  {/* Avant l'affichage : une seule question reste visible, pour que la page ne saute pas. */}
+  <script is:inline>
+    {
+      const q = [...document.querySelectorAll('.question')], garde = Math.floor(Math.random() * q.length);
+      q.forEach((e, i) => (e.hidden = i !== garde));
+      document.querySelector('.questions').classList.add('pret');
+    }
+  </script>
   <section class="fin" hidden aria-labelledby="titre-fin">
     <h2 id="titre-fin" class="titre-page" tabindex="-1"></h2>
     <p class="mot-fin"></p>
@@ -58,9 +66,11 @@ const brouillons = questions.filter((q) => q.aValider).length;
   .fil-score :global(i.ici) { border-color: var(--or); border-width: 4px; scale: 1.15; }
   .fil-score :global(i.juste) { background: var(--or); border-color: var(--coton); }
   .fil-score :global(i.faux) { background: var(--terre); border-color: var(--coton); }
-  .avancement { margin: 0.6rem 0 1rem; color: var(--coton-doux); }
+  .avancement { min-height: 1.5em; margin: 0.6rem 0 1rem; color: var(--coton-doux); }
 
   .question { margin-bottom: 2.5rem; }
+  /* La page peut arriver en plusieurs morceaux : aucune question ne s'affiche avant le choix de la première. */
+  :global(.js) .questions:not(.pret) .question { display: none; }
   .question[hidden], .suivante[hidden], .fin[hidden], .choix[hidden] { display: none; }
   .etoffe-question { display: grid; align-items: center; min-height: 11rem; padding: 1.6rem 1.25rem; background: var(--couture-h) repeat-x left top, var(--couture-h) repeat-x left bottom, var(--trame), var(--bande); }
   .etoffe-question h2 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.7rem, 1.25rem + 2.2vw, 3rem); line-height: 1.12; text-wrap: balance; }

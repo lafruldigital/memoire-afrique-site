@@ -40,6 +40,8 @@ La transcription complète.
 
 Le nouveau fichier suffit : le carreau, la page de la série, la frise, la carte et la recherche se mettent à jour à la construction.
 
+L'image de partage de l'épisode (WhatsApp, Facebook) et le plan du site se créent tout seuls. Pour une idée reçue, l'image montre toujours le verdict.
+
 ### Ce qui bloque la construction du site
 
 Le site refuse de se construire, avec un message en français qui donne le fichier et le champ, si :
@@ -112,4 +114,5 @@ Pour essayer les formulaires, copiez `.dev.vars.exemple` en `.dev.vars`, puis la
 | `src/assets/carte/` | fond de carte, dessiné par `npm run carte` à partir de Natural Earth |
 | `src/donnees/periodes.ts` | grandes périodes de la frise et de la recherche |
 | `src/styles/base.css` | couleurs et polices |
-| `docs/` | décisions prises |
+| `outils/apres-construction.mjs` | plan du site, `robots.txt` et en-têtes de sécurité, écrits à chaque construction |
+| `docs/` | décisions prises, rapport de contrôle, préparation de la mise en ligne |

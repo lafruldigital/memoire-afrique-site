@@ -80,7 +80,7 @@ const periodes = PERIODES.map((p) => ({
   .ou b { display: block; color: var(--or); }
 
   /* A5 : le fil d'or suit le défilement et noue un point à chaque épisode. */
-  .suit .axe i { transform: translateY(calc((var(--avance, 0) - 1) * 100%)); --tire: 1; }
+  .suit .axe i { transform: translateY(-100%); will-change: transform; --tire: 1; }
   .suit.fini .axe i { --tire: 0; }
   .suit .noeud { transform: scale(0); }
   .suit .boucle { stroke-dashoffset: 1; }

@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import apresConstruction from './outils/apres-construction.mjs';
 
 export default defineConfig({
   // Adresse définitive : à indiquer au moment de la mise en ligne.
@@ -6,6 +7,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   prefetch: { prefetchAll: false, defaultStrategy: 'tap' },
+  integrations: [apresConstruction()],
   devToolbar: { enabled: false },
   vite: {
     build: {

@@ -24,13 +24,19 @@ interface Props { episode: Episode; serie: Serie; voisins: Episode[] }
 const { episode, serie, voisins } = Astro.props;
 const d = episode.data;
 const c = versCarreau(episode, serie);
+const nomSerie = typo(serie.data.nom);
 const { Content } = await render(episode);
 const adresse = new URL(Astro.url.pathname, Astro.site).href;
 const partage = `https://wa.me/?text=${encodeURIComponent(`${c.titre} · Mémoire d’Afrique\n${adresse}`)}`;
 const lieux = d.lieux.map((l) => l.nom).join(', ');
 ---
 
-<Base titre={`${c.titre} · Mémoire d’Afrique`} description={typo(d.resume).slice(0, 155)}>
+<Base
+  titre={`${c.titre} · Mémoire d’Afrique`}
+  description={typo(d.resume).slice(0, 155)}
+  partage={{ image: `/partage/${episode.id}.jpg`, alt: `${c.titre}. ${c.verdict ? `Verdict : ${c.verdict}. ` : ''}${nomSerie}, ${c.etiquette.toLowerCase()}.` }}
+  dates={d.date_publication ? { publie: d.date_publication, modifie: new Date(Math.max(d.date_publication.getTime(), ...d.corrections.map((k) => k.date.getTime()))) } : undefined}
+>
   <article>
     <header id="entete-episode" class="entete-episode" data-serie={serie.id}>
       <div class="frise-motif" style={`background-image:url('${motifPour(serie.id, d.numero)}')`} aria-hidden="true"></div>

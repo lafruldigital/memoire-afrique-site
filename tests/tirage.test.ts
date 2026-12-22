@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { melanger, motDeFin, tirer } from '../src/scripts/tirage.ts';
+import { commencerPar, melanger, motDeFin, tirer } from '../src/scripts/tirage.ts';
 
 const questions = [...Array(12)].map((_, i) => ({ id: i, reponse: i < 8 ? 'mythe' : i < 11 ? 'realite' : 'plus-complique' }));
 
@@ -18,6 +18,14 @@ test('une partie a le bon nombre de questions, sans doublon et avec des réponse
 });
 test('peu de questions : toutes sont posées', () => {
   assert.equal(tirer(questions.slice(0, 5), 10).length, 5);
+});
+test('la question déjà affichée ouvre la partie, sans doublon ni changement d’équilibre', () => {
+  for (const premiere of questions) {
+    const avant = tirer(questions, 8), p = commencerPar(avant, premiere);
+    assert.equal(p[0], premiere);
+    assert.equal(new Set(p.map((q) => q.id)).size, 8);
+    assert.equal(p.filter((q) => q.reponse === 'realite').length, 3);
+  }
 });
 test('un mot de fin pour chaque score', () => {
   for (let s = 0; s <= 10; s++) assert.ok(motDeFin(s, 10).length > 10);

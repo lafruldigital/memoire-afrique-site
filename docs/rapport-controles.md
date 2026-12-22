@@ -1,0 +1,89 @@
+# Rapport de contrôle, étape 7
+
+Mesuré le 22 décembre 2026, sur un ordinateur de test, avec le site construit comme pour la mise en ligne. Les chiffres seront refaits sur la vraie adresse à l'étape 8.
+
+## Résultat
+
+| Exigence | Seuil | Mesuré | Atteint |
+| --- | --- | --- | --- |
+| Vitesse, Lighthouse mobile | 90 ou plus | 96 au plus bas, 100 sur 13 pages sur 14 | Oui |
+| Affichage du contenu principal | moins de 2,5 s | 1,9 s au plus | Oui |
+| Saut de mise en page | aucun | 0,005 au plus (limite recommandée : 0,1) | Oui |
+| JavaScript de l'accueil, compressé | moins de 100 Ko | 2,8 Ko | Oui |
+| Accessibilité, règles WCAG A et AA | aucun défaut | aucun défaut détecté sur 96 contrôles | Oui |
+| Les 8 animations à 360, 768 et 1440 px | toutes | 8 sur 8, aux trois tailles | Oui |
+| Images par seconde | 60 | de 51 à 57, processeur ralenti 4 fois | Presque |
+| Une image de partage et une adresse par épisode, plan du site | présents | présents | Oui |
+| Cookies et requêtes extérieures avant un geste du visiteur | aucun | aucun | Oui |
+
+## Vitesse, page par page
+
+Lighthouse 13.9.1, téléphone et réseau 4G lent simulés. Quand une page est mesurée plusieurs fois, le tableau donne le moins bon résultat.
+
+| Page | Mesures | Vitesse | Accessibilité | Bonnes pratiques | Référencement | Contenu principal | Saut de page | Poids |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Accueil | 6 | 96 | 100 | 100 | 100 | 1,9 s | 0,000 | 227 Ko |
+| Page d’épisode | 2 | 100 | 100 | 100 | 100 | 1,7 s | 0,001 | 227 Ko |
+| Séries | 1 | 100 | 100 | 100 | 100 | 1,2 s | 0,000 | 101 Ko |
+| Une série | 1 | 100 | 100 | 100 | 100 | 1,4 s | 0,000 | 149 Ko |
+| Frise | 1 | 100 | 100 | 100 | 100 | 0,8 s | 0,001 | 297 Ko |
+| Carte | 1 | 100 | 100 | 100 | 100 | 1,7 s | 0,002 | 233 Ko |
+| Recherche | 1 | 100 | 100 | 100 | 100 | 1,8 s | 0,001 | 225 Ko |
+| Quiz | 3 | 100 | 100 | 100 | 100 | 0,9 s | 0,001 | 103 Ko |
+| Sources et corrections | 1 | 100 | 100 | 100 | 100 | 0,8 s | 0,000 | 96 Ko |
+| Lettre | 1 | 100 | 100 | 100 | 100 | 0,8 s | 0,000 | 95 Ko |
+| Proposez un sujet | 1 | 100 | 100 | 100 | 100 | 1,2 s | 0,001 | 106 Ko |
+| À propos | 1 | 100 | 100 | 100 | 100 | 1,1 s | 0,002 | 99 Ko |
+| Partenariats | 1 | 100 | 100 | 100 | 100 | 0,8 s | 0,000 | 95 Ko |
+| Mentions légales | 1 | 100 | 100 | 100 | 100 | 0,8 s | 0,000 | 96 Ko |
+
+## Animations
+
+| N° | Durée demandée | Durée mesurée |
+| --- | --- | --- |
+| A1, première visite | 1,2 s au plus, une fois par session | 0,93 s, absente à la deuxième visite |
+| A2, défilement | 400 ms | 400 ms |
+| A3, survol ou carreau au centre | 200 ms | 200 ms |
+| A4, ouverture d'un épisode | 450 ms | 450 ms |
+| A5, frise | suit le défilement | suit le défilement |
+| A6, carte | 800 ms | 800 ms |
+| A7, recherche | 300 ms | 300 ms |
+| A8, carreaux « Bientôt » | boucle lente | active, à l'écran seulement |
+
+Fluidité pendant 4 secondes de défilement, processeur ralenti 4 fois, sans carte graphique : accueil 57 images par seconde, frise avec 48 épisodes 57, Toile avec 48 épisodes 51. Un vrai téléphone a une carte graphique : à confirmer dessus.
+
+## Accès pour tous
+
+- 18 pages contrôlées à 320, 360, 768 et 1440 px, au repos et après une action (réponse au quiz, erreur de formulaire, choix sur la carte) : aucun défaut détecté, aucun débordement, aucun texte sous 16 px.
+- Contrastes mesurés sur l'image affichée, neuf pages : 4,69 au plus bas pour 4,5 demandés.
+- Clavier : tous les éléments s'atteignent, avec un contour visible.
+- Sans JavaScript : toutes les pages se lisent, les épisodes s'ouvrent et aucun bouton sans effet n'est affiché.
+- Avec « réduire les animations » : aucune animation ne joue.
+- L'outil automatique ne détecte pas tout. Une lecture par une personne qui utilise un lecteur d'écran reste utile.
+
+## Formulaires et sécurité
+
+- Inscription, proposition, vote et page de gestion : 12 tests sur 12, sur le moteur de Cloudflare en local. Brevo, Turnstile et la connexion du fondateur sont remplacés par des imitations. La confirmation et la désinscription passent par Brevo : elles restent à tester avec le vrai compte.
+- Quiz : partie complète jouée jusqu'au score et au partage.
+- En-têtes de sécurité : seuls les scripts du site s'exécutent ; le site ne peut pas être affiché dans une autre page.
+- Dépendances : aucune faille connue au 22 décembre 2026 (`npm audit`).
+- Aucun secret dans le code.
+
+## Ajouter un épisode
+
+Un seul fichier ajouté : l'épisode apparaît sur l'accueil, dans sa série, sur la frise, sur la carte, dans la recherche et dans le plan du site. Son image de partage se crée toute seule.
+
+## Défauts trouvés et corrigés
+
+1. Le quiz sautait au chargement : vitesse 77, puis 100 après correction. Vérifié pour chaque question possible.
+2. La frise saccadait avec 48 épisodes : 27 images par seconde, puis 57.
+3. Les pages n'avaient ni image de partage, ni plan du site, ni en-têtes de sécurité.
+4. Un outil de construction avait une faille connue, sans effet pour les visiteurs : version corrigée installée.
+
+## Pas encore vérifié
+
+- Un vrai téléphone, et les navigateurs Safari et Firefox.
+- La lecture d'une vraie vidéo TikTok.
+- L'envoi réel d'un e-mail par Brevo et le vrai contrôle Turnstile.
+- Le test des 5 personnes : trouver un épisode en moins de 30 secondes.
+- La double authentification sur les comptes Cloudflare et GitHub, à activer par le fondateur.

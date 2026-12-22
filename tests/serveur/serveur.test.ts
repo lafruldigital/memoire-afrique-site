@@ -1,6 +1,7 @@
 // De bout en bout, sur le vrai moteur de Cloudflare en local : npm run test:serveur
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -56,6 +57,23 @@ test('le site : pages, adresse inconnue, API inconnue', async () => {
   assert.match(await perdue.text(), /Page introuvable/);
   assert.equal((await fetch(`${ICI}/api/inconnu`)).status, 404);
   assert.equal((await fetch(`${ICI}/api/lettre`)).status, 404);
+});
+
+test('sécurité : en-têtes présents, scripts limités à ceux du site', async () => {
+  for (const chemin of ['/', '/quiz/', '/episodes/demonstration/', '/n-existe-pas/']) {
+    const r = await fetch(ICI + chemin), csp = r.headers.get('Content-Security-Policy') ?? '', page = await r.text();
+    assert.match(csp, /default-src 'none'/, chemin);
+    assert.doesNotMatch(csp.match(/script-src[^;]*/)![0], /unsafe/, chemin);
+    assert.equal(r.headers.get('X-Content-Type-Options'), 'nosniff', chemin);
+    assert.match(r.headers.get('Strict-Transport-Security') ?? '', /max-age=\d{8}/, chemin);
+    for (const [, attributs, code] of page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+      if (!code || /src=|json/.test(attributs!)) continue;
+      assert.ok(csp.includes(createHash('sha256').update(code).digest('base64')), `${chemin} : un script de la page serait bloqué`);
+    }
+    assert.doesNotMatch(page, /<[^>]+\son[a-z]+="/, `${chemin} : une action écrite dans une balise serait bloquée`);
+  }
+  assert.equal((await fetch(`${ICI}/_headers`)).status, 404);
+  assert.match((await fetch(`${ICI}/polices/ojuju-latin-700-normal.woff2`)).headers.get('Cache-Control') ?? '', /max-age=31536000/);
 });
 
 test('lettre : demande de confirmation envoyée à Brevo, rien d’autre', async () => {
