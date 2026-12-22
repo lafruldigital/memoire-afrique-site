@@ -31,16 +31,20 @@ const lieu = n <= 3
       </span>
       <span class="navette" aria-hidden="true"></span>
     )}
-    {c.image && (
-      <Picture src={c.image.fichier} formats={['avif']} fallbackFormat="webp" widths={[240, 480, 800]} sizes="(min-width: 64rem) 28rem, 50vw" alt="" class="vue" loading="lazy" decoding="async" />
+    {c.adresse && c.image && (
+      <Picture src={c.image.fichier} formats={['avif']} fallbackFormat="webp" widths={[240, 480, 800]} sizes="(min-width: 64rem) 28rem, 50vw" alt="" class="vue" loading="lazy" decoding="async" style={`object-position:${c.image.centre}`} />
     )}
     <div class="texte">
+      {!c.adresse && c.image && (
+        <span class="penombre"><Picture src={c.image.fichier} formats={['avif']} fallbackFormat="webp" quality="low" widths={[360, 640, 960]} sizes="(min-width: 64rem) 38rem, 46vw" alt={c.image.alt} loading="lazy" decoding="async" style={`object-position:${c.image.centre}`} /></span>
+      )}
       <p class="rang">{c.etiquette}</p>
       <Titre class="titre">{c.adresse ? <a href={c.adresse}>{c.titre}</a> : c.titre}</Titre>
       <p class="periode">{c.periode}</p>
       {lieu && <p class="lieu">{lieu}</p>}
       {c.verdict && <p class="verdict">Verdict : {c.verdict}</p>}
       {!c.adresse && <p class="bientot">Bientôt</p>}
+      {!c.adresse && c.image && <p class="credit-image"><a href="/sources/#images">Image : {c.image.credit}</a></p>}
     </div>
   </div>
 </Cadre>

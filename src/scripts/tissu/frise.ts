@@ -4,7 +4,7 @@ import { DIVERS, ETOFFE } from './dessins';
 import { CORDE } from './dessins-frise';
 import type { Rect } from './moteur';
 import { lecteurDeMotifs } from './motifs';
-import { ENCRE, lineaire, OR, PLAT, tendre, type Instant, type Jeu, type Theatre } from './theatre';
+import { ENCRE, lineaire, OR, tendre, type Instant, type Jeu, type Theatre } from './theatre';
 
 interface Piece {
   e: HTMLElement; r: Rect; tisse: boolean; base: number[]; bande: number;
@@ -22,12 +22,11 @@ function preparer({ ou, moteur, tactile, doigt, placer, demander, vide }: Theatr
     motif: null, motifN: [1, 1], maille: innerWidth < 1024 ? [2.2, 2.75] : [2.9, 3.6], noue: 0, approche: 0, elan: 0, leve: 0,
     biais: [((i * 37) % 11 - 5) * 0.004, ((i * 53) % 9 - 4) * 0.004], plan: [0, 0, 0], // aucune pièce n'est posée tout à fait droit
   }));
-  let axe = 0, haut0 = 0, total = 1, coutures: Rect[] = [], bout = -1;
+  let axe = 0, haut0 = 0, total = 1, bout = -1;
 
   function mesurer() {
     const f = placer(frise), a = placer(frise.querySelector<HTMLElement>('.axe')!);
     axe = a.x + 3; haut0 = f.y; total = f.y + f.h;
-    coutures = [...frise.querySelectorAll<HTMLElement>('.periode')].map((e) => { const r = placer(e), d = r.x > axe - 10 || innerWidth >= 1024 ? 0 : 48; return { x: r.x + d, y: r.y - 6, w: r.w - d, h: 14 }; });
     for (const p of pieces) {
       p.r = placer(p.e);
       if (!p.tisse) continue;
@@ -47,7 +46,6 @@ function preparer({ ou, moteur, tactile, doigt, placer, demander, vide }: Theatr
     const t = moteur.m.t, onde = (y: number) => 2.2 * Math.sin(y * 0.0125 + t * 0.55) + 1.1 * Math.sin(y * 0.031 - t * 0.8);
 
     moteur.commencer(haut - 10, bas + 10);
-    for (const c of coutures) if (vu(c)) moteur.dessiner('corde', c, FIXE, 0, PLAT, { uMode: 3 });
     const corde = (mode: number, de: number, a: number, z: number) => {
       const y = Math.max(de, haut - 60), h = Math.min(a, bas + 60) - y;
       if (h > 0) moteur.dessiner('corde', { x: axe - 16, y, w: 32, h }, FIXE, 0, [z, 0, 0], { uMode: mode, uNoeud: [y, 6.5, 1, 0] });
@@ -82,7 +80,7 @@ function preparer({ ou, moteur, tactile, doigt, placer, demander, vide }: Theatr
       const jour = 0.45 + 0.55 * p.approche, base = p.base.map((c) => c * jour);
       moteur.dessiner('etoffe', r, attache, souple, p.plan, {
         uBase: base, uZone: p.motif ? [10, 10, p.r.w - 20, p.bande] : [0, 0, 0, 0], uZoneImage: [0, 0, 1, 1], uMaille: p.maille, uMotifN: p.motifN, uFront: 999, uPasses: 1, uDeroule: 9999,
-        uTexte: p.motif ? p.bande + 12 : -99, uOurlet: 1, uPoint: p.r.w < 330 ? 6.5 : 9, uImageMix: 0, uImageRatio: 1, uOmbreHaut: 0, uMotif: p.motif ?? vide, uImage: vide,
+        uTexte: p.motif ? p.bande + 12 : -99, uOurlet: p.tisse ? 1 : 0, uPoint: p.r.w < 330 ? 6.5 : 9, uImageMix: 0, uImageRatio: 1, uOmbreHaut: 0, uMotif: p.motif ?? vide, uImage: vide,
       });
       p.e.style.transform = `translateY(${dy.toFixed(3)}px) ${moteur.poser(r, attache, souple, p.plan)}`;
       if (n > 0) moteur.dessiner('corde', { x: axe + onde(y) - 26, y: y - 26, w: 52, h: 52 }, FIXE, 0, [18, 0, 0], { uMode: 1, uBase: p.tisse ? p.base : BRUN, uBille: OR, uNoeud: [0, 22 * n, 1, 0] });

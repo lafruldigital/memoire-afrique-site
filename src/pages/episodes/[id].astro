@@ -5,10 +5,11 @@ import Base from '../../layouts/Base.astro';
 import Carreau from '../../components/Carreau.astro';
 import PreparerTissu from '../../components/PreparerTissu.astro';
 import Tissu from '../../components/Tissu.astro';
+import Archive from '../../components/Archive.astro';
 import LecteurVideo from '../../components/LecteurVideo.astro';
 import Inscription from '../../components/Inscription.astro';
 import { periodeDe } from '../../donnees/periodes';
-import { dateLongue, lireEpisodes, lireSeries, motifPour, typo, versCarreau, type Episode, type Serie } from '../../donnees/episodes';
+import { dateLongue, lireEpisodes, lireSeries, motifPour, TAILLES_EPISODE, typo, versCarreau, type Episode, type Serie } from '../../donnees/episodes';
 
 export async function getStaticPaths() {
   const series = new Map((await lireSeries()).map((s) => [s.id, s]));
@@ -42,28 +43,44 @@ const lieux = d.lieux.map((l) => l.nom).join(', ');
   <PreparerTissu slot="tete" />
   <Tissu />
   <article>
-    <header id="entete-episode" class="entete-episode suspendu" data-tissu="banniere" data-serie={serie.id}>
-      <div class="frise-motif" data-zone="motif" style={`background-image:url('${motifPour(serie.id, d.numero)}')`} aria-hidden="true"></div>
-      <div class="cartouche" data-zone="texte">
-        <p class="serie"><a href={`/series/${serie.id}/`}>{typo(serie.data.nom)}</a>, {c.etiquette.toLowerCase()}</p>
-        <h1 class="titre-page">{c.titre}</h1>
-        <p>{c.periode}</p>
-        {lieux && <p>{lieux}</p>}
+    <div class="debut">
+      <header id="entete-episode" class="entete-episode suspendu" data-tissu="banniere" data-serie={serie.id}>
+        <div class="frise-motif" data-zone="motif" style={`background-image:url('${motifPour(serie.id, d.numero)}')`} aria-hidden="true"></div>
+        <div class="cartouche" data-zone="texte">
+          <p class="serie"><a href={`/series/${serie.id}/`}>{typo(serie.data.nom)}</a>, {c.etiquette.toLowerCase()}</p>
+          <h1 class="titre-page">{c.titre}</h1>
+          <p>{c.periode}</p>
+          {lieux && <p>{lieux}</p>}
+        </div>
+      </header>
+      <div class="colonne-video">
+        <LecteurVideo titre={c.titre} serie={serie.id} numero={d.numero} video={d.video} image={c.image} />
+      </div>
+      <div class="essentiel">
+        {c.verdict && (
+          <p class="verdict-page" data-tissu="tampon" data-serie={serie.id}><span>Verdict</span> <strong>{c.verdict}</strong></p>
+        )}
+        <p class="resume">{typo(d.resume)}</p>
         <p class="situer"><a href={`/frise/#${periodeDe(d.reperes[0]?.annee ?? d.periode.debut).id}`}>Voir sur la frise</a>{lieux && <a href={`/carte/#${episode.id}`}>Voir sur la carte</a>}</p>
       </div>
-    </header>
+    </div>
+
+    {c.image && (
+      <section class="document" aria-labelledby="titre-archive">
+        <h2 id="titre-archive" class="titre-section">Le document</h2>
+        <figure data-archive data-serie={serie.id} style={`--forme:${c.image.fichier.width} / ${c.image.fichier.height}`}>
+          <Archive archive={c.image} tailles={TAILLES_EPISODE} />
+          <figcaption>
+            <p>{c.image.legende}</p>
+            <p class="credit"><a href={c.image.source} rel="noopener">Image : {c.image.credit}</a>. {c.image.licence}.{c.image.retouche && ` ${c.image.retouche}`}</p>
+          </figcaption>
+        </figure>
+      </section>
+    )}
 
     <div class="coton">
       <div class="corps">
-        <div class="colonne-video">
-          <LecteurVideo titre={c.titre} serie={serie.id} numero={d.numero} video={d.video} image={d.image} />
-        </div>
-
         <div class="lecture">
-          {c.verdict && (
-            <p class="verdict-page" data-tissu="tampon" data-serie={serie.id}><span>Verdict</span> <strong>{c.verdict}</strong></p>
-          )}
-          <p class="resume">{typo(d.resume)}</p>
           {d.date_publication && <p class="date">Publié le <time datetime={d.date_publication.toISOString().slice(0, 10)}>{dateLongue(d.date_publication)}</time></p>}
 
           <div class="gestes">
@@ -144,30 +161,42 @@ const lieux = d.lieux.map((l) => l.nom).join(', ');
 </script>
 
 <style>
-  /* La bannière est suspendue ; son bas et sa frange passent par-dessus le papier. */
-  .entete-episode { margin: 1.9rem var(--marge) -2rem; view-transition-name: episode; }
-  .frise-motif { height: 7.5rem; background-size: auto 15rem; }
-  [data-serie='mythe-ou-realite'] .frise-motif { background-size: auto 7.5rem; }
-  .cartouche { padding: 1.1rem 1.35rem 1.7rem; }
-  .cartouche p { line-height: 1.4; }
+  /* Le premier écran : le titre et la vidéo. Le bouton de lecture se voit sans défiler. */
+  .debut { display: grid; gap: 4.4rem 0; padding-bottom: 3.5rem; }
+  .entete-episode { margin: 1.7rem var(--marge) 0; view-transition-name: episode; }
+  .frise-motif { height: 3.6rem; background-size: auto 7.2rem; }
+  [data-serie='mythe-ou-realite'] .frise-motif { background-size: auto 3.6rem; }
+  .cartouche { padding: 0.8rem 1.35rem 1.2rem; }
+  .cartouche p { line-height: 1.35; }
   .cartouche a { color: inherit; }
   .serie { font-style: italic; }
-  .situer { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 0.4rem; }
+  h1 { font-size: clamp(1.9rem, 1rem + 4vw, 5.25rem); line-height: 1.04; margin: 0.2rem 0 0.6rem; max-width: 20ch; }
+  .colonne-video { padding-inline: var(--marge); }
+  @media (max-width: 47.99rem) and (max-height: 45rem) { .debut { row-gap: 3.8rem; } .frise-motif { height: 2rem; } .entete-episode { margin-top: 1.2rem; } }
+  .essentiel { padding-inline: var(--marge); }
+  .situer { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 0.8rem; }
   .situer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-  h1 { font-size: clamp(2.1rem, 1.1rem + 4.6vw, 5.75rem); line-height: 1.04; margin: 0.3rem 0 0.9rem; max-width: 20ch; }
 
-  .corps { display: grid; gap: 2rem; padding: 7.25rem var(--marge) 3.5rem; }
-  .lecture { max-width: 42rem; }
+  .document { padding: 1rem 0 4.5rem; }
+  .document h2 { padding-inline: var(--marge); }
+  .document figure { margin-top: 2rem; }
+  .document :global(.archive-toile) { aspect-ratio: var(--forme); max-height: 82svh; width: min(100%, calc(82svh * var(--forme))); margin-inline: auto; }
+  .document figcaption { max-width: 46rem; margin: 4rem auto 0; padding-inline: var(--marge); line-height: 1.45; }
+  .credit { margin-top: 0.4rem; color: var(--coton-doux); font-size: 1rem; }
+  .credit a { color: var(--coton-doux); }
+
+  .corps { padding: 3.5rem var(--marge); }
+  .lecture { max-width: 42rem; margin-inline: auto; }
   .lecture section { margin-top: 2.75rem; }
   .lecture h2 { margin-bottom: 0.9rem; }
-  .resume { font-size: 1.3125rem; line-height: 1.5; text-wrap: pretty; }
-  .date { margin-top: 0.6rem; color: var(--encre-douce); }
+  .resume { max-width: 38rem; font-size: 1.3125rem; line-height: 1.5; text-wrap: pretty; }
+  .date { color: var(--encre-douce); }
 
-  .verdict-page { display: inline-grid; margin-bottom: 1.6rem; padding: 1rem 1.7rem 1.1rem 1.5rem; color: var(--coton); background: var(--trame), var(--bande); outline: 1.5px dashed var(--coton); outline-offset: -8px; rotate: -1.2deg; line-height: 1.15; }
+  .verdict-page { display: inline-grid; margin-bottom: 1.4rem; padding: 0.9rem 1.7rem 1rem 1.5rem; color: var(--coton); background: var(--trame), var(--bande); outline: 1.5px dashed var(--coton); outline-offset: -8px; rotate: -1.2deg; line-height: 1.2; }
   :global(.t3d) .verdict-page { rotate: none; }
   :global(.t3d-pret) .verdict-page { background: none; outline: 0; }
   .verdict-page span { font-style: italic; }
-  .verdict-page strong { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 2.1rem; }
+  .verdict-page strong { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 2rem; }
 
   .gestes { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
   .etat-copie { flex-basis: 100%; }
@@ -187,17 +216,17 @@ const lieux = d.lieux.map((l) => l.nom).join(', ');
 
   .voisins { padding: 2.75rem var(--marge) 2rem; }
   .deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-block: 1.25rem; max-width: 60rem; }
-  .deux :global(.carreau) { --h-motif: 6.5rem; outline: 2px dashed var(--coton); outline-offset: 3px; margin: 3px; }
+  .deux :global(.carreau) { --h-motif: 6.5rem; margin: 3px; }
   .deux :global(.motif) { background-size: auto 100% !important; background-position: center !important; background-image: var(--premier) !important; }
 
   @media (min-width: 48rem) {
-    .frise-motif { height: 11rem; background-size: auto 22rem; }
-    [data-serie='mythe-ou-realite'] .frise-motif { background-size: auto 11rem; }
-    .cartouche { padding: 1.75rem 2.75rem 2.75rem; font-size: 1.25rem; }
+    .frise-motif { height: 6rem; background-size: auto 12rem; }
+    [data-serie='mythe-ou-realite'] .frise-motif { background-size: auto 6rem; }
+    .cartouche { padding: 1.4rem 2.2rem 1.9rem; font-size: 1.1875rem; }
     .deux :global(.carreau) { --h-motif: 9rem; }
-  }
-  @media (min-width: 48rem) {
-    .corps { grid-template-columns: minmax(15rem, 23rem) minmax(0, 42rem); gap: clamp(2rem, 7vw, 7rem); padding-block: 8.5rem 5rem; }
-    .colonne-video { position: sticky; top: 5.5rem; align-self: start; }
+    .debut { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: clamp(2rem, 5vw, 5rem); padding: 1.9rem var(--marge) 3.5rem; }
+    .entete-episode { grid-column: 1; margin: 0; }
+    .colonne-video { grid-column: 2; grid-row: 1 / span 2; padding: 0; width: clamp(17rem, calc((100svh - 9.5rem) * 9 / 16), 25rem); }
+    .essentiel { grid-column: 1; padding: 0; }
   }
 </style>

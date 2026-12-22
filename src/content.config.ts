@@ -57,6 +57,14 @@ const episodes = defineCollection({
         alt: texteOuVide,
         credit: texteOuVide,
         licence: texteOuVide,
+        // Ce que montre le document, avec son titre et sa date.
+        legende: texteOuVide,
+        // La page où l'on peut vérifier l'image et sa licence.
+        source: adresse,
+        // Ce que nous avons changé : recadrage, teinte.
+        retouche: texteOuVide,
+        // Le point à garder quand l'image est coupée, par exemple « 50% 90% ».
+        centre: z.string().regex(/^\d{1,3}% \d{1,3}%$/, '« centre » s’écrit « 50% 90% ».').nullish().or(z.literal('')).transform((v) => v || '50% 50%'),
       }).nullish(),
       video: champs({
         type: z.enum(['tiktok', 'youtube', 'fichier', 'aucune'], { error: '« video › type » doit être tiktok, youtube, fichier ou aucune.' }),
@@ -82,6 +90,8 @@ const episodes = defineCollection({
       if (e.image?.fichier) {
         if (!e.image.credit) bloque(['image', 'credit'], 'une image sans crédit ne peut pas être affichée.');
         if (!e.image.licence) bloque(['image', 'licence'], 'indiquez la licence de l’image ou l’autorisation écrite.');
+        if (!e.image.source) bloque(['image', 'source'], 'donnez l’adresse de la page où l’on peut vérifier l’image et sa licence.');
+        if (!e.image.legende) bloque(['image', 'legende'], 'dites ce que montre l’image : titre du document, auteur, date.');
         if (!e.image.alt) bloque(['image', 'alt'], 'décrivez l’image en une phrase, pour les personnes qui ne la voient pas.');
       }
       if (e.video.type === 'tiktok' && e.video.url && !/tiktok\.com\/.*\/video\/\d+/.test(e.video.url)) {

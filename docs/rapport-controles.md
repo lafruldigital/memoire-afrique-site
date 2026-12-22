@@ -2,6 +2,27 @@
 
 Mesuré le 22 décembre 2026, sur un ordinateur de test, avec le site construit comme pour la mise en ligne. Les chiffres seront refaits sur la vraie adresse à l'étape 8.
 
+## Branche `premium-archives`
+
+Le geste « l'archive se tisse » et les cinq changements, mesurés le 22 décembre 2026 sur l'ordinateur de test, sans carte graphique.
+
+| Page | Vitesse sans la 3D | Vitesse avec la 3D | Au plus bas avec la 3D | Contenu principal | Poids |
+| --- | --- | --- | --- | --- | --- |
+| Accueil | 99 (6 mesures) | 93 (8 mesures) | 85 | 2,3 s au plus | 344 Ko |
+| Épisode | 98 (2) | 95 (3) | 95 | 2,2 s au plus | 308 Ko |
+| Carte, Frise, Séries | 100 (1 chacune) | non remesuré | | 1,7 s au plus | 327 Ko au plus |
+
+| Point | Avant | Après |
+| --- | --- | --- |
+| Vraies images sur l'accueil | 0 | 3 archives |
+| Bouton « Lire la vidéo » sans défiler | non | oui, aux 8 tailles, de 360 × 640 à 1920 × 1080 |
+| Éléments cousus sur l'accueil | 15 | 2 |
+| Éléments cousus sur la frise | 19 | 1 |
+
+- Accessibilité : 96 contrôles automatiques, aucun défaut. Contraste des textes : 4,64 au plus bas pour 4,5 demandés.
+- Le geste marche avec et sans 3D. Sans JavaScript ou avec les animations réduites, l'image est nette tout de suite.
+- Le dessin de l'accueil demande plus à la carte graphique qu'avant : environ 30 % de plus par image sur l'ordinateur de test. Au repos, l'archive se redessine une image sur deux. À vérifier sur un vrai téléphone.
+
 ## Pages en 3D
 
 Sept pages sont passées en 3D après ce rapport, puis tout le site a reçu une nouvelle navigation, des boutons animés et une entrée avec le sceau. Mesures refaites le même jour sur la dernière version (Lighthouse mobile, 90 demandés) :

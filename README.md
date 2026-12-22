@@ -23,7 +23,15 @@ lieux:
 personnes: []
 resume: "Trois ou quatre lignes."
 verdict:                             # série Mythe ou réalité : mythe, realite ou plus-complique
-image: { fichier: ./images/nom.jpg, alt: "Ce que montre l'image", credit: "Auteur, institution", licence: "Licence ou autorisation" }
+image:
+  fichier: ./images/nom.jpg
+  alt: "Ce que montre l'image, pour les personnes qui ne la voient pas"
+  legende: "Titre du document, auteur, date"
+  credit: "Auteur ou institution, date"
+  licence: "Domaine public, CC0, CC BY 4.0, ou autorisation écrite"
+  source: "https://… la page où l'on peut vérifier l'image et sa licence"
+  retouche: "Recadrée et teintée pour le site."   # facultatif
+  centre: "50% 90%"                                # facultatif : le point à garder quand l'image est coupée
 video: { type: tiktok, url: "https://www.tiktok.com/@compte/video/1234567890" }   # tiktok, youtube, fichier ou aucune
 reseaux: { tiktok: , instagram: , facebook: }
 sources:
@@ -49,7 +57,7 @@ Le site refuse de se construire, avec un message en français qui donne le fichi
 - un épisode publié n'a pas de source, de date, de lieu, de vidéo (ou `type: aucune`), ou si sa transcription est trop courte ;
 - un épisode publié contient encore « Texte de démonstration » ou « [À COMPLÉTER] » dans son résumé ;
 - une idée reçue publiée n'a pas de verdict ;
-- une image n'a pas de crédit, de licence ou de description ;
+- une image n'a pas de légende, de crédit, de licence, de source ou de description ;
 - l'adresse TikTok est l'adresse courte : il faut la longue, avec `/video/` et des chiffres ;
 - deux épisodes d'une même série portent le même numéro.
 
@@ -114,6 +122,8 @@ Pour essayer les formulaires, copiez `.dev.vars.exemple` en `.dev.vars`, puis la
 | `src/assets/carte/` | fond de carte et patron de broderie, dessinés par `npm run carte` à partir de Natural Earth |
 | `src/donnees/periodes.ts` | grandes périodes de la frise et de la recherche |
 | `src/donnees/navigation.ts` | la liste des pages : barre, menu, pied de page |
+| `src/components/Ouverture.astro`, `Archive.astro` | le premier écran et l'archive qui se tisse |
+| `outils/archives.mjs` | recadre et teinte les images d'archives |
 | `src/components/Entree.astro` | l'entrée avec le sceau |
 | `src/styles/boutons.css` | l'animation de tous les boutons |
 | `src/scripts/tissu/` | la 3D : accueil, carte, frise, et `pieces.ts` pour les épisodes, les séries et le quiz |

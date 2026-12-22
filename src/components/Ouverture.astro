@@ -1,0 +1,70 @@
+---
+// Le premier écran : la promesse, puis un récit. L'archive se tisse au défilement et devient nette (geste signature).
+import Archive from './Archive.astro';
+import type { DonneesCarreau } from '../donnees/episodes';
+
+interface Props { carreau: DonneesCarreau | undefined }
+const { carreau: c } = Astro.props;
+const a = c?.image;
+---
+
+<section class:list={['ouverture', { 'ouverture--seule': !a }]} aria-labelledby="titre-accueil">
+  <div class="plateau" data-plateau>
+    <div class="annonce">
+      <h1 id="titre-accueil"><span class="hors-ecran">Mémoire d’Afrique. </span>L’histoire de l’Afrique, de ses îles et de ses diasporas, racontée en vidéos courtes.</h1>
+      <p>Chaque épisode est publié avec ses sources.</p>
+    </div>
+    {c && a ? (
+      <figure class="recit" data-archive data-serie={c.serie}>
+        <Archive archive={a} prioritaire />
+        <figcaption>
+          <p class="rang">{c.adresse ? 'Dernier épisode' : c.etiquette}</p>
+          <h2>{c.adresse ? <a href={c.adresse}>{c.titre}</a> : c.titre}</h2>
+          <p>{c.periode}</p>
+          {c.adresse ? <p><a class="etiquette-cousue" data-aimant href={c.adresse} tabindex="-1" aria-hidden="true">Voir l’épisode</a></p> : <p class="attendu">Bientôt</p>}
+          <p class="credit"><span>{a.legende}</span> <a href={a.source} rel="noopener">Image : {a.credit}</a>. {a.licence}.</p>
+        </figcaption>
+      </figure>
+    ) : <p class="premiers">Les premiers épisodes arrivent bientôt.</p>}
+  </div>
+</section>
+
+<style>
+  .ouverture { --haut: 3.5rem; --bas: calc(4rem + env(safe-area-inset-bottom)); position: relative; }
+  .plateau { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.5rem; min-height: calc(100svh - var(--haut) - var(--bas)); padding: 1.1rem 0 0.5rem; }
+  .annonce { padding-inline: var(--marge); }
+  h1 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.45rem, 0.6rem + 2.55vw, 3.05rem); line-height: 1.12; text-wrap: balance; max-width: 46ch; }
+  .annonce p { margin-top: 0.45rem; color: var(--coton-doux); }
+  .premiers { padding-inline: var(--marge); font-size: 1.25rem; }
+
+  .recit { display: grid; grid-template-rows: minmax(14rem, 1fr) auto; gap: 3.4rem; min-height: 0; }
+  figcaption { padding: 0 var(--marge) 0.4rem; line-height: 1.35; }
+  .rang { font-style: italic; }
+  h2 { margin: 0.1rem 0 0.25rem; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.7rem, 1.2rem + 1.7vw, 2.6rem); line-height: 1.08; text-wrap: balance; }
+  h2 a { color: var(--coton); text-decoration-color: var(--or); text-decoration-thickness: 2px; }
+  .attendu { color: var(--or); font-weight: 700; }
+  .etiquette-cousue { margin-top: 0.9rem; }
+  .credit { margin-top: 0.7rem; color: var(--coton-doux); font-size: 1rem; line-height: 1.4; }
+  .credit a { color: var(--coton-doux); }
+
+  /* Téléphone : la légende complète est sur la page Sources, le crédit reste ici. */
+  @media (max-width: 63.99rem) { .credit span { display: none; } }
+
+  /* Le plateau reste à l'écran le temps du geste. */
+  @media (min-height: 43rem), (min-width: 64rem) and (min-height: 34rem) {
+    :global(.js:not(.calme)) .ouverture:not(.ouverture--seule) { height: calc(100svh - var(--haut) - var(--bas) + 95svh); }
+    :global(.js:not(.calme)) .ouverture:not(.ouverture--seule) .plateau { position: sticky; top: var(--haut); height: calc(100svh - var(--haut) - var(--bas)); }
+  }
+  @media (min-width: 40rem) { .ouverture { --haut: 4.25rem; } }
+  @media (min-width: 64rem) {
+    .ouverture { --bas: 0px; }
+    .plateau { gap: 1.9rem; padding: 1.7rem 0 1.4rem; }
+    .annonce { display: grid; grid-template-columns: minmax(0, 1fr) clamp(15rem, 21vw, 20rem); align-items: end; gap: clamp(2rem, 3.2vw, 3.5rem); }
+    .annonce p { margin: 0 0 0.35rem; font-size: 1.25rem; }
+    .recit { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) clamp(15rem, 21vw, 20rem); gap: clamp(2rem, 3.2vw, 3.5rem); padding-right: var(--marge); }
+    .recit > :global(.archive-toile) { margin-bottom: 3.4rem; }
+    figcaption { align-self: end; padding: 0 0 3.4rem; font-size: 1.1875rem; }
+    .credit { margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid rgb(217 207 192 / 0.35); }
+    .credit span { display: block; margin-bottom: 0.5rem; }
+  }
+</style>

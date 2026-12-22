@@ -1,0 +1,36 @@
+---
+import { Picture } from 'astro:assets';
+import { mesuresArchive, type Archive } from '../donnees/episodes';
+
+interface Props { archive: Archive; prioritaire?: boolean; tailles?: string }
+const { archive: a, prioritaire = false, tailles = '(min-width: 64rem) 70vw, 100vw' } = Astro.props;
+---
+
+<div class="archive-toile">
+  <Picture src={a.fichier} formats={['avif']} fallbackFormat="webp" quality="mid" widths={mesuresArchive(a.fichier.width)} sizes={tailles} alt={a.alt} loading={prioritaire ? 'eager' : 'lazy'} fetchpriority={prioritaire ? 'high' : undefined} decoding="async" style={`object-position:${a.centre}`} />
+  <i class="navette-archive" aria-hidden="true"></i>
+</div>
+
+<script>
+  import '../scripts/archive';
+</script>
+
+<style is:global>
+  [data-archive] { --front: 1; --net: 1; }
+  .js:not(.calme) [data-archive] { --front: 0.44; --net: 0; }
+  .archive-toile { position: relative; }
+  .archive-toile picture { position: absolute; inset: 0; overflow: hidden; clip-path: inset(calc((1 - var(--front)) * 100%) 0 0); }
+  .archive-toile img { width: 100%; height: 100%; object-fit: cover; }
+  /* Version dessinée : la chaîne attend au-dessus, la trame couvre le document tant qu'il n'est pas net. */
+  .archive-toile::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(214 202 183 / 0.6) 0 1.5px, #0000 1.5px 4px, rgb(150 134 112 / 0.55) 4px 5.5px, #0000 5.5px 9px); opacity: calc(1 - var(--net)); }
+  .archive-toile picture::after { content: ''; position: absolute; inset: 0; background: var(--trame), repeating-linear-gradient(0deg, rgb(26 20 16 / 0.42) 0 1.5px, #0000 1.5px 4px); opacity: calc(1 - var(--net)); }
+  .navette-archive { position: absolute; left: 0; right: 0; top: calc((1 - var(--front)) * 100% - 2px); height: 3px; background: var(--or); opacity: calc((1 - var(--net)) * 0.95); }
+  :root:not(.js) .navette-archive, .calme .navette-archive { display: none; }
+
+  /* Version 3D : l'étoffe est dessinée dans son cadre, la vraie image la remplace à la fin. */
+  .archive-3d { position: absolute; max-width: none; pointer-events: none; display: none; }
+  .t3d-pret .archive-3d { display: block; }
+  .t3d-pret .archive-toile { &::before, picture::after, .navette-archive { display: none; } picture { clip-path: none; opacity: var(--voir, 0); } }
+  .calme .archive-3d { display: none !important; }
+  .calme .archive-toile picture { opacity: 1 !important; clip-path: none; }
+</style>

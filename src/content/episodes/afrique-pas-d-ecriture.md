@@ -18,7 +18,14 @@ lieux:
 personnes: []
 resume: "Texte de démonstration"
 verdict:
-image: { fichier: , alt: , credit: , licence: }
+image:
+  fichier: ./images/manuscrit-tombouctou.jpg
+  alt: "Page de manuscrit en écriture arabe, à l'encre noire et rouge, sur un papier bruni aux bords usés."
+  legende: "Manuscrit de Tombouctou sur les calculs et leur usage en astronomie et en astrologie, première page. Date inconnue selon la notice."
+  credit: "Bibliothèque numérique mondiale"
+  licence: "Domaine public"
+  source: "https://commons.wikimedia.org/wiki/File:On_the_Calculation_of_Numbers_in_the_Science_of_Astronomy_WDL466.jpg"
+  centre: "50% 12%"
 video: { type: tiktok, url: }
 reseaux: { tiktok: , instagram: , facebook: }
 sources: [ { titre: , auteur: , annee: , url: , appuie: } ]

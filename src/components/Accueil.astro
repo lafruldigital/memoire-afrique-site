@@ -1,25 +1,24 @@
 ---
 import '../styles/toile.css';
+import Ouverture from './Ouverture.astro';
 import Toile from './Toile.astro';
-import DernierEpisode from './DernierEpisode.astro';
+import Visite from './Visite.astro';
 import type { DonneesCarreau, Serie } from '../donnees/episodes';
 
 interface Props { series: Serie[]; carreaux: DonneesCarreau[] }
 const { series, carreaux } = Astro.props;
-const dernier = carreaux.find((c) => c.adresse);
+const vrais = carreaux.filter((c) => !c.demonstration && c.image);
+const ouverture = vrais.find((c) => c.adresse) ?? vrais[0];
 ---
 
 <div class="scene">
   <canvas class="etoffe-3d" aria-hidden="true"></canvas>
-  <div class="pagne"><h1><span class="mot">Mémoire</span> <span class="mot">d’Afrique</span></h1></div>
-  <div class="suite">
-    <div class="une">
-      <p class="phrase">L’histoire de l’Afrique, de ses îles et de ses diasporas, racontée en vidéos courtes. Chaque épisode est publié avec ses sources.</p>
-      {dernier ? <DernierEpisode carreau={dernier} /> : <p class="phrase">Les premiers épisodes arrivent bientôt.</p>}
-      <a class="etiquette-cousue" data-aimant href="/proposez-un-sujet/">Proposez un sujet</a>
-    </div>
-    <Toile series={series} carreaux={carreaux} />
-  </div>
+  <Ouverture carreau={ouverture} />
+  <Toile series={series} carreaux={carreaux} />
+  <p class="inviter"><a class="etiquette-cousue" data-aimant href="/proposez-un-sujet/">Proposez un sujet</a></p>
+  <Visite />
+  {/* La signature du site, tissée quand on arrive en bas. Le nom est déjà lu dans le menu et le titre. */}
+  <div class="pagne" aria-hidden="true"><p><span class="mot">Mémoire</span> <span class="mot">d’Afrique</span></p></div>
 </div>
 
 <script>
@@ -28,51 +27,34 @@ const dernier = carreaux.find((c) => c.adresse);
 
 <style is:global>
   /* La page d'accueil. Sans 3D, l'étoffe est dessinée (toile.css) ; avec, elle s'efface derrière le tissu calculé. */
-  .scene { position: relative; isolation: isolate; overflow: clip; padding-top: 1.9rem; }
+  .scene { position: relative; isolation: isolate; overflow: clip; padding-bottom: 5.5rem; }
   .scene > .etoffe-3d { z-index: -1; will-change: transform; }
-  .cadre-3d { position: absolute; pointer-events: none; }
-  html:not(.t3d) .cadre-3d { display: none; }
 
-  .pagne { margin: 0 var(--marge) 4.4rem; padding: clamp(2.9rem, 2rem + 3.4vw, 4.6rem) 0; background: var(--coton) var(--papier); color: var(--encre); text-align: center; }
-  .pagne h1 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: min(10.3vw, 14rem); line-height: 1; display: flex; white-space: nowrap; justify-content: center; gap: 0 0.24em; }
+  .inviter { padding: 0 var(--marge) 3.5rem; }
+  .pagne { margin: 1.5rem var(--marge) 0; padding: clamp(2.9rem, 2rem + 3.4vw, 4.6rem) 0; background: var(--coton) var(--papier); color: var(--encre); text-align: center; }
+  .pagne p { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: min(10.3vw, 14rem); line-height: 1; display: flex; white-space: nowrap; justify-content: center; gap: 0 0.24em; }
   .mot { display: block; white-space: nowrap; }
-  @media (max-width: 47.99rem) { .pagne h1 { font-size: 20.6vw; line-height: 0.98; flex-direction: column; align-items: center; } }
+  @media (max-width: 47.99rem) { .pagne p { font-size: 20.6vw; line-height: 0.98; flex-direction: column; align-items: center; } }
 
-  .suite .une { display: grid; gap: 1.1rem; padding: 0 var(--marge) 1.5rem; justify-items: start; }
-  .suite .phrase { font-size: 1.25rem; line-height: 1.38; max-width: 34rem; text-wrap: pretty; }
-  .suite .dernier { width: 100%; }
-  @media (min-width: 48rem) and (max-width: 63.99rem) {
-    .suite .une { grid-template-columns: 1fr 1.15fr; column-gap: 2.5rem; padding-bottom: 2rem; }
-    .suite .dernier { grid-column: 2; grid-row: 1 / span 2; }
-    .suite .phrase, .suite .etiquette-cousue { grid-column: 1; align-self: start; }
-  }
   @media (min-width: 64rem) {
-    .suite { display: grid; grid-template-columns: minmax(22rem, 5fr) 9fr; }
-    .suite .une { position: sticky; top: 5.25rem; align-self: start; gap: 1.5rem; padding: 0.25rem 2.75rem 2rem var(--marge); }
-    .suite .phrase { font-size: 1.375rem; }
-    .suite .toile { padding-top: 0; }
-    .suite .toile-barre { padding-inline: 12px var(--marge); }
-    .suite .metier { margin-right: var(--marge); }
+    .scene .toile { padding-top: 3.5rem; }
+    .scene .metier { margin-inline: var(--marge); }
   }
 
   /* Quand le tissu 3D est là, l'étoffe dessinée s'efface. Les textes restent. */
   .t3d .scene {
-    .tissage, .chaine, .reste, .frange, .navette, .carreau picture { visibility: hidden; }
+    .tissage, .chaine, .reste, .frange, .navette, .carreau--tisse picture { visibility: hidden; }
     .chaine::before, .reste::before, .metier::before, .bande::before, .bande::after, .etoffe::before { display: none; }
     .carreau--bientot .texte { background: none; outline: 0; }
-    .dernier, .dernier .etoffe { background: none; }
-    .dernier { padding: 0; }
-    .dernier .mots { padding: 1rem 1.1rem 1.35rem; }
     .carreau .texte { padding: 1rem 0.95rem 1.2rem; }
     .carreau--tisse .texte { padding-bottom: 1.7rem; }
     .nom-bande { padding-bottom: 0.9rem; }
     .metier { padding-inline: 14px; }
-    .dernier .visuel { visibility: hidden; }
     .etoffe, .texte { transition: none; transform-origin: 0 0; }
     .pagne { background: none; }
-    .part .etoffe, .dernier.part .etoffe { background: var(--trame), var(--bande); }
+    .part .etoffe { background: var(--trame), var(--bande); }
   }
-  @media (min-width: 48rem) { .t3d .scene { .carreau .texte { padding: 1.35rem 1.6rem 1.5rem; } .carreau--tisse .texte { padding-bottom: 2.2rem; } .dernier .mots { padding: 1.4rem 1.7rem 1.8rem; } } }
-  .t3d-pret .pagne h1 { opacity: 0; }
-  .t3d:not(.t3d-pret) .pagne h1 { color: var(--coton); }
+  @media (min-width: 48rem) { .t3d .scene { .carreau .texte { padding: 1.35rem 1.6rem 1.5rem; } .carreau--tisse .texte { padding-bottom: 2.2rem; } } }
+  .t3d-pret .pagne p { opacity: 0; }
+  .t3d:not(.t3d-pret) .pagne p { color: var(--coton); }
 </style>

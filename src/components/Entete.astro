@@ -102,7 +102,7 @@ const court: Record<string, string> = { 'La Toile': 'Toile' };
   @media (max-width: 21.99rem) { .nom { font-size: 1.05rem; } }
   @media (min-width: 40rem) { .entete { gap: 0.75rem; min-height: 4.25rem; } .nom { font-size: 1.3rem; } }
   @media (min-width: 64rem) {
-    .barre { display: block; padding: 5px; background: var(--trame), #2b211a; outline: 1.5px dashed rgb(246 239 227 / 0.38); outline-offset: -3px; }
+    .barre { display: block; padding: 5px; background: var(--trame), #2b211a; }
     .barre a, .barre .dessus > span { min-height: 2.75rem; padding-inline: 0.85rem; font-size: 1.0625rem; font-weight: 700; }
     .outil.ouvrir-menu--haut { display: inline-flex; padding-inline: 0.6rem; font-weight: 700; }
     .barre-bas { display: none; }
@@ -111,7 +111,7 @@ const court: Record<string, string> = { 'La Toile': 'Toile' };
   @media (min-width: 64rem) and (max-width: 71.99rem) { .marque .nom { display: none; } }
 
   /* Sur téléphone et tablette : une barre sous le pouce. */
-  .barre-bas { position: fixed; z-index: 30; inset: auto 0 0; padding-bottom: env(safe-area-inset-bottom); background: var(--couture-h) repeat-x left top, var(--trame), #2b211a; view-transition-name: barre-bas; }
+  .barre-bas { position: fixed; z-index: 30; inset: auto 0 0; padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid rgb(217 207 192 / 0.22); background: var(--trame), #2b211a; view-transition-name: barre-bas; }
   .barre-bas ul { max-width: 36rem; margin-inline: auto; }
   .barre-bas li, .barre-bas .dessus > span { flex: 1 1 0; min-width: 0; }
   .barre-bas a, .barre-bas .dessus > span { flex-direction: column; gap: 0.1rem; min-height: 4rem; padding: 0.65rem 0.1rem 0.4rem; font-size: 1rem; line-height: 1.15; font-weight: 700; }
@@ -132,10 +132,10 @@ const court: Record<string, string> = { 'La Toile': 'Toile' };
   .groupe { --piece: #23305c; }
   .groupe[data-teinte='terre'] { --piece: #a4472a; }
   .groupe[data-teinte='or'] { --piece: #e3a72f; }
-  .groupe h3 { padding-bottom: 0.7rem; background: var(--couture-h) repeat-x left bottom; color: var(--coton-doux); font-style: italic; font-weight: 400; font-size: 1.125rem; }
+  .groupe h3 { padding-bottom: 0.55rem; border-bottom: 1px solid rgb(217 207 192 / 0.3); color: var(--coton-doux); font-style: italic; font-weight: 400; font-size: 1.125rem; }
   .groupe a { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; align-items: center; min-height: 4rem; padding: 0.5rem 0; color: var(--coton); text-decoration: none; line-height: 1.25; }
-  .piece { display: grid; place-items: center; width: 3.1rem; height: 3.1rem; background: var(--trame), var(--piece); outline: 1.5px dashed var(--coton); outline-offset: -5px; transition: rotate 300ms var(--tendre), scale 300ms var(--tendre); }
-  .groupe[data-teinte='or'] .piece { color: var(--encre); outline-color: rgb(26 20 16 / 0.6); }
+  .piece { display: grid; place-items: center; width: 3.1rem; height: 3.1rem; background: var(--trame), var(--piece); transition: rotate 300ms var(--tendre), scale 300ms var(--tendre); }
+  .groupe[data-teinte='or'] .piece { color: var(--encre); }
   .groupe a:is(:hover, :focus-visible) .piece { rotate: -5deg; scale: 1.1; }
   .groupe a:is(:hover, [aria-current]) b { color: var(--or); }
   .groupe a[aria-current] b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }

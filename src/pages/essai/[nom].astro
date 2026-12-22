@@ -22,7 +22,7 @@ const carreaux: DonneesCarreau[] = tous.map(([serie, n]) => ({
   id: `${serie}-${n}`, adresse: '/episodes/demonstration/', titre: titre(serie, n), serie,
   etiquette: serie === 'mythe-ou-realite' ? `Idée reçue n°\u00a0${n}` : `Épisode ${n}`, numero: n,
   motifs: motifsPour(series.find((s) => s.id === serie)!, n), periode: 'Période fictive', lieux: ['Lieu fictif'],
-  verdict: serie === 'mythe-ou-realite' ? 'Mythe' : null, image: null,
+  verdict: serie === 'mythe-ou-realite' ? 'Mythe' : null, image: null, demonstration: true,
 }));
 
 // Dates et lieux tirés au hasard, toujours les mêmes, sans rapport avec un fait réel.

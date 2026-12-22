@@ -73,6 +73,17 @@ function duPlusRecent(a: Episode, b: Episode): number {
   return db - da || b.data.numero - a.data.numero;
 }
 
+/** Une image d'archive : jamais sans crédit, licence ni source. */
+export interface Archive { fichier: ImageMetadata; alt: string; legende: string; credit: string; licence: string; source: string; retouche: string | null; centre: string }
+/** Les tailles d'une archive. L'affiche de la vidéo et le document prennent les mêmes : un seul fichier est chargé. */
+export const mesuresArchive = (largeur: number) => [480, 800, 1200, 1600, 2034].filter((l) => l <= largeur);
+export const TAILLES_EPISODE = '(min-width: 64rem) 72rem, 100vw';
+export function versArchive(e: Episode): Archive | null {
+  const i = e.data.image;
+  if (!i?.fichier) return null;
+  return { fichier: i.fichier as ImageMetadata, alt: i.alt!, legende: typo(i.legende!), credit: typo(i.credit!), licence: typo(i.licence!), source: i.source!, retouche: i.retouche ?? null, centre: i.centre };
+}
+
 /** Ce qu'il faut pour tisser un carreau, sans le contenu complet de l'épisode. */
 export interface DonneesCarreau {
   id: string;
@@ -85,7 +96,9 @@ export interface DonneesCarreau {
   periode: string;
   lieux: string[];
   verdict: string | null;
-  image: { fichier: ImageMetadata; alt: string } | null;
+  image: Archive | null;
+  /** Épisode fictif de la maquette. */
+  demonstration: boolean;
 }
 
 export function titreAffiche(titre: string, serie: Serie): string {
@@ -94,7 +107,6 @@ export function titreAffiche(titre: string, serie: Serie): string {
 }
 
 export function versCarreau(e: Episode, serie: Serie): DonneesCarreau {
-  const image = e.data.image?.fichier;
   return {
     id: e.id,
     adresse: e.data.statut === 'publie' ? `/episodes/${e.id}/` : null,
@@ -106,7 +118,8 @@ export function versCarreau(e: Episode, serie: Serie): DonneesCarreau {
     periode: typo(e.data.periode.libelle),
     lieux: e.data.lieux.map((l) => l.nom),
     verdict: e.data.verdict ? VERDICTS[e.data.verdict] : null,
-    image: image ? { fichier: image as ImageMetadata, alt: e.data.image?.alt ?? '' } : null,
+    image: versArchive(e),
+    demonstration: e.data.demonstration,
   };
 }
 

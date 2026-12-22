@@ -2,7 +2,9 @@
 // « banniere », « panneau », « question » : une étoffe suspendue qui se déroule ; « score » : des mots tissés par la navette ;
 // « tampon » : une étiquette qui s'abat ; « bouton » : une pièce cousue ; « fil » : la corde du score.
 // Les carreaux d'une grille (data-grille) sont cousus comme sur l'accueil.
+import { archives } from './archive';
 import { DIVERS, ETOFFE, FILS } from './dessins';
+import { ARCHIVE } from './dessins-archive';
 import { CORDE } from './dessins-frise';
 import type { Rect } from './moteur';
 import { lecteurDeMotifs, metierDeMots } from './motifs';
@@ -24,7 +26,8 @@ const SUSPENDUES: Partial<Record<Genre, { souple: number; frange: number; duree:
 const DUREES: Partial<Record<Genre, number>> = { carreau: 400, tampon: 300 };
 const sortie = (t: number) => 1 - (1 - t) ** 2.6;
 
-function preparer({ ou, moteur, tactile, doigt, placer, demander, vide }: Theatre): Jeu {
+function preparer(theatre: Theatre): Jeu {
+  const { ou, moteur, tactile, doigt, placer, demander, vide } = theatre, recit = archives(theatre);
   const lireMotif = lecteurDeMotifs(moteur), tisserMots = metierDeMots(moteur, placer);
   const connues = new Map<HTMLElement, Piece>();
   let pieces: Piece[] = [], cordes: { r: Rect; perles: { x: number; e: HTMLElement; gros: number }[] }[] = [];
@@ -58,6 +61,7 @@ function preparer({ ou, moteur, tactile, doigt, placer, demander, vide }: Theatr
 
   function mesurer() {
     pieces = []; cordes = [];
+    recit.mesurer();
     const vues = new Set<HTMLElement>();
     for (const e of ou.querySelectorAll<HTMLElement>('[data-tissu]')) {
       if (!e.offsetWidth || !e.checkVisibility()) continue; // un volet fermé garde une largeur : sa réponse ne doit pas se voir
@@ -107,7 +111,8 @@ function preparer({ ou, moteur, tactile, doigt, placer, demander, vide }: Theatr
     demander();
   });
 
-  function dessiner({ maintenant, dt, fixe, haut, bas, vu }: Instant) {
+  function dessiner(instant: Instant) {
+    const { maintenant, dt, fixe, haut, bas, vu } = instant;
     for (const c of coups) if (c.quand <= maintenant && !fixe) { moteur.choc(c.x, c.y, c.force, 3.2); c.quand = Infinity; }
     const pas = Math.min(dt, 0.02), vite = (k: number) => (fixe ? 1 : Math.min(1, k * dt));
 
@@ -138,6 +143,7 @@ function preparer({ ou, moteur, tactile, doigt, placer, demander, vide }: Theatr
       if (p.img?.complete && p.img.naturalWidth && !p.image) { try { p.image = moteur.texture(p.img, true); p.ratio = p.img.naturalWidth / p.img.naturalHeight; } catch { p.img = null; } }
     }
 
+    recit.dessiner(instant);
     moteur.commencer(haut - 10, bas + 10);
     const fils = (r: Rect, p: Piece, frange: number, tension: number, ombre: number) => moteur.dessiner('fils', r, p.attache, p.souple, PLAT, { uTeintes: p.genre === 'score' ? FILS_COTON : p.teintes, uFrange: frange, uLisiere: ombre, uTension: tension, uOmbreHaut: ombre });
     const ombre = (r: Rect, p: Piece, z: number, force: number) => { const e = 7 + z * 0.95; moteur.dessiner('divers', { x: r.x - e + z * 0.6, y: r.y - e + z * 0.8, w: r.w + 2 * e, h: r.h + 2 * e }, p.attache, p.souple, PLAT, { uMode: 0, uOmbre: [e, force, 0, 0] }); };
@@ -168,7 +174,7 @@ function preparer({ ou, moteur, tactile, doigt, placer, demander, vide }: Theatr
       if (p.genre === 'attente') {
         fils(p.r, p, 0, 1, 1);
         ombre(p.rh, p, 5, 0.6);
-        etoffe({ ...p, base: ENCRE, motif: null }, p.rh, p.plan);
+        etoffe({ ...p, base: ENCRE, motif: null }, p.rh, p.plan, { uOurlet: 0 });
         p.hote!.style.transform = moteur.poser(p.rh, p.attache, p.souple, p.plan);
         continue;
       }
@@ -210,11 +216,11 @@ function preparer({ ou, moteur, tactile, doigt, placer, demander, vide }: Theatr
     }
   }
 
-  const ranger = () => { for (const p of connues.values()) if (p.hote) p.hote.style.transform = ''; };
+  const ranger = () => { recit.ranger(); for (const p of connues.values()) if (p.hote) p.hote.style.transform = ''; };
   // A4 : au départ vers un épisode, le carreau reprend son étoffe dessinée pour se changer en en-tête.
   addEventListener('pageswap', () => { for (const p of pieces) if (p.genre === 'carreau' && p.actif) p.e.classList.add('part'); });
   addEventListener('pageshow', () => { for (const p of pieces) p.e.classList.remove('part'); });
-  return { mesurer, dessiner, ranger, occupe: () => pieces.some((p) => p.debut > 0 && p.arrive < 1) || coups.some((c) => c.quand < Infinity) };
+  return { mesurer, dessiner, ranger, occupe: () => pieces.some((p) => p.debut > 0 && p.arrive < 1) || coups.some((c) => c.quand < Infinity) || recit.occupe() };
 }
 
-tendre(document.querySelector<HTMLElement>('#contenu > .etoffe-3d')?.parentElement ?? null, { etoffe: { couleurs: ETOFFE }, fils: { couleurs: FILS }, divers: { couleurs: DIVERS }, corde: { couleurs: CORDE } }, preparer);
+tendre(document.querySelector<HTMLElement>('#contenu > .etoffe-3d')?.parentElement ?? null, { etoffe: { couleurs: ETOFFE }, fils: { couleurs: FILS }, divers: { couleurs: DIVERS }, corde: { couleurs: CORDE }, ...(document.querySelector('[data-archive]') ? { archive: { couleurs: ARCHIVE } } : {}) }, preparer);

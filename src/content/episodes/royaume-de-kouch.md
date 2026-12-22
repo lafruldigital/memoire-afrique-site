@@ -12,7 +12,15 @@ lieux:
 personnes: []
 resume: "Texte de démonstration"
 verdict:
-image: { fichier: , alt: , credit: , licence: }
+image:
+  fichier: ./images/nouri-cailliaud.jpg
+  alt: "Lithographie : plusieurs pyramides alignées dans une plaine de sable, sous un ciel chargé. Des cavaliers et des voyageurs passent devant."
+  legende: "« Vue générale des pyramides, prise du sud », Nouri. Planche 48 du Voyage à Méroé de Frédéric Cailliaud, 1826."
+  credit: "Frédéric Cailliaud, 1826"
+  licence: "Domaine public"
+  source: "https://commons.wikimedia.org/wiki/File:Pyramids_of_Nuri_in_1821.jpg"
+  retouche: "Recadrée et teintée pour le site."
+  centre: "50% 90%"
 video: { type: tiktok, url: }
 reseaux: { tiktok: , instagram: , facebook: }
 sources: [ { titre: , auteur: , annee: , url: , appuie: } ]

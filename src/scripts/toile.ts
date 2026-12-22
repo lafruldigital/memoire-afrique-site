@@ -50,7 +50,16 @@ if (tactile.matches) {
   const centre = new IntersectionObserver((vus) => {
     for (const v of vus) v.target.classList.toggle('au-centre', v.isIntersecting);
   }, { root: document, rootMargin: '-46% 0px -46% 0px' });
-  tisses.forEach((c) => centre.observe(c));
+  document.querySelectorAll('.toile .carreau').forEach((c) => centre.observe(c));
+}
+
+// Un carreau à venir : la lumière suit la souris sur l'archive.
+for (const p of document.querySelectorAll<HTMLElement>('.penombre')) {
+  p.closest('.carreau')!.addEventListener('pointermove', (e) => {
+    const r = p.getBoundingClientRect(), m = e as PointerEvent;
+    p.style.setProperty('--lx', `${m.clientX - r.left}px`);
+    p.style.setProperty('--ly', `${m.clientY - r.top}px`);
+  }, { passive: true });
 }
 
 // Le choix « Voir en liste » est gardé pendant la visite.

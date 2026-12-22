@@ -11,11 +11,16 @@ lieux:
 personnes: ["Personne de démonstration"]
 resume: "Texte de démonstration. Ce paragraphe montre la place et la longueur du résumé d'un épisode : trois ou quatre lignes sur un téléphone, avant la transcription."
 verdict: plus-complique
+# Une vraie archive, avec sa vraie légende : seul l'épisode est fictif.
 image:
-  fichier: ./images/demonstration.png
-  alt: "Image de démonstration : un tissage provisoire, sans sujet historique."
-  credit: "Crédit de démonstration"
-  licence: "Licence de démonstration"
+  fichier: ./images/nouri-cailliaud.jpg
+  alt: "Lithographie : plusieurs pyramides alignées dans une plaine de sable, sous un ciel chargé. Des cavaliers et des voyageurs passent devant."
+  legende: "« Vue générale des pyramides, prise du sud », Nouri. Planche 48 du Voyage à Méroé de Frédéric Cailliaud, 1826."
+  credit: "Frédéric Cailliaud, 1826"
+  licence: "Domaine public"
+  source: "https://commons.wikimedia.org/wiki/File:Pyramids_of_Nuri_in_1821.jpg"
+  retouche: "Recadrée et teintée pour le site."
+  centre: "36% 80%"
 video: { type: tiktok, url: "https://www.tiktok.com/@demonstration/video/0000000000000000000" }
 reseaux: { tiktok: , instagram: , facebook: }
 sources:

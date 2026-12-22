@@ -130,7 +130,7 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
   .colonne-liste { padding: 1rem var(--marge) 3rem; }
   .aide, .credit { color: var(--coton-doux); line-height: 1.4; }
   .credit { margin-top: 1.5rem; font-size: 1rem; }
-  .liste-carte li { position: relative; padding: 1.1rem 0 1rem 1.5rem; background: var(--couture-h) repeat-x left top; line-height: 1.4; }
+  .liste-carte li { position: relative; padding: 1.1rem 0 1rem 1.5rem; border-top: 1px solid rgb(217 207 192 / 0.3); line-height: 1.4; }
   .liste-carte li::before { content: ''; position: absolute; left: 0; top: 1.4rem; bottom: 1rem; width: 0.7rem; background: var(--trame), var(--bande); outline: 1px solid var(--coton-doux); }
   .liste-carte h2 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.4rem; line-height: 1.15; }
   .liste-carte h2 button { padding: 0.35rem 0; border: 0; background: none; color: var(--coton); font: inherit; text-align: left; cursor: pointer; }

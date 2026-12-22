@@ -67,8 +67,22 @@
 .verdict { margin-top: 0.5rem; font-weight: 700; }
 
 /* Épisode à venir : les fils sont tendus, rien n'est encore tissé. */
-.carreau--bientot .texte { margin: 1.1rem 0.35rem 1.35rem; padding: 0.75rem 0.7rem 0.85rem; background: rgb(26 20 16 / 0.88); outline: 1.5px dashed rgb(246 239 227 / 0.38); outline-offset: -5px; }
+.carreau--bientot .texte { margin: 1.1rem 0.35rem 1.35rem; padding: 0.75rem 0.7rem 0.85rem; background: rgb(26 20 16 / 0.92); }
 .bientot { margin-top: 0.55rem; color: var(--or); font-weight: 700; }
+.credit-image { font-size: 1rem; line-height: 1.32; }
+.credit-image a { position: relative; z-index: 1; display: inline-block; padding-block: 0.35rem; color: var(--coton-doux); text-decoration-color: rgb(217 207 192 / 0.5); }
+
+/* Un détail d'archive dans la pénombre. La lumière suit la souris ; au doigt, elle vient quand le carreau est au centre. */
+@property --lueur { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.carreau .penombre { position: relative; display: block; height: clamp(6.5rem, 17vw, 13rem); margin: -0.35rem -0.3rem 0.9rem; overflow: hidden; }
+.carreau .penombre picture { position: absolute; inset: 0; height: auto; }
+.penombre img { width: 100%; height: 100%; object-fit: cover; }
+.penombre::after {
+  content: ''; position: absolute; inset: 0; transition: --lueur 700ms var(--tendre);
+  background: radial-gradient(circle at var(--lx, 50%) var(--ly, 55%), rgb(20 14 10 / 0.06) calc(var(--lueur) * 0.35), rgb(20 14 10 / 0.56) calc(var(--lueur) + 1px));
+}
+.carreau--bientot:is(:hover, .au-centre) .penombre::after { --lueur: 34rem; }
+@media (hover: hover) { .carreau--bientot:hover .penombre::after { --lueur: 19rem; } }
 
 @media (min-width: 48rem) {
   .metier { --couture: 12px; }
@@ -122,7 +136,6 @@
 
 /* ---------- Des carreaux hors de la Toile : séries, recherche ---------- */
 .grille-carreaux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.grille-carreaux > * { outline: 2px dashed var(--coton); outline-offset: 3px; }
 @media (min-width: 64rem) { .grille-carreaux { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
 .grille-carreaux [data-serie='empires-oublies'] { --h-motif: 6.5rem; }
 @media (min-width: 48rem) { .grille-carreaux [data-serie] { --h-motif: 9rem; } }
@@ -147,7 +160,7 @@
   .bande + .bande { margin-top: 2rem; }
   .nom-bande { justify-content: flex-start; padding: 0; font-size: 1.5rem; height: auto; }
   .carreaux { padding: 0; }
-  .carreau { background: var(--couture-h) repeat-x left top; }
+  .carreau { border-top: 1px solid rgb(217 207 192 / 0.3); }
   .carreau .etoffe { transform: none; display: block; padding-left: 1.4rem; }
   .carreau .etoffe::after { content: ''; position: absolute; left: 0; top: 1.4rem; bottom: 1rem; width: 0.6rem; background: var(--trame), var(--bande); outline: 1px solid var(--coton-doux); }
   .carreau .texte { margin: 0; padding: 1.2rem 0 1rem; background: none; outline: 0; }

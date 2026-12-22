@@ -86,6 +86,39 @@ Demandes du fondateur : animer tous les boutons, ranger le site pour que chacun 
 - Une visite qui commence par une autre page n'a pas de rideau : le sceau se pose dans le menu.
 - Le sceau est le fichier fourni, sans retouche. Son dos est un simple disque cousu.
 
+## Archives et geste signature (22 décembre 2026, branche `premium-archives`)
+
+Le fondateur a choisi le geste « l'archive se tisse » et cinq changements, après un diagnostic.
+
+**Geste signature.** Le bas du document est tissé à l'arrivée (1,1 s). Ensuite, le défilement mène la navette vers le haut, puis l'étoffe se tend et la vraie image apparaît. Il se joue sur l'accueil et sur chaque page épisode.
+
+- Le calcul est dans `src/scripts/defilement.ts`. La 3D (`tissu/archive.ts`, `dessins-archive.ts`) et la version dessinée (`archive.ts`) l'utilisent toutes les deux.
+- Sans JavaScript ou avec les animations réduites, l'image est nette tout de suite et la page ne s'allonge pas.
+- Le crédit se lit toujours, avant, pendant et après.
+
+**Images.** Trois archives libres, une par épisode à venir. Licences lues sur Wikimedia Commons le 22 décembre 2026.
+
+| Épisode | Document | Licence |
+| --- | --- | --- |
+| Le royaume de Kouch | Nouri, « Vue générale des pyramides, prise du sud », F. Cailliaud, 1826 | Domaine public |
+| L'Empire du Mali | Grande mosquée de Tombouctou, Journal de R. Caillié, 1830, Rijksmuseum | CC0 |
+| « L'Afrique n'avait pas d'écriture » | Manuscrit de Tombouctou, date inconnue selon la notice | Domaine public |
+
+- Une image sans légende, crédit, licence ou source bloque la publication.
+- Les gravures sont recadrées et teintées en papier (`outils/archives.mjs`). C'est écrit sous l'image et sur la page Sources.
+- Aucune image faite par une IA. L'Atlas catalan attend la décision sur la redevance de la BnF.
+- Les légendes viennent des notices et des documents eux-mêmes. Le Vérificateur doit encore les relire.
+
+**Les cinq changements.**
+
+1. De vraies archives sur l'accueil, la Toile et les épisodes. La page Sources les liste toutes.
+2. Épisode : le titre et la vidéo tiennent dans le premier écran. Le bouton de lecture se voit sans défiler, de 360 à 1920 px.
+3. Accueil : la phrase du média devient le titre, puis vient un récit. Le nom tissé signe la page, en bas.
+4. Coutures gardées aux épisodes publiés et aux actions. Ailleurs, un trait fin ou rien.
+5. « Bientôt » : un détail d'archive dans la pénombre. La lumière suit la souris ; au doigt, elle vient quand le carreau est au centre.
+
+L'image du récit d'ouverture est celle du dernier épisode publié. S'il n'y en a pas, c'est le premier épisode annoncé qui a une archive.
+
 ## À décider
 
 - « L'Afrique n'avait pas d'écriture » : points à placer sur la carte pour l'Égypte et le Cameroun.
