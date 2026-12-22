@@ -9,7 +9,7 @@ Ces trois pages ont changé après ce rapport. Mesures refaites le même jour (L
 | Page | Vitesse avec la 3D | Au plus bas | Vitesse sans la 3D | Contenu principal | Saut de page |
 | --- | --- | --- | --- | --- | --- |
 | Accueil | 96 | 93 | 99 | 2,0 s au plus | 0,003 |
-| Carte | 96 | 92 | 100 | 1,9 s au plus | 0,002 |
+| Carte | 93 | 92 | 100 | 1,9 s au plus | 0,002 |
 | Frise | 100 | 99 | 100 | 0,9 s | 0,001 |
 
 - JavaScript compressé : de 15 à 17 Ko selon la page, pour 100 Ko permis.
