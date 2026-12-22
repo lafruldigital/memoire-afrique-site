@@ -1,16 +1,18 @@
 // Le métier à tisser en 3D : une carte graphique, quatre dessins, une surface qui bouge. Aucune bibliothèque.
-import { DIVERS, ETOFFE, FILS, SOMMETS } from './dessins';
+import { SOMMETS } from './dessins';
 
 export interface Rect { x: number; y: number; w: number; h: number }
 type Valeur = number | readonly number[] | WebGLTexture;
-export type Dessin = 'etoffe' | 'fils' | 'divers';
+/** Un dessin : ses couleurs, et ses sommets s'il ne s'agit pas d'un rectangle d'étoffe. */
+export interface Source { couleurs: string; sommets?: string }
+export type Sources = Record<string, Source>;
 
 const PAS = 20;
 const RECUL = 1100; // distance de l'œil, en pixels : la même dans dessins.ts
 
 export type Moteur = NonNullable<Awaited<ReturnType<typeof creerMoteur>>>;
 
-export async function creerMoteur(toile: HTMLCanvasElement, pagePrete: Promise<unknown>) {
+export async function creerMoteur(toile: HTMLCanvasElement, pagePrete: Promise<unknown>, sources: Sources) {
   // Sans vraie carte graphique, l'ordinateur simule la 3D et la page se fige : on garde alors la Toile dessinée.
   const gl = toile.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
@@ -27,10 +29,10 @@ export async function creerMoteur(toile: HTMLCanvasElement, pagePrete: Promise<u
     return s;
   };
   const sommets = compiler(gl.VERTEX_SHADER, SOMMETS);
-  const programmes = {} as Record<Dessin, { p: WebGLProgram; u: Map<string, WebGLUniformLocation | null> }>;
-  for (const [nom, source] of [['etoffe', ETOFFE], ['fils', FILS], ['divers', DIVERS]] as const) {
-    const p = gl.createProgram()!, f = compiler(gl.FRAGMENT_SHADER, source);
-    gl.attachShader(p, sommets);
+  const programmes = {} as Record<string, { p: WebGLProgram; u: Map<string, WebGLUniformLocation | null> }>;
+  for (const [nom, source] of Object.entries(sources)) {
+    const p = gl.createProgram()!, f = compiler(gl.FRAGMENT_SHADER, source.couleurs);
+    gl.attachShader(p, source.sommets ? compiler(gl.VERTEX_SHADER, source.sommets) : sommets);
     gl.attachShader(p, f);
     gl.linkProgram(p);
     programmes[nom] = { p, u: new Map() };
@@ -40,7 +42,7 @@ export async function creerMoteur(toile: HTMLCanvasElement, pagePrete: Promise<u
   const enParallele = gl.getExtension('KHR_parallel_shader_compile');
   if (enParallele) while (Object.values(programmes).some(({ p }) => !gl.getProgramParameter(p, enParallele.COMPLETION_STATUS_KHR))) await new Promise((r) => setTimeout(r, 16));
   for (const { p } of Object.values(programmes)) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-    console.warn('Toile 3D :', gl.getProgramInfoLog(p));
+    console.warn('3D :', gl.getProgramInfoLog(p), ...(gl.getAttachedShaders(p) ?? []).map((x) => gl.getShaderInfoLog(x)));
     return null;
   }
 
@@ -53,7 +55,8 @@ export async function creerMoteur(toile: HTMLCanvasElement, pagePrete: Promise<u
     const a = j * (N + 1) + i, b = a + N + 1;
     tri.set([a, b, a + 1, a + 1, b, b + 1], k); k += 6;
   }
-  gl.bindVertexArray(gl.createVertexArray());
+  const grille = gl.createVertexArray();
+  gl.bindVertexArray(grille);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, pts, gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
@@ -159,7 +162,7 @@ export async function creerMoteur(toile: HTMLCanvasElement, pagePrete: Promise<u
   }
 
   /* ---------- Dessiner ---------- */
-  let courant: Dessin | null = null;
+  let courant: string | null = null;
   function commencer(haut: number, bas: number) {
     courant = null;
     gl!.viewport(0, 0, toile.width, toile.height);
@@ -188,8 +191,9 @@ export async function creerMoteur(toile: HTMLCanvasElement, pagePrete: Promise<u
     if (c.width !== l || c.height !== h) { c.width = l; c.height = h; } else cadre.clearRect(0, 0, l, h);
     cadre.drawImage(toile, 0, 0, l, h, 0, 0, l, h);
   }
-  function dessiner(nom: Dessin, r: Rect, attache: number, souplesse: number, plan: readonly number[], valeurs: Record<string, Valeur>) {
-    const { p, u } = programmes[nom];
+  /** Choisit un dessin et règle ses paramètres. */
+  function regler(nom: string, r: Rect, attache: number, souplesse: number, plan: readonly number[], valeurs: Record<string, Valeur>) {
+    const { p, u } = programmes[nom]!;
     let unite = 1;
     // Ce qui vaut pour toute l'image n'est envoyé qu'au changement de dessin.
     const commun: Record<string, Valeur> = courant === nom ? {} : { uVue: [m.W, m.H, m.cx, m.cy], uGrille: [PAS, m.sansOnde, m.haut], uT: m.t, uPx: m.px };
@@ -210,7 +214,20 @@ export async function creerMoteur(toile: HTMLCanvasElement, pagePrete: Promise<u
       else if (x.length === 3) gl!.uniform3fv(l, x);
       else gl!.uniform4fv(l, x);
     }
+  }
+  function dessiner(nom: string, r: Rect, attache: number, souplesse: number, plan: readonly number[], valeurs: Record<string, Valeur>) {
+    regler(nom, r, attache, souplesse, plan, valeurs);
     gl!.drawElements(gl!.TRIANGLES, tri.length, gl!.UNSIGNED_SHORT, 0);
   }
-  return { gl, m, PAS, texture, tailler, ancrer, onduler, relief, poser, commencer, aPart, dessiner };
+  /** Des rubans (cordons de la carte) : une suite de points, quatre valeurs par groupe. */
+  function rubans(points: Float32Array, groupes: number[]) {
+    const vao = gl!.createVertexArray(), tampon = gl!.createBuffer(), pas = groupes.reduce((a, b) => a + b, 0) * 4;
+    gl!.bindVertexArray(vao);
+    gl!.bindBuffer(gl!.ARRAY_BUFFER, tampon);
+    gl!.bufferData(gl!.ARRAY_BUFFER, points, gl!.STATIC_DRAW);
+    groupes.forEach((n, i) => { gl!.enableVertexAttribArray(i); gl!.vertexAttribPointer(i, n, gl!.FLOAT, false, pas, groupes.slice(0, i).reduce((a, b) => a + b, 0) * 4); });
+    gl!.bindVertexArray(grille);
+    return (premier: number, nombre: number) => { gl!.bindVertexArray(vao); gl!.drawArrays(gl!.TRIANGLE_STRIP, premier, nombre); gl!.bindVertexArray(grille); };
+  }
+  return { gl, m, PAS, texture, tailler, ancrer, onduler, relief, poser, commencer, aPart, regler, dessiner, rubans };
 }

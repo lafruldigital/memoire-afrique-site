@@ -1,0 +1,3 @@
+/* Le dessin 3D, derrière la page. Partagé par l'accueil, la carte et la frise. */
+.etoffe-3d { position: absolute; left: 0; top: 0; display: none; pointer-events: none; }
+.t3d .etoffe-3d { display: block; }

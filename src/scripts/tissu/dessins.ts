@@ -1,7 +1,7 @@
 // Les dessins de la Toile en 3D, écrits pour la carte graphique (WebGL 2). Toutes les longueurs sont en pixels CSS.
 
 /** Le vent : de grands plis verticaux qui dérivent. La même formule existe en JavaScript (moteur.ts) pour que les textes suivent l'étoffe. */
-const VENT = `
+export const VENT = `
 float vent(vec2 p){
   p/=uVent.z;
   float d=.9*sin(p.y*.0034+uT*.31);
@@ -39,7 +39,7 @@ void main(){
   gl_Position=vec4((e.x/uVue.x*2.-1.)*w,(1.-e.y/uVue.y*2.)*w,0.,w);
 }`;
 
-const COMMUN = `#version 300 es
+export const COMMUN = `#version 300 es
 precision highp float;
 in vec2 vP,vS;
 in float vZ;
@@ -61,6 +61,24 @@ vec3 eclairer(vec3 base,vec2 g,vec3 T,float b,float creux,float haut){
   float s=pow(max(1.-t*t,0.),22.)*pow(max(dot(N,H),0.),6.)*b;
   float l=min((.17+.83*d)*creux*pli,haut);
   return base*l*mix(vec3(.93,.97,1.07),vec3(1.01,1.,.98),clamp(d*.7,0.,1.))+s*mix(vec3(1.),base*3.,.55)*creux*.34;
+}
+/** Toile simple : un fil dessus, un fil dessous. */
+void toile(vec2 p,out vec2 g,out float creux,out vec3 T,out float fil){
+  vec2 pas=vec2(5.6,4.2),c=p/pas,i=floor(c),u=fract(c)-.5,s=sin(PI*u),k=cos(PI*u); float detail=net();
+  bool trame=mod(i.x+i.y,2.)>.5;
+  g=(trame?vec2(s.x*.34,s.y*.95):vec2(s.x*.95,s.y*.34))*detail;
+  g+=(trame?vec2(.16,-.2):vec2(-.2,.16))*sin((trame?p.x*1.3+p.y*2.4:p.y*1.3+p.x*2.4))*detail;
+  creux=mix(1.,mix(.5,1.08,sqrt(max(k.x*k.y,0.))),detail);
+  T=trame?vec3(1.,0.,0.):vec3(0.,1.,0.); fil=h1(trame?i.y+7.:i.x+331.);
+}
+/** Bord replié, puis point de couture à la main. */
+void ourlet(vec2 p,float ou,inout vec3 base,inout vec2 g,inout float creux,inout float b){
+  vec2 e=min(p,uTaille-p); float d=min(e.x,e.y);
+  vec2 dir=e.x<e.y?vec2(p.x<uTaille.x*.5?-1.:1.,0.):vec2(0.,p.y<uTaille.y*.5?-1.:1.);
+  g+=dir*smoothstep(4.5,0.,d)*1.1; creux*=mix(1.,.72,smoothstep(1.4,0.,abs(d-ou*.62)));
+  float l=e.x<e.y?p.y:p.x,w=(fract(l/13.)-.5)*13.,n=length(vec2(max(abs(w)-3.4,0.),d-ou))/1.2;
+  if(n<1.){ base=COTON; g=dir*(d-ou)*-.8; creux=mix(.75,1.1,1.-n*n); b=.4; }
+  else if(n<2.1) creux*=.74;
 }
 void rendre(vec3 c,float a){ sortie=vec4(pow(clamp(c,0.,1.),vec3(1./2.2))*a,a); }`;
 
@@ -137,15 +155,7 @@ void main(){
   }
   if(fil>0.){ base=mix(base,OR*1.3,fil); g=mix(g,vec2(0.),fil); creux=mix(creux,1.,fil); b=mix(b,1.6,fil); }
   g*=mix(1.,.42,zoneTexte); creux=mix(creux,mix(1.,creux,.4)*.98,zoneTexte); b*=1.-zoneTexte*.85;
-  // Ourlet replié, puis point de couture.
-  if(uOurlet>0.){
-    vec2 e=min(p,uTaille-p); float d=min(e.x,e.y);
-    vec2 dir=e.x<e.y?vec2(p.x<uTaille.x*.5?-1.:1.,0.):vec2(0.,p.y<uTaille.y*.5?-1.:1.);
-    g+=dir*smoothstep(4.5,0.,d)*1.1; creux*=mix(1.,.72,smoothstep(1.4,0.,abs(d-uPoint*.62)));
-    float l=e.x<e.y?p.y:p.x, w=(fract(l/13.)-.5)*13., n=length(vec2(max(abs(w)-3.4,0.),d-uPoint))/1.2;
-    if(uOurlet>.5&&n<1.){ base=COTON; g=dir*(d-uPoint)*-.8; creux=mix(.75,1.1,1.-n*n); b=.4; }
-    else if(n<2.1&&uOurlet>.5) creux*=.74;
-  }
+  if(uOurlet>0.) ourlet(p,uPoint,base,g,creux,b);
   creux*=mix(1.,.42,uOmbreHaut*smoothstep(34.,0.,p.y));
   rendre(eclairer(base,g,T,b,creux,mix(1.9,.98,zoneTexte)),1.);
 }`;

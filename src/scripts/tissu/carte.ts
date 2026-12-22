@@ -1,0 +1,155 @@
+// La carte en 3D : une tapisserie. L'Afrique est brodée en épaisseur, les cordons des épisodes passent au-dessus.
+// Au repos, la carte est vue bien en face : l'œil ne fausse pas les surfaces.
+import { VUES } from '../../donnees/projection';
+import { DIVERS } from './dessins';
+import { CORDON, SOMMETS_CORDON, TERRES } from './dessins-carte';
+import type { Rect } from './moteur';
+import { ENCRE, lineaire, PLAT, tendre, type Instant, type Jeu, type Theatre } from './theatre';
+
+const REGION = { x: 0, y: 230, cote: 1500 }; // la part du fond de carte gardée dans le patron (outils/carte.mjs)
+const PAS = 28; // points par courbe
+
+interface Cadre { k: number; x: number; y: number }
+
+function preparer({ ou, moteur, tactile, doigt, demander, vide }: Theatre): Jeu {
+  const { gl, m } = moteur;
+  const atlas = ou.closest<HTMLElement>('.atlas')!;
+  const fond = ou.querySelector<HTMLElement>('.fond')!;
+  const nombre = (e: HTMLElement, n: string) => Number(e.style.getPropertyValue(n));
+  const lieux = [...fond.querySelectorAll<HTMLElement>('.lieu')].map((e) => ({ e, x: nombre(e, '--x'), y: nombre(e, '--y'), conteste: e.classList.contains('conteste'), gros: 1 }));
+  const mers = [...fond.querySelectorAll<HTMLElement>('.mer')].map((e) => ({ e, x: nombre(e, '--x'), y: nombre(e, '--y') }));
+
+  /* ---------- Les cordons : chaque courbe du dessin devient un arc au-dessus de la carte ---------- */
+  const points: number[] = [];
+  const cordons = [...fond.querySelectorAll<SVGGElement>('.fil')].map((e) => {
+    const n = e.querySelector('.gaine')!.getAttribute('d')!.match(/-?[\d.]+/g)!.map(Number), premier = points.length / 8;
+    const pts: [number, number, number, number, number, number][] = []; // x, y, sens x, sens y, hauteur, longueur
+    let [a, b] = [n[0]!, n[1]!], long = 0, haut = 0;
+    for (let i = 2; i < n.length; i += 4) {
+      const [cx, cy, x, y] = [n[i]!, n[i + 1]!, n[i + 2]!, n[i + 3]!], corde = Math.hypot(x - a, y - b);
+      haut = Math.max(haut, corde * 0.3);
+      for (let j = 0; j <= PAS; j++) {
+        const t = j / PAS, u = 1 - t, px = u * u * a + 2 * u * t * cx + t * t * x, py = u * u * b + 2 * u * t * cy + t * t * y;
+        const avant = pts.at(-1);
+        if (avant && j) long += Math.hypot(px - avant[0], py - avant[1]);
+        pts.push([px, py, u * (cx - a) + t * (x - cx), u * (cy - b) + t * (y - cy), Math.sin(Math.PI * t) * corde * 0.3, long]);
+      }
+      [a, b] = [x, y];
+    }
+    for (const [x, y, sx, sy, h, l] of pts) for (const cote of [-1, 1]) points.push(x, y, sx, sy, cote, l / long, h, l);
+    return { e, base: lineaire(getComputedStyle(e).getPropertyValue('--bande').trim()), premier, nombre: pts.length * 2, haut, force: 1 };
+  });
+  const tracer = moteur.rubans(new Float32Array(points), [2, 2, 4]);
+
+  /* ---------- Le fond de carte, relu comme un patron de broderie ---------- */
+  let terres: WebGLTexture | null = null, trace = -1e9;
+  const taille = innerWidth < 768 ? 1024 : 2048;
+  // Préparé d'avance par « npm run carte » : une image grise, lue sans occuper la page.
+  const patron = new Image();
+  patron.src = taille > 1024 ? ou.dataset.patronFin! : ou.dataset.patron!;
+  patron.decode().then(() => {
+    terres = gl.createTexture()!;
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, terres);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, patron);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    for (const s of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, s, gl.CLAMP_TO_EDGE);
+    trace = performance.now();
+    demander();
+  }).catch(() => {}); // sans patron, la carte dessinée reste
+
+  /* ---------- Cadrage ---------- */
+  let r: Rect = { x: 0, y: 0, w: 1, h: 1 }, W = 1, H = 1, cible: Cadre = { k: 1, x: 0, y: 0 }, vueLue = '';
+  let ici: Cadre | null = null, depart: Cadre | null = null, voyage = 1;
+  function mesurer() {
+    W = ou.clientWidth; H = ou.clientHeight;
+    r = { x: 12, y: 19, w: W - 24, h: H - 30 };
+    const v = VUES[atlas.dataset.vue as keyof typeof VUES], k = Math.min((W - 44) / v.l, (H - 54) / v.h);
+    cible = { k, x: W / 2 - (v.x + v.l / 2) * k, y: H / 2 + 4 - (v.y + v.h / 2) * k };
+    if (ici && vueLue !== atlas.dataset.vue) { depart = ici; voyage = 0; } else ici = null;
+    vueLue = atlas.dataset.vue!;
+  }
+  addEventListener('carte-trace', () => { trace = performance.now(); if (vueLue !== atlas.dataset.vue) mesurer(); demander(); });
+  addEventListener('carte-cadre', () => { mesurer(); demander(); });
+
+  const doux = (t: number) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
+  const plan: [number, number, number] = [0, 0, 0];
+
+  function dessiner({ maintenant, dt, fixe }: Instant) {
+    if (!terres) return false;
+    // A6 : les cordons se tendent en 520 ms, puis les perles se nouent, 800 ms en tout.
+    const age = maintenant - trace, fil = fixe ? 1 : doux(age / 520), perle = fixe ? 1 : doux((age - 520) / 280);
+    if (voyage < 1 && depart) {
+      voyage = fixe ? 1 : Math.min(1, voyage + dt / 0.5);
+      const t = doux(voyage), k = depart.k * (cible.k / depart.k) ** t, s = depart.k === cible.k ? t : (k - depart.k) / (cible.k - depart.k);
+      ici = { k, x: depart.x + (cible.x - depart.x) * s, y: depart.y + (cible.y - depart.y) * s };
+    } else ici = { ...cible };
+    const place = ici!, souple = 0.42, attache = r.y, epais = W < 600 ? 9 : 15;
+    // La tapisserie s'incline à peine vers la souris, puis revient bien en face.
+    const dedans = doigt.dedans && !tactile && !fixe && doigt.x > 0 && doigt.x < W && doigt.y > 0 && doigt.y < H, a = fixe ? 1 : Math.min(1, 5 * dt);
+    plan[1] += ((dedans ? (doigt.x / W - 0.5) * 0.07 : 0) - plan[1]) * a;
+    plan[2] += ((dedans ? (doigt.y / H - 0.5) * 0.07 : 0) - plan[2]) * a;
+    const niveau = (z: number) => [z, plan[1], plan[2]] as const;
+
+    moteur.commencer(-10, H + 10);
+    const parPixel = 1 / (place.k * REGION.cote);
+    const carte = {
+      uTerres: terres, uBase: ENCRE, uLod: Math.log2(taille * parPixel),
+      uUV: [((r.x - place.x) / place.k - REGION.x) / REGION.cote, ((r.y - place.y) / place.k - REGION.y) / REGION.cote, parPixel, parPixel],
+    };
+    moteur.dessiner('terres', r, attache, souple, niveau(0), { ...carte, uMode: 0 });
+    for (let i = 1; i < 5; i++) moteur.dessiner('terres', r, attache, souple, niveau((epais * i) / 5), { ...carte, uMode: 1 });
+    moteur.dessiner('terres', r, attache, souple, niveau(epais), { ...carte, uMode: 2 });
+
+    const choix = atlas.classList.contains('choix'), dense = atlas.classList.contains('dense');
+    const lisse = fixe ? 1 : Math.min(1, 12 * dt);
+    for (const c of cordons) {
+      const vu = c.e.classList.contains('vu');
+      c.force += ((dense && !vu ? 0 : choix && !vu ? 0.14 : 1) - c.force) * lisse;
+    }
+    const large = W < 600 ? 6 : 8.5;
+    for (const ombre of [1, 0]) for (const c of cordons) {
+      if (c.force < 0.02) continue;
+      const vu = choix && c.e.classList.contains('vu');
+      moteur.regler('cordon', r, attache, souple, niveau(0), {
+        uPlace: [place.x, place.y, place.k], uLarge: ombre ? large * 1.5 : large, uSol: epais + 3, uArc: Math.min(1, 130 / (c.haut * place.k)) * (vu ? 1.15 : 1),
+        uTrace: !choix || vu ? fil : 1, uForce: c.force, uOmbreCordon: ombre, uBase: c.base,
+      });
+      tracer(c.premier, c.nombre);
+    }
+
+    /** Où un point de la carte apparaît à l'écran, vu du même œil que le tissu. */
+    const voir = (x: number, y: number, h: number): [number, number, number] => {
+      const px = place.x + x * place.k, py = place.y + y * place.k;
+      const z = moteur.relief(px, py, attache, souple) + plan[1] * (px - r.x - r.w / 2) + plan[2] * (py - r.y - r.h / 2) + h, w = (1100 - z) / 1100;
+      return [m.cx + (px - m.cx) / w, m.cy + (py - m.cy) / w, z];
+    };
+    const poser = (e: HTMLElement, x: number, y: number, h: number) => {
+      const [X, Y] = voir(x, y, h);
+      e.style.transform = `translate(${(X - cible.x - x * cible.k).toFixed(2)}px,${(Y - cible.y - y * cible.k).toFixed(2)}px)`;
+    };
+    for (const e of mers) poser(e.e, e.x, e.y, 0);
+    const rayon = W < 600 ? 6.2 : 7.8;
+    for (const l of lieux) {
+      const vu = l.e.classList.contains('vu'), px = place.x + l.x * place.k, py = place.y + l.y * place.k;
+      poser(l.e, l.x, l.y, epais + 6);
+      const pres = doigt.dedans && !tactile && Math.hypot(doigt.x - px, doigt.y - py) < 24;
+      l.gros += ((pres ? 1.3 : choix && vu ? 1.18 : 1) - l.gros) * lisse;
+      const s = l.gros * (!choix || vu ? perle : 1);
+      if (s < 0.03 || px < r.x + 6 || px > r.x + r.w - 6 || py < r.y + 6 || py > r.y + r.h - 6) continue;
+      const c = 2 * (rayon * 1.4 + 11), z = plan[1] * (px - r.x - r.w / 2) + plan[2] * (py - r.y - r.h / 2);
+      moteur.dessiner('terres', { x: px - c / 2, y: py - c / 2, w: c, h: c }, attache, souple, [z + epais + 6, 0, 0], { ...carte, uMode: 3, uPerle: [rayon * s, l.conteste ? 1 : 0, choix && !vu ? 0.25 : 1, 0] });
+    }
+    moteur.dessiner('divers', { x: 3, y: 6, w: W - 6, h: 14 }, 1e6, 0, PLAT, { uMode: 1 });
+  }
+
+  const ranger = () => { for (const { e } of [...lieux, ...mers]) e.style.transform = ''; };
+  void vide;
+  return { mesurer, dessiner, ranger, oeilFixe: true, force: 0.35, occupe: () => voyage < 1 || performance.now() - trace < 900 };
+}
+
+tendre(document.querySelector<HTMLElement>('.atlas .carte'), { terres: { couleurs: TERRES }, cordon: { couleurs: CORDON, sommets: SOMMETS_CORDON }, divers: { couleurs: DIVERS } }, preparer);

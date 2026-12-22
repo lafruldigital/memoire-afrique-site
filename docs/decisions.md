@@ -49,6 +49,13 @@ L'accueil est un vrai tissu en trois dimensions, calculé par la carte graphique
 - Le dernier épisode reste à côté de la Toile pendant le défilement, sur ordinateur.
 - Secours : sans vraie carte graphique, la Toile dessinée s'affiche. Avec « réduire les animations », le tissu est immobile. Sur un appareil lent, le dessin s'allège, puis se fige, puis laisse la place à la Toile dessinée.
 
+## La carte et la frise en relief (22 décembre 2026)
+
+- Même moteur que l'accueil : `theatre.ts` gère le démarrage, le doigt, les appareils lents et le secours pour les trois pages.
+- Carte : une tapisserie sombre où les terres sont brodées en coton. Au repos, elle est vue bien en face, pour ne pas fausser les surfaces. Les cordons des épisodes passent au-dessus (A6, 800 ms). Un lieu discuté est un cercle de points, pas une perle.
+- Le patron de la broderie est préparé par `npm run carte` (`src/assets/carte/patron*.webp`).
+- Frise : une corde d'or suit le défilement (A5), noue un point à chaque épisode, et la pièce de tissu vient à sa place. La mise en page est la même avec ou sans 3D : rien ne bouge au chargement.
+
 ## À décider
 
 - « L'Afrique n'avait pas d'écriture » : points à placer sur la carte pour l'Égypte et le Cameroun.

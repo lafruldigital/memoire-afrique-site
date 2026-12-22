@@ -31,8 +31,7 @@ const dernier = carreaux.find((c) => c.adresse);
   .scene { position: relative; isolation: isolate; overflow: clip; padding-top: 1.9rem; }
   .scene [data-serie='empires-oublies'] { --fils: #2f3e72 #44548c #5a6ca6 #b4b6c4; }
   .scene [data-serie='mythe-ou-realite'] { --fils: #a4472a #8d3b22 #c0643f #d3b9a4; }
-  .etoffe-3d { position: absolute; z-index: -1; left: 0; top: 0; display: none; pointer-events: none; will-change: transform; }
-  .t3d .etoffe-3d { display: block; }
+  .scene > .etoffe-3d { z-index: -1; will-change: transform; }
   .cadre-3d { position: absolute; pointer-events: none; }
   html:not(.t3d) .cadre-3d { display: none; }
 

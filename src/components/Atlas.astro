@@ -1,5 +1,7 @@
 ---
 import terres from '../assets/carte/terres.svg?url';
+import patron from '../assets/carte/patron.webp?url';
+import patronFin from '../assets/carte/patron-fin.webp?url';
 import { TAILLE, VUES } from '../donnees/projection';
 import { placerNoms } from '../donnees/etiquettes';
 import { enumerer, placerLieux, tracerFil, type Repere } from '../donnees/reperes';
@@ -23,7 +25,8 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
 <section class:list={["atlas", { dense: fils.length > 6 }]} data-vue={depart}>
   <div class="colonne-carte">
-    <div class="carte" role="img" aria-label={`Carte de l’Afrique, des îles et des diasporas, sans frontières, avec ${pluriel(points.length, 'lieu').replace('lieus', 'lieux')}. La liste des épisodes donne les mêmes lieux.`}>
+    <div class="carte" data-patron={patron} data-patron-fin={patronFin} role="img" aria-label={`Carte de l’Afrique, des îles et des diasporas, sans frontières, avec ${pluriel(points.length, 'lieu').replace('lieus', 'lieux')}. La liste des épisodes donne les mêmes lieux.`}>
+      <canvas class="etoffe-3d"></canvas>
       <div class="fond">
         <img src={terres} alt="" width={TAILLE} height={TAILLE} fetchpriority="high" />
         <svg viewBox={`0 0 ${TAILLE} ${TAILLE}`} aria-hidden="true">
@@ -75,6 +78,7 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
 <script>
   import '../scripts/carte';
+  import '../scripts/tissu/carte';
 </script>
 
 <style define:vars={{ taille: TAILLE }}>
@@ -84,7 +88,7 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
   .colonne-carte { position: relative; background: var(--encre); }
   .carte { position: relative; height: min(91.7vw, 62svh); overflow: hidden; container-type: size; }
   /* Le fond entier est mis à l'échelle ; la fenêtre ne montre que le cadrage choisi. */
-  .fond { --k: min(100cqw / var(--vl), 100cqh / var(--vh)); position: absolute; width: calc(var(--taille) * var(--k)); height: calc(var(--taille) * var(--k)); left: calc(50cqw - (var(--vx) + var(--vl) / 2) * var(--k)); top: calc(50cqh - (var(--vy) + var(--vh) / 2) * var(--k)); }
+  .fond { --k: min((100cqw - 44px) / var(--vl), (100cqh - 54px) / var(--vh)); /* la place de l'ourlet */ position: absolute; width: calc(var(--taille) * var(--k)); height: calc(var(--taille) * var(--k)); left: calc(50cqw - (var(--vx) + var(--vl) / 2) * var(--k)); top: calc(50cqh + 4px - (var(--vy) + var(--vh) / 2) * var(--k)); }
   .fond > img, .fond > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 
   .fil path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-dasharray: 1; }
@@ -149,6 +153,10 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
   }
   @keyframes a6-fil { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes a6-point { from { transform: scale(0); } to { transform: none; } }
+
+  /* La tapisserie 3D est prête : le fond dessiné s'efface. */
+  :global(.t3d-pret) .fond > :is(img, svg), :global(.t3d-pret) .lieu i { visibility: hidden; }
+  :global(.t3d-pret) .lieu, :global(.t3d-pret) .mer { will-change: transform; }
 
   /* Sur téléphone, la carte reste visible pendant qu'on parcourt la liste. */
   @media (max-width: 63.99rem) and (min-height: 38rem) {

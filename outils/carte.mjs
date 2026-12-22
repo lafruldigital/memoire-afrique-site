@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { geoAzimuthalEqualArea, geoPath, geoDistance, geoCentroid, geoStream } from 'd3-geo';
 import { feature } from 'topojson-client';
 import { presimplify, simplify, sphericalTriangleArea } from 'topojson-simplify';
+import sharp from 'sharp';
 import { CENTRE, ECHELLE, ETENDUE, TAILLE } from '../src/donnees/projection.ts';
 
 const lire = (f) => JSON.parse(readFileSync(`node_modules/world-atlas/${f}.json`, 'utf8'));
@@ -58,3 +59,13 @@ writeFileSync('src/assets/carte/terres.svg',
   `<defs><pattern id="t" width="120" height="60" patternUnits="userSpaceOnUse" patternTransform="scale(10)"><path d="M0 0h120v60H0z" fill="#EADFCB"/><path d="${fils}" stroke="#F6EFE3" stroke-width="2.6"/></pattern></defs>` +
   `<path transform="scale(.1)" fill="url(#t)" d="${terres}"/></svg>\n`);
 console.log(`terres.svg : ${(terres.length / 1024).toFixed(0)} Ko, ${continents.length} grandes terres, ${petites.length} petites îles`);
+
+// Le patron de broderie de la carte en 3D : les terres en blanc sur noir, à deux finesses.
+// La région est la même que REGION dans src/scripts/tissu/carte.ts.
+
+const REGION = { x: 0, y: 230, cote: 1500 };
+const blanc = readFileSync('src/assets/carte/terres.svg', 'utf8').replace('viewBox="0 0 2000 2000"', `viewBox="${REGION.x} ${REGION.y} ${REGION.cote} ${REGION.cote}" width="2048" height="2048"`).replaceAll('url(#t)', '#fff');
+for (const [nom, cote] of [['patron', 1024], ['patron-fin', 2048]]) {
+  const { size } = await sharp(Buffer.from(blanc)).resize(cote, cote).flatten({ background: '#000' }).grayscale().webp({ quality: 60, effort: 6 }).toFile(`src/assets/carte/${nom}.webp`);
+  console.log(`src/assets/carte/${nom}.webp`, `${(size / 1024).toFixed(1)} Ko`);
+}

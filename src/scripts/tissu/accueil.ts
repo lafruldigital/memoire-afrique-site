@@ -1,15 +1,13 @@
 // L'accueil en 3D : mesure la page, tend les étoffes derrière les textes et les anime.
 // La page reste du HTML ordinaire : sans carte graphique, elle s'affiche comme avant.
-import { creerMoteur, type Moteur, type Rect } from './moteur';
+import { DIVERS, ETOFFE, FILS } from './dessins';
+import type { Rect } from './moteur';
+import { lecteurDeMotifs } from './motifs';
+import { COTON, ENCRE, lineaire, PLAT, tendre, type Instant, type Jeu, type Theatre } from './theatre';
 
 const racine = document.documentElement;
-const scene = document.querySelector<HTMLElement>('.scene');
-const abandonner = () => racine.classList.remove('t3d', 't3d-pret');
-
-const lineaire = (hex: string): number[] => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
-const ENCRE = lineaire('#241b15'), COTON = lineaire('#e7dac3'), ENCRE_TEXTE = '#1a1410';
+const ENCRE_TEXTE = '#1a1410';
 const FILS_COTON = ['#e7dac3', '#dccdb2', '#c9b897', '#f1e7d5'].flatMap(lineaire);
-const PLAT = [0, 0, 0] as const;
 
 interface Piece {
   genre: 'titre' | 'carreau' | 'attente' | 'une';
@@ -23,48 +21,12 @@ interface Piece {
   teintes: number[];
 }
 
-/** Rend la main au navigateur entre deux étapes : la page répond pendant la préparation. */
-const souffler = () => new Promise<void>((r) => setTimeout(r, 0));
-
-async function demarrer(ou: HTMLElement) {
-  const toile = ou.querySelector<HTMLCanvasElement>('.etoffe-3d')!;
-  const pagePrete = document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => addEventListener('load', r, { once: true }));
-  const moteur = await creerMoteur(toile, pagePrete);
-  if (!moteur) return abandonner();
-  const { m } = moteur;
-  await Promise.all([document.fonts.load('700 100px Ojuju'), document.fonts.ready]);
-  await souffler();
-
+function preparer({ ou, moteur, tactile, doigt, placer, demander, calme, vide }: Theatre): Jeu {
   const liste = ou.querySelector<HTMLInputElement>('#vue-liste');
-  const tactile = matchMedia('(hover: none)');
-  const calme = () => racine.classList.contains('calme');
   const premiere = 'tisser' in racine.dataset; // A1 : une fois par session
-  const mobile = innerWidth < 768;
-  let finesse = Math.min(devicePixelRatio || 1, mobile ? 1.75 : 1.5);
-
-  /** Place d'un élément dans la scène, sans tenir compte des transformations. */
-  const placer = (e: HTMLElement): Rect => {
-    let x = 0, y = 0;
-    for (let n: HTMLElement | null = e; n && n !== ou; n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop; }
-    return { x, y, w: e.offsetWidth, h: e.offsetHeight };
-  };
 
   /* ---------- Ce qui devient du fil ---------- */
-  const charger = (src: string) => new Promise<HTMLImageElement>((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = non; i.src = src; });
-  const motifs = new Map<string, Promise<{ t: WebGLTexture; n: [number, number] }>>();
-  /** Un motif du site (SVG) est relu maille par maille : un dessin fait à la main se tisse aussi. */
-  const lireMotif = (adresses: string[]) => {
-    const cle = adresses.join();
-    if (!motifs.has(cle)) motifs.set(cle, Promise.all(adresses.map(charger)).then((images) => {
-      const rangs = images.map((i) => Math.round(i.naturalHeight / 5)), c = document.createElement('canvas');
-      c.width = 60; c.height = rangs.reduce((a, b) => a + b, 0);
-      const x = c.getContext('2d')!;
-      let y = 0;
-      images.forEach((i, k) => { x.drawImage(i, 0, y, 60, rangs[k]!); y += rangs[k]!; });
-      return { t: moteur.texture(c), n: [60, c.height] };
-    }));
-    return motifs.get(cle)!;
-  };
+  const lireMotif = lecteurDeMotifs(moteur);
   /** Le nom du média, tissé : chaque ligne du dessin est un passage de navette. */
   let titreTisse: { cle: string; t: WebGLTexture; n: [number, number]; maille: [number, number] } | null = null;
   const tisserTitre = (panneau: HTMLElement, r: Rect) => {
@@ -92,9 +54,8 @@ async function demarrer(ou: HTMLElement) {
   /* ---------- Mesurer la page ---------- */
   let une: { p: Piece; cadre: CanvasRenderingContext2D } | null = null;
   const BORD = 44; // place laissée autour du dernier épisode quand il se soulève
-  let pieces: Piece[] = [], bandes: { r: Rect; teintes: number[] }[] = [], barres: Rect[] = [], points: Rect[] = [], hauteur = 0;
+  let pieces: Piece[] = [], bandes: { r: Rect; teintes: number[] }[] = [], barres: Rect[] = [], points: Rect[] = [];
   const anciennes = new Map<HTMLElement, Piece>();
-  let debut = performance.now();
 
   function piece(hote: HTMLElement, zone: HTMLElement, r: Rect, plus: Partial<Piece>): Piece {
     const a = anciennes.get(zone);
@@ -118,10 +79,10 @@ async function demarrer(ou: HTMLElement) {
     let prise = false;
     for (const p of une ? [une.p, ...pieces] : pieces) {
       const pres = p.genre === 'une' || vu(p.r, 1200);
-      if (p.image && !pres) { moteur!.gl.deleteTexture(p.image); p.image = null; }
+      if (p.image && !pres) { moteur.gl.deleteTexture(p.image); p.image = null; }
       if (p.image || !pres || prise || !p.img?.complete || !p.img.naturalWidth) continue;
       prise = true;
-      try { p.image = moteur!.texture(p.img, true); p.ratio = p.img.naturalWidth / p.img.naturalHeight; } catch { p.img = null; /* image refusée : le motif reste */ }
+      try { p.image = moteur.texture(p.img, true); p.ratio = p.img.naturalWidth / p.img.naturalHeight; } catch { p.img = null; /* image refusée : le motif reste */ }
       if (calme()) demander();
     }
   }
@@ -174,66 +135,12 @@ async function demarrer(ou: HTMLElement) {
       const a = bandes[0]!.r, z = bandes.at(-1)!.r;
       barres.push({ x: a.x - 16, y: a.y - 13, w: z.x + z.w - a.x + 32, h: 15 });
     }
-    hauteur = ou.offsetHeight;
-    const H = Math.min(Math.ceil(hauteur / moteur!.PAS), Math.ceil((innerHeight + 440) / moteur!.PAS)) * moteur!.PAS;
-    moteur!.tailler(ou.offsetWidth, H, finesse);
-    toile.style.width = `${ou.offsetWidth}px`;
-    toile.style.height = `${H}px`;
   }
 
-  /* ---------- Le visiteur ---------- */
-  const doigt = { x: -9999, y: -9999, vitesse: 0, dedans: false, bouge: 0 };
-  const suivre = (e: PointerEvent) => {
-    const b = ou.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-    if (doigt.dedans) doigt.vitesse = Math.min(60, doigt.vitesse + Math.hypot(x - doigt.x, y - doigt.y));
-    doigt.x = x; doigt.y = y; doigt.dedans = true; doigt.bouge = performance.now();
-    demander();
-  };
-  addEventListener('pointermove', suivre, { passive: true });
-  addEventListener('pointerdown', (e) => { suivre(e); doigt.vitesse = 60; }, { passive: true });
-  for (const f of ['pointerup', 'pointercancel']) addEventListener(f, (e) => { if ((e as PointerEvent).pointerType !== 'mouse') doigt.dedans = false; }, { passive: true });
-  document.addEventListener('pointerleave', () => (doigt.dedans = false));
-
-  let defile = scrollY, elan = 0, penche = 0;
-
   /* ---------- Une image ---------- */
-  let demande = 0, avant = 0, sauter = false, fini = false, tour = 0;
-  function demander() { if (!demande && !document.hidden && !fini) demande = requestAnimationFrame(image); }
-
-  function image(maintenant: number) {
-    demande = 0;
-    const fixe = calme();
-    const dt = Math.min(0.05, avant ? (maintenant - avant) / 1000 : 0.016);
-    const haut = -ou.getBoundingClientRect().top, bas = haut + innerHeight;
-    if (haut > hauteur + 60 || bas < -60) { avant = 0; return; } // hors de l'écran : repos
-    // Rien ne se passe : une image sur deux suffit.
-    const repos = maintenant - doigt.bouge > 1500 && Math.abs(elan) < 1 && maintenant - debut > 4000;
-    if (repos && !fixe && (sauter = !sauter)) { demander(); return; }
-    if (!fixe && avant && !repos) { surveiller(maintenant - avant); if (fini) return; }
-    avant = maintenant;
-
-    if (m.H < hauteur - 1 && (haut < m.haut + 30 || bas > m.haut + m.H - 30)) {
-      moteur!.ancrer(Math.max(0, Math.min(Math.floor((hauteur - m.H) / moteur!.PAS), Math.round((haut - 220) / moteur!.PAS))) * moteur!.PAS);
-      toile.style.transform = `translateY(${m.haut}px)`;
-    }
-
-    if (fixe) { m.t = 2.4; m.gonfle = 0; m.ampleur = 0.9; }
-    else {
-      m.t += dt;
-      const vd = (scrollY - defile) / dt;
-      elan += (Math.max(-1, Math.min(1, vd / 2600)) * 46 - m.gonfle) * 60 * dt; // le défilement gonfle l'étoffe comme une voile
-      elan *= Math.exp(-5.5 * dt);
-      m.gonfle += elan * dt;
-      doigt.vitesse *= Math.exp(-3.2 * dt);
-      moteur!.onduler(dt, doigt.dedans ? { x: doigt.x, y: doigt.y, force: 1900 + doigt.vitesse * 120 } : null);
-      penche += ((doigt.dedans && !tactile.matches ? (doigt.x / m.W - 0.5) * -90 : 0) - penche) * Math.min(1, 3 * dt);
-    }
-    defile = scrollY;
-    m.cx = m.W / 2 + penche; m.cy = haut + innerHeight * 0.5;
-
-    const vu = (r: Rect, d = 90) => r.y < bas + d && r.y + r.h > haut - d;
+  let tour = 0;
+  function dessiner({ maintenant, dt, age, fixe, haut, bas, vu }: Instant) {
     gererImages(vu);
-    const age = maintenant - debut;
     const tension = fixe || !premiere ? 1 : Math.min(1, age / 380);
     const titre = pieces[0]!;
 
@@ -243,13 +150,13 @@ async function demarrer(ou: HTMLElement) {
         if (!p.depart && visible) p.depart = maintenant + (age < 900 && premiere && p.genre !== 'titre' ? 300 + 110 * Math.min(ordre++, 4) : 0);
         if (p.depart) p.avance = Math.max(0, Math.min(1, (maintenant - p.depart) / p.duree));
       }
-      const actif = p.genre !== 'titre' && p.genre !== 'attente' && (p.zone.matches(':focus-within') || (tactile.matches ? p.zone.matches('.au-centre') : p.zone.matches(':hover')) || !!p.zone.closest('.dernier:hover'));
+      const actif = p.genre !== 'titre' && p.genre !== 'attente' && (p.zone.matches(':focus-within') || (tactile ? p.zone.matches('.au-centre') : p.zone.matches(':hover')) || !!p.zone.closest('.dernier:hover'));
       const cible = actif ? 1 : 0;
       if (fixe) p.leve = cible;
       else { const x = Math.min(dt, 0.02); p.elan += ((cible - p.leve) * 560 - p.elan * 41) * x; p.leve += p.elan * x; } // A3 : 200 ms
       const base = p.genre === 'attente' ? 5 : p.genre === 'titre' ? 0 : 6;
       let tx = 0, ty = 0;
-      if (actif && doigt.dedans && !tactile.matches && !fixe) {
+      if (actif && doigt.dedans && !tactile && !fixe) {
         const cote = (v: number) => Math.max(-0.5, Math.min(0.5, v - 0.5)); // au clavier, la souris peut être loin
         tx = cote((d.x - p.r.x) / p.r.w) * 0.2; ty = cote((d.y - p.r.y) / p.r.h) * 0.17;
       }
@@ -259,93 +166,50 @@ async function demarrer(ou: HTMLElement) {
     }
     function etoffe(p: Piece) {
       const z = p.plan[0], e = 7 + z * 0.95;
-      if (p.genre !== 'titre' && p.genre !== 'une' && p.avance > 0.6) moteur!.dessiner('divers', { x: p.r.x - e + z * 0.6, y: p.r.y - e + z * 0.8, w: p.r.w + 2 * e, h: p.r.h + 2 * e }, p.attache, p.souplesse, PLAT, { uMode: 0, uOmbre: [e, 0.62, 0, 0] });
+      if (p.genre !== 'titre' && p.genre !== 'une' && p.avance > 0.6) moteur.dessiner('divers', { x: p.r.x - e + z * 0.6, y: p.r.y - e + z * 0.8, w: p.r.w + 2 * e, h: p.r.h + 2 * e }, p.attache, p.souplesse, PLAT, { uMode: 0, uOmbre: [e, 0.62, 0, 0] });
       // Pendant le tissage, un voile sombre garde le texte lisible sur les fils.
-      if (p.avance < 1 && (p.genre === 'carreau' || p.genre === 'une')) moteur!.dessiner('divers', p.r, p.attache, p.souplesse, PLAT, { uMode: 0, uOmbre: [5, 0.8 * Math.min(1, tension * 2), 0, 0] });
+      if (p.avance < 1 && (p.genre === 'carreau' || p.genre === 'une')) moteur.dessiner('divers', p.r, p.attache, p.souplesse, PLAT, { uMode: 0, uOmbre: [5, 0.8 * Math.min(1, tension * 2), 0, 0] });
       const n = p.motif ? 1 : 0;
-      if (p.avance > 0) moteur!.dessiner('etoffe', p.r, p.attache, p.souplesse, p.plan, {
+      if (p.avance > 0) moteur.dessiner('etoffe', p.r, p.attache, p.souplesse, p.plan, {
         uBase: p.base, uZone: n ? p.zoneMotif : [0, 0, 0, 0], uZoneImage: p.zoneImage, uMaille: p.maille, uMotifN: p.motifN, uFront: p.avance >= 1 ? 999 : p.avance * p.passes, uPasses: p.passes,
         uTexte: p.texte, uOurlet: p.genre === 'titre' ? 0 : 1, uPoint: p.r.w < 260 ? 6.5 : 9, uImageMix: p.image ? p.voir : 0, uImageRatio: p.ratio, uOmbreHaut: p.genre === 'titre' ? 1 : 0,
         uMotif: p.motif ?? vide, uImage: p.image ?? vide,
       });
-      if (p.genre !== 'titre') p.hote.style.transform = moteur!.poser(p.r, p.attache, p.souplesse, p.plan);
+      if (p.genre !== 'titre') p.hote.style.transform = moteur.poser(p.r, p.attache, p.souplesse, p.plan);
     }
 
     // Les fils tendus, puis les coutures entre les bandes.
-    const fils = (r: Rect, teintes: number[], attache: number, s: number, frange: number, ombre: number) => moteur!.dessiner('fils', r, attache, s, PLAT, { uTeintes: teintes, uFrange: frange, uLisiere: ombre && s === 1 ? 1 : 0, uTension: tension >= 1 ? 1 : tension * tension * (3 - 2 * tension), uOmbreHaut: ombre });
+    const fils = (r: Rect, teintes: number[], attache: number, s: number, frange: number, ombre: number) => moteur.dessiner('fils', r, attache, s, PLAT, { uTeintes: teintes, uFrange: frange, uLisiere: ombre && s === 1 ? 1 : 0, uTension: tension >= 1 ? 1 : tension * tension * (3 - 2 * tension), uOmbreHaut: ombre });
     let ordre = 0;
     if (une) {
       const { p, cadre } = une, b = p.hote.parentElement!.getBoundingClientRect(), W = p.r.w + 2 * BORD, H = p.r.h + 2 * BORD;
       // Au repos, il se redessine une image sur deux.
       const calmeLa = p.avance >= 1 && p.leve < 0.01 && !p.zone.closest(':hover, :focus-within') && (tour++ & 1);
-      if (!calmeLa && b.bottom > -60 && b.top < innerHeight + 60) moteur!.aPart(cadre, W, H, () => {
+      if (!calmeLa && b.bottom > -60 && b.top < innerHeight + 60) moteur.aPart(cadre, W, H, () => {
         avancer(p, b.top < innerHeight - 60, { x: doigt.x - (b.left - ou.getBoundingClientRect().left) + BORD, y: doigt.y - haut - b.top + BORD });
         if (p.avance < 1) fils({ x: p.r.x + 3, y: p.r.y, w: p.r.w - 6, h: p.r.h }, p.teintes, p.attache, p.souplesse, 0, 0); // ses fils, le temps du tissage
         etoffe(p);
       });
     }
-    moteur!.commencer(haut - 10, bas + 10);
+    moteur.commencer(haut - 10, bas + 10);
     if (vu(titre.r)) {
       if (titre.avance < 1) fils(titre.r, FILS_COTON, titre.attache, titre.souplesse, 0, 1);
       if (tension >= 1) fils({ x: titre.r.x + 2, y: titre.r.y + titre.r.h - 14, w: titre.r.w - 4, h: 66 }, FILS_COTON, titre.attache, titre.souplesse, 50, 0);
     }
     for (const b of bandes) if (vu(b.r)) fils(b.r, b.teintes, b.r.y, 1, 62, 1);
-    if (tension >= 1) for (const r of points) if (vu(r)) moteur!.dessiner('divers', r, bandes[0]!.r.y, 1, PLAT, { uMode: 2 });
+    if (tension >= 1) for (const r of points) if (vu(r)) moteur.dessiner('divers', r, bandes[0]!.r.y, 1, PLAT, { uMode: 2 });
 
     for (const p of pieces) if (vu(p.r)) avancer(p, p.r.y < bas - Math.min(120, p.r.h * 0.2), doigt);
     for (const p of [...pieces].sort((a, b) => a.leve - b.leve)) if (vu(p.r)) etoffe(p);
-    for (const r of barres) if (vu(r)) moteur!.dessiner('divers', r, 1e6, 0, PLAT, { uMode: 1 });
-    if (!racine.classList.contains('t3d-pret')) racine.classList.add('t3d-pret');
-    if (!fixe) demander(); // sauf si surveiller() vient de tout arrêter
+    for (const r of barres) if (vu(r)) moteur.dessiner('divers', r, 1e6, 0, PLAT, { uMode: 1 });
   }
 
-  /** Appareil lent : on allège le dessin, puis on fige le tissu, puis on revient à la Toile dessinée. Jamais de saccades. */
-  const finesseVoulue = finesse;
-  let releves: number[] = [], precedent = 0, surveille = true, tresLentes = 0;
-  function surveiller(ms: number) {
-    if (ms > 220 && maintenantDepuis() > 250 && ++tresLentes >= 2) return arreter();
-    if (!surveille || maintenantDepuis() < 500) return;
-    releves.push(ms);
-    const total = releves.reduce((a, b) => a + b, 0);
-    if (releves.length < 40 && (total < 900 || releves.length < 4)) return;
-    const milieu = [...releves].sort((a, b) => a - b)[releves.length >> 1]!;
-    releves = [];
-    if (milieu > 90) return arreter();
-    // Certains téléphones limitent les images pour économiser la batterie : alléger n'y change rien, on rend la finesse.
-    if (precedent && milieu > precedent * 0.85) { surveille = false; if (milieu < 42) finesse = finesseVoulue; else figer(); return mesurer(); }
-    if (milieu < 24) { precedent = 0; return; }
-    if (finesse <= 0.8) { surveille = false; if (milieu > 42) figer(); return; }
-    precedent = milieu;
-    finesse = Math.max(0.75, finesse * 0.7);
-    mesurer();
-  }
-  const maintenantDepuis = () => performance.now() - debut;
-  const figer = () => { racine.classList.add('calme'); dispatchEvent(new CustomEvent('calme')); };
-  function arreter() {
-    cancelAnimationFrame(demande);
-    fini = true;
-    for (const p of anciennes.values()) p.hote.style.transform = '';
-    abandonner();
-  }
-
-  const vide = moteur.texture();
-  mesurer();
-  await souffler();
-  debut = performance.now();
-  const refaire = () => { mesurer(); demander(); };
-  new ResizeObserver(refaire).observe(ou);
-  liste?.addEventListener('change', () => { for (const p of anciennes.values()) p.hote.style.transform = ''; refaire(); });
-  addEventListener('calme', refaire);
-  addEventListener('scroll', demander, { passive: true });
-  document.addEventListener('visibilitychange', () => { avant = 0; demander(); });
-  for (const f of ['focusin', 'focusout', 'pointerover']) ou.addEventListener(f, demander, { passive: true });
-  toile.addEventListener('webglcontextlost', (e) => { e.preventDefault(); arreter(); });
+  const ranger = () => { for (const p of anciennes.values()) p.hote.style.transform = ''; };
+  liste?.addEventListener('change', () => { ranger(); dispatchEvent(new CustomEvent('refaire-3d')); });
   // A4 : au départ vers l'épisode, le carreau reprend son étoffe dessinée pour se changer en en-tête.
   addEventListener('pageswap', () => { for (const p of anciennes.values()) if (p.zone.matches(':focus-within, :hover, .au-centre')) p.zone.classList.add('part'); });
-  addEventListener('pageshow', () => { for (const p of anciennes.values()) p.zone.classList.remove('part'); demander(); });
-  demander();
+  addEventListener('pageshow', () => { for (const p of anciennes.values()) p.zone.classList.remove('part'); });
+  return { mesurer, dessiner, ranger };
 }
 
-if (scene && racine.classList.contains('t3d')) demarrer(scene).catch((e) => { console.warn('Toile 3D :', e); abandonner(); });
-else abandonner();
-export type { Moteur };
+tendre(document.querySelector<HTMLElement>('.scene'), { etoffe: { couleurs: ETOFFE }, fils: { couleurs: FILS }, divers: { couleurs: DIVERS } }, preparer);

@@ -111,9 +111,9 @@ Pour essayer les formulaires, copiez `.dev.vars.exemple` en `.dev.vars`, puis la
 | `src/content/media/` | nom, adresse, contact et réseaux du média |
 | `src/pages/` | textes des pages Sources, À propos, Partenariats et Mentions légales |
 | `src/assets/` | textures et motifs provisoires ; pour les remplacer, voir `src/assets/LISEZMOI.md` |
-| `src/assets/carte/` | fond de carte, dessiné par `npm run carte` à partir de Natural Earth |
+| `src/assets/carte/` | fond de carte et patron de broderie, dessinés par `npm run carte` à partir de Natural Earth |
 | `src/donnees/periodes.ts` | grandes périodes de la frise et de la recherche |
-| `src/scripts/tissu/` | la Toile en 3D de l'accueil |
+| `src/scripts/tissu/` | la 3D de l'accueil, de la carte et de la frise |
 | `src/styles/base.css` | couleurs et polices |
 | `outils/apres-construction.mjs` | plan du site, `robots.txt` et en-têtes de sécurité, écrits à chaque construction |
 | `docs/` | décisions prises, rapport de contrôle, préparation de la mise en ligne |

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Frise from '../components/Frise.astro';
+import PreparerTissu from '../components/PreparerTissu.astro';
 import TetePage from '../components/TetePage.astro';
 import { lireEpisodes, lireSeries } from '../donnees/episodes';
 import { versRepere } from '../donnees/reperes';
@@ -10,10 +11,7 @@ const episodes = (await lireEpisodes()).map((e) => versRepere(e, series.get(e.da
 ---
 
 <Base titre="Frise · Mémoire d’Afrique" description="Tous les épisodes de Mémoire d’Afrique placés dans le temps, d’avant notre ère à aujourd’hui.">
+  <PreparerTissu slot="tete" />
   <TetePage titre="Frise">Tous les épisodes placés dans le temps, du plus ancien au plus récent.</TetePage>
-  <div class="cadre-frise"><Frise episodes={episodes} /></div>
+  <Frise episodes={episodes} />
 </Base>
-
-<style>
-  .cadre-frise { padding: 0 var(--marge) 4rem; }
-</style>

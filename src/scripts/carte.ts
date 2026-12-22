@@ -26,6 +26,7 @@ if (atlas) {
   }
   const cadrer = (vue: string) => {
     atlas.dataset.vue = vue;
+    dispatchEvent(new Event('carte-cadre'));
     nommer();
     vues.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.voir === vue)));
   };
@@ -33,6 +34,7 @@ if (atlas) {
     atlas.classList.remove('trace');
     void atlas.offsetWidth;
     atlas.classList.add('trace');
+    dispatchEvent(new Event('carte-trace')); // pour la carte en 3D
   };
 
   /** Montre les épisodes donnés ; sans épisode, montre tout. Un lieu choisi n'éclaire que lui. */
