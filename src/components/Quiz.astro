@@ -1,5 +1,5 @@
 ---
-import { VERDICTS } from '../donnees/episodes';
+import { motifPour, VERDICTS } from '../donnees/episodes';
 import { PARTIE, type Question } from '../donnees/quiz';
 
 interface Props { questions: Question[]; adresse: string }
@@ -10,20 +10,23 @@ const brouillons = questions.filter((q) => q.aValider).length;
 
 <div class="quiz" data-partie={PARTIE} data-adresse={adresse} data-serie="mythe-ou-realite">
   {brouillons > 0 && <p class="maquette">Maquette : {brouillons} question{brouillons > 1 ? 's' : ''} à valider par le fondateur avant publication.</p>}
-  <div class="fil-score avec-js" aria-hidden="true"></div>
+  <div class="fil-score avec-js" data-tissu="fil" aria-hidden="true"></div>
   <p class="avancement avec-js" role="status"></p>
   <ol class="questions">
-    {questions.map((q) => (
+    {questions.map((q, n) => (
       <li class="question" data-id={q.id} data-reponse={q.reponse}>
-        <div class="etoffe-question"><h2 tabindex="-1">{q.affirmation}</h2></div>
+        <div class="etoffe-question suspendu" data-tissu="question">
+          <div class="bandeau" data-zone="motif" style={`background-image:url('${motifPour('mythe-ou-realite', n + 1)}')`} aria-hidden="true"></div>
+          <div class="dit" data-zone="texte"><h2 tabindex="-1">{q.affirmation}</h2></div>
+        </div>
         <div class="choix avec-js" role="group" aria-label="Votre réponse">
-          {ordre.map((r) => <button type="button" data-choix={r}>{VERDICTS[r]}</button>)}
+          {ordre.map((r) => <button type="button" data-choix={r} data-tissu="bouton">{VERDICTS[r]}</button>)}
         </div>
         <details>
           <summary>Voir la réponse</summary>
           <div class="reponse">
             <p class="bilan avec-js"></p>
-            <p class="tampon"><span class="hors-ecran">Réponse : </span>{VERDICTS[q.reponse]}</p>
+            <p class="tampon" data-tissu="tampon" data-teinte="coton"><span class="hors-ecran">Réponse : </span>{VERDICTS[q.reponse]}</p>
             <p class="explication">{q.explication}</p>
             <p class="sources">Sources : {q.sources.map((s, i) => <>{i > 0 && ' ; '}{s.url ? <a href={s.url} rel="noopener">{s.titre}</a> : s.titre}</>)}.</p>
             {q.episode && <p><a href={q.episode.adresse}>Voir l’épisode {q.episode.titre}</a></p>}
@@ -42,7 +45,7 @@ const brouillons = questions.filter((q) => q.aValider).length;
     }
   </script>
   <section class="fin" hidden aria-labelledby="titre-fin">
-    <h2 id="titre-fin" class="titre-page" tabindex="-1"></h2>
+    <div class="pagne-score" data-tissu="score"><h2 id="titre-fin" class="titre-page" tabindex="-1"><span class="mot"></span></h2></div>
     <p class="mot-fin"></p>
     <div class="gestes">
       <a class="etiquette-cousue whatsapp" rel="noopener" href="https://wa.me/">Partager sur WhatsApp</a>
@@ -58,25 +61,27 @@ const brouillons = questions.filter((q) => q.aValider).length;
 </script>
 
 <style>
-  .quiz { padding: 0 var(--marge) 4rem; max-width: 62rem; }
+  .quiz { padding: 0 var(--marge) 4rem; max-width: 84rem; }
   .maquette { margin-bottom: 1rem; padding: 0.7rem 1rem; border: 2px dashed var(--or); }
   /* Le score se noue sur un fil, question après question. */
-  .fil-score { display: flex; align-items: center; justify-content: space-between; max-width: 34rem; height: 1.6rem; background: repeating-linear-gradient(115deg, var(--or) 0 5px, #b57f1a 5px 6.5px) center / 100% 5px no-repeat; }
+  .fil-score { display: flex; align-items: center; justify-content: space-between; max-width: 44rem; height: 2.4rem; margin-left: 0.5rem; background: repeating-linear-gradient(115deg, var(--or) 0 5px, #b57f1a 5px 6.5px) center / 100% 5px no-repeat; }
   .fil-score :global(i) { width: 1.15rem; height: 1.15rem; border-radius: 50%; background: var(--encre); border: 2px solid var(--coton-doux); transition: scale 200ms var(--tendre); }
   .fil-score :global(i.ici) { border-color: var(--or); border-width: 4px; scale: 1.15; }
   .fil-score :global(i.juste) { background: var(--or); border-color: var(--coton); }
   .fil-score :global(i.faux) { background: var(--terre); border-color: var(--coton); }
   .avancement { min-height: 1.5em; margin: 0.6rem 0 1rem; color: var(--coton-doux); }
 
-  .question { margin-bottom: 2.5rem; }
+  .question { position: relative; margin-bottom: 2.5rem; }
   /* La page peut arriver en plusieurs morceaux : aucune question ne s'affiche avant le choix de la première. */
   :global(.js) .questions:not(.pret) .question { display: none; }
   .question[hidden], .suivante[hidden], .fin[hidden], .choix[hidden] { display: none; }
-  .etoffe-question { display: grid; align-items: center; min-height: 11rem; padding: 1.6rem 1.25rem; background: var(--couture-h) repeat-x left top, var(--couture-h) repeat-x left bottom, var(--trame), var(--bande); }
-  .etoffe-question h2 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.7rem, 1.25rem + 2.2vw, 3rem); line-height: 1.12; text-wrap: balance; }
+  .etoffe-question { display: grid; grid-template-rows: auto 1fr; margin-top: 1.7rem; min-height: 14rem; }
+  .bandeau { height: 4.6rem; background-size: auto 100%; }
+  .dit { display: grid; align-items: center; padding: 1.1rem 1.35rem 1.7rem; }
+  .etoffe-question h2 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.7rem, 1.1rem + 2.7vw, 3.9rem); line-height: 1.1; text-wrap: balance; }
   h2:focus-visible { outline: none; }
 
-  .choix { display: grid; gap: 0.6rem; margin-top: 1rem; }
+  .choix { display: grid; gap: 0.9rem; margin-top: 4rem; }
   .choix button { min-height: 3.5rem; padding: 0.6rem 1rem; border: 2px solid var(--coton); border-radius: 1px; background: none; color: var(--coton); font-weight: 700; font-size: 1.1875rem; cursor: pointer; }
   .choix button:hover:not([aria-disabled]) { background: var(--coton); color: var(--encre); }
   .choix button[aria-disabled] { opacity: 1; cursor: default; border-color: rgb(246 239 227 / 0.35); color: var(--coton-doux); }
@@ -94,16 +99,31 @@ const brouillons = questions.filter((q) => q.aValider).length;
   .suivante { margin-top: 1.1rem; scroll-margin-bottom: 1.25rem; }
 
   .fin { padding-top: 1.75rem; }
-  .fin h2 { font-size: clamp(2.3rem, 1.6rem + 3.4vw, 4.25rem); }
+  .pagne-score { margin-bottom: 4.6rem; padding: 4.4rem 1rem; background: var(--coton) var(--papier); color: var(--encre); text-align: center; }
+  .fin h2 { font-size: clamp(3.4rem, 2rem + 7vw, 8rem); line-height: 1; }
+  .mot { display: inline-block; }
   .mot-fin { max-width: 34rem; margin: 0.7rem 0 1.4rem; font-size: 1.1875rem; }
   .gestes { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: center; }
   .recommencer { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--or); text-decoration: underline; cursor: pointer; }
   .fin .etat { margin-top: 0.75rem; }
 
   @media (min-width: 48rem) {
-    .etoffe-question { min-height: 15rem; padding: 2.25rem 2.5rem; }
-    .choix { grid-template-columns: repeat(3, 1fr); }
+    .etoffe-question { min-height: 19rem; }
+    .bandeau { height: 6rem; }
+    .dit { padding: 1.7rem 2.75rem 2.2rem; }
+    .choix { grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+    .choix button { min-height: 4.25rem; }
   }
+  /* En 3D : les couleurs viennent du tissu, les textes restent ceux de la page. */
+  :global(.t3d-pret) .fil-score { background: none; }
+  :global(.t3d-pret) .fil-score :global(i) { visibility: hidden; }
+  :global(.t3d-pret) .choix button { background: none !important; border-color: transparent !important; }
+  :global(.t3d-pret) .choix button:hover:not([aria-disabled]) { color: var(--coton); }
+  :global(.t3d-pret) .tampon { position: absolute; right: 5%; top: calc(var(--bas-etoffe) - 1.1rem); padding: 0.7rem 1.5rem 0.8rem; border: 0; outline: 0; background: none; rotate: none; animation: none !important; color: var(--encre); font-size: 1.9rem; }
+  :global(.t3d) .pagne-score { background: none; }
+  :global(.t3d-pret) .pagne-score h2 { opacity: 0; }
+  :global(.t3d:not(.t3d-pret)) .pagne-score h2 { color: var(--coton); }
+
   @media (prefers-reduced-motion: no-preference) {
     :global(.js) details[open] .tampon { animation: tamponner 220ms var(--tendre) both; }
   }

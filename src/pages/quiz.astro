@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Quiz from '../components/Quiz.astro';
+import PreparerTissu from '../components/PreparerTissu.astro';
+import Tissu from '../components/Tissu.astro';
 import TetePage from '../components/TetePage.astro';
 import { lireQuestions, MINIMUM } from '../donnees/quiz';
 
@@ -10,6 +12,8 @@ const adresse = new URL('/quiz/', Astro.site).href;
 ---
 
 <Base titre="Quiz : mythe ou réalité ? · Mémoire d’Afrique" description="Mythe, réalité ou plus compliqué ? Testez-vous sur l’histoire de l’Afrique, avec une explication et une source pour chaque réponse." cachee={!ouvert}>
+  {ouvert && <Tissu />}
+  <Fragment slot="tete">{ouvert && <PreparerTissu />}</Fragment>
   {ouvert ? (
     <>
       <TetePage titre="Mythe ou réalité ?">Une affirmation, trois réponses possibles. Chaque réponse est expliquée, avec sa source.</TetePage>

@@ -7,7 +7,8 @@ const racine = document.documentElement;
 export const abandonner = () => racine.classList.remove('t3d', 't3d-pret');
 
 export const lineaire = (hex: string): number[] => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
-export const ENCRE = lineaire('#241b15'), COTON = lineaire('#e7dac3');
+export const ENCRE = lineaire('#241b15'), COTON = lineaire('#e7dac3'), OR = lineaire('#e3a72f');
+export const FILS_COTON = ['#e7dac3', '#dccdb2', '#c9b897', '#f1e7d5'].flatMap(lineaire);
 export const PLAT = [0, 0, 0] as const;
 /** Rend la main au navigateur entre deux étapes : la page répond pendant la préparation. */
 export const souffler = () => new Promise<void>((r) => setTimeout(r, 0));

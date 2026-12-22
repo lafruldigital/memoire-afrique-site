@@ -132,6 +132,15 @@ export async function creerMoteur(toile: HTMLCanvasElement, pagePrete: Promise<u
     for (let j = 0; j < rangs; j++) { z[j * cols] = z[j * cols + 1]! * 0.96; z[(j + 1) * cols - 1] = z[(j + 1) * cols - 2]! * 0.96; }
     for (let i = 0; i < cols; i++) { z[i] = z[i + cols]! * 0.96; z[(rangs - 1) * cols + i] = z[(rangs - 2) * cols + i]! * 0.96; }
   }
+  /** Un choc : l'étoffe reçoit un coup en un point, et l'onde se propage. */
+  function choc(x: number, y: number, force: number, rayon = 3) {
+    const gx = x / PAS + 1, gy = (y - m.haut) / PAS + 1, R = rayon * 2.5;
+    for (let j = Math.max(1, Math.floor(gy - R)); j <= Math.min(rangs - 2, gy + R); j++) for (let i = Math.max(1, Math.floor(gx - R)); i <= Math.min(cols - 2, gx + R); i++) {
+      const k = j * cols + i;
+      v[k] = v[k]! + force * Math.exp(-((i - gx) ** 2 + (j - gy) ** 2) / (2 * rayon * rayon));
+    }
+    plate = false; envoyee = false;
+  }
   function envoyerOnde() {
     gl!.activeTexture(gl!.TEXTURE0);
     gl!.bindTexture(gl!.TEXTURE_2D, texOnde);
@@ -236,5 +245,5 @@ export async function creerMoteur(toile: HTMLCanvasElement, pagePrete: Promise<u
     gl!.bindVertexArray(grille);
     return (premier: number, nombre: number) => { gl!.bindVertexArray(vao); gl!.drawArrays(gl!.TRIANGLE_STRIP, premier, nombre); gl!.bindVertexArray(grille); };
   }
-  return { gl, m, PAS, texture, tailler, ancrer, onduler, relief, poser, commencer, aPart, empiler, regler, dessiner, rubans };
+  return { gl, m, PAS, texture, tailler, ancrer, onduler, choc, relief, poser, commencer, aPart, empiler, regler, dessiner, rubans };
 }

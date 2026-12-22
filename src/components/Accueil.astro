@@ -29,8 +29,6 @@ const dernier = carreaux.find((c) => c.adresse);
 <style is:global>
   /* La page d'accueil. Sans 3D, l'étoffe est dessinée (toile.css) ; avec, elle s'efface derrière le tissu calculé. */
   .scene { position: relative; isolation: isolate; overflow: clip; padding-top: 1.9rem; }
-  .scene [data-serie='empires-oublies'] { --fils: #2f3e72 #44548c #5a6ca6 #b4b6c4; }
-  .scene [data-serie='mythe-ou-realite'] { --fils: #a4472a #8d3b22 #c0643f #d3b9a4; }
   .scene > .etoffe-3d { z-index: -1; will-change: transform; }
   .cadre-3d { position: absolute; pointer-events: none; }
   html:not(.t3d) .cadre-3d { display: none; }

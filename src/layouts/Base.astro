@@ -93,6 +93,7 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
         });
         addEventListener('pagereveal', (e) => {
           if (h.classList.contains('calme')) return e.viewTransition?.skipTransition();
+          if (e.viewTransition) h.dataset.arrivee = '';
           const depuis = window.navigation?.activation?.from?.url;
           if (!e.viewTransition || !depuis || document.querySelector('.entete-episode')) return;
           nommer(trouver(depuis), e.viewTransition);

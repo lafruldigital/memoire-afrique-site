@@ -2,12 +2,10 @@
 // La page reste du HTML ordinaire : sans carte graphique, elle s'affiche comme avant.
 import { DIVERS, ETOFFE, FILS } from './dessins';
 import type { Rect } from './moteur';
-import { lecteurDeMotifs } from './motifs';
-import { COTON, ENCRE, lineaire, PLAT, tendre, type Instant, type Jeu, type Theatre } from './theatre';
+import { lecteurDeMotifs, metierDeMots } from './motifs';
+import { COTON, ENCRE, FILS_COTON, lineaire, PLAT, tendre, type Instant, type Jeu, type Theatre } from './theatre';
 
 const racine = document.documentElement;
-const ENCRE_TEXTE = '#1a1410';
-const FILS_COTON = ['#e7dac3', '#dccdb2', '#c9b897', '#f1e7d5'].flatMap(lineaire);
 
 interface Piece {
   genre: 'titre' | 'carreau' | 'attente' | 'une';
@@ -27,29 +25,7 @@ function preparer({ ou, moteur, tactile, doigt, placer, demander, calme, vide }:
 
   /* ---------- Ce qui devient du fil ---------- */
   const lireMotif = lecteurDeMotifs(moteur);
-  /** Le nom du média, tissé : chaque ligne du dessin est un passage de navette. */
-  let titreTisse: { cle: string; t: WebGLTexture; n: [number, number]; maille: [number, number] } | null = null;
-  const tisserTitre = (panneau: HTMLElement, r: Rect) => {
-    const cle = `${r.w}x${r.h}`;
-    if (titreTisse?.cle === cle) return titreTisse;
-    if (titreTisse) moteur.gl.deleteTexture(titreTisse.t);
-    const maille: [number, number] = r.w < 700 ? [2.2, 3.1] : [2.8, 4];
-    const c = document.createElement('canvas'), n: [number, number] = [Math.round(r.w / maille[0]), Math.round(r.h / maille[1])];
-    [c.width, c.height] = n;
-    const x = c.getContext('2d')!;
-    const raies: [number, number, string][] = [[2, 2, '#a4472a'], [5, 1, '#e3a72f'], [7, 3, '#23305c'], [11, 1, '#e3a72f']];
-    for (const [y, h, teinte] of raies) { x.fillStyle = teinte; x.fillRect(0, y, n[0], h); x.fillRect(0, n[1] - y - h, n[0], h); }
-    x.scale(n[0] / r.w, n[1] / r.h);
-    x.fillStyle = ENCRE_TEXTE;
-    x.textBaseline = 'alphabetic';
-    for (const mot of panneau.querySelectorAll<HTMLElement>('.mot')) {
-      const s = getComputedStyle(mot), b = placer(mot);
-      x.font = `${s.fontWeight} ${s.fontSize} Ojuju`;
-      const t = x.measureText(mot.textContent!), haut = t.fontBoundingBoxAscent, bas = t.fontBoundingBoxDescent;
-      x.fillText(mot.textContent!, b.x - r.x, b.y - r.y + (b.h - haut - bas) / 2 + haut);
-    }
-    return (titreTisse = { cle, t: moteur.texture(c), n, maille: [r.w / n[0], r.h / n[1]] });
-  };
+  const tisserTitre = metierDeMots(moteur, placer);
 
   /* ---------- Mesurer la page ---------- */
   let une: { p: Piece; cadre: CanvasRenderingContext2D } | null = null;
@@ -171,7 +147,7 @@ function preparer({ ou, moteur, tactile, doigt, placer, demander, calme, vide }:
       if (p.avance < 1 && (p.genre === 'carreau' || p.genre === 'une')) moteur.dessiner('divers', p.r, p.attache, p.souplesse, PLAT, { uMode: 0, uOmbre: [5, 0.8 * Math.min(1, tension * 2), 0, 0] });
       const n = p.motif ? 1 : 0;
       if (p.avance > 0) moteur.dessiner('etoffe', p.r, p.attache, p.souplesse, p.plan, {
-        uBase: p.base, uZone: n ? p.zoneMotif : [0, 0, 0, 0], uZoneImage: p.zoneImage, uMaille: p.maille, uMotifN: p.motifN, uFront: p.avance >= 1 ? 999 : p.avance * p.passes, uPasses: p.passes,
+        uBase: p.base, uZone: n ? p.zoneMotif : [0, 0, 0, 0], uZoneImage: p.zoneImage, uMaille: p.maille, uMotifN: p.motifN, uFront: p.avance >= 1 ? 999 : p.avance * p.passes, uPasses: p.passes, uDeroule: 9999,
         uTexte: p.texte, uOurlet: p.genre === 'titre' ? 0 : 1, uPoint: p.r.w < 260 ? 6.5 : 9, uImageMix: p.image ? p.voir : 0, uImageRatio: p.ratio, uOmbreHaut: p.genre === 'titre' ? 1 : 0,
         uMotif: p.motif ?? vide, uImage: p.image ?? vide,
       });

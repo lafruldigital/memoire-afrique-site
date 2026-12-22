@@ -2,25 +2,29 @@
 
 Mesuré le 22 décembre 2026, sur un ordinateur de test, avec le site construit comme pour la mise en ligne. Les chiffres seront refaits sur la vraie adresse à l'étape 8.
 
-## Accueil, carte et frise en 3D
+## Pages en 3D
 
-Ces trois pages ont changé après ce rapport. Mesures refaites le même jour (Lighthouse mobile, 90 demandés) :
+Sept pages ont changé après ce rapport. Mesures refaites le même jour (Lighthouse mobile, 90 demandés) :
 
 | Page | Vitesse avec la 3D | Au plus bas | Vitesse sans la 3D | Contenu principal | Saut de page |
 | --- | --- | --- | --- | --- | --- |
 | Accueil | 96 | 93 | 99 | 2,0 s au plus | 0,003 |
 | Carte | 93 | 92 | 100 | 1,9 s au plus | 0,002 |
 | Frise | 100 | 99 | 100 | 0,9 s | 0,001 |
+| Épisode | 95 | 93 | 100 | 1,9 s au plus | 0 |
+| Séries | 97 | 95 | 100 | 1,3 s au plus | 0 |
+| Une série | 98 | 97 | 100 | 1,5 s au plus | 0 |
+| Quiz | 93 | 91 | 100 | 0,9 s | 0,001 |
 
-- JavaScript compressé : de 15 à 17 Ko selon la page, pour 100 Ko permis.
+- JavaScript compressé : de 15 à 19 Ko selon la page, pour 100 Ko permis.
 - Contraste des textes sur le tissu : 4,55 au plus bas pour 4,5 demandés. Noms de lieux de la carte : 11,7 au plus bas.
 - Animations aux trois tailles : A1 1,1 s, A2 400 ms, A3 200 ms, A5 suit le défilement, A6 800 ms.
 
 **Limite importante.** L'ordinateur de test n'a pas de carte graphique. La note « avec la 3D » compte tout le travail de la page, mais pas le dessin fait par la carte graphique. La fluidité et la batterie sont à mesurer sur de vrais téléphones.
 
-Vérifié aussi : clavier, clic sur un lieu, sans JavaScript, animations réduites, « Voir en liste », 48 épisodes, accueil sans aucun épisode publié.
+Vérifié aussi : clavier, partie de quiz complète au clavier, réponse invisible avant le choix, clic sur un lieu, sans JavaScript, animations réduites, « Voir en liste », 48 épisodes, accueil sans aucun épisode publié.
 
-La suite décrit les mesures de l'étape 7, avec les anciennes versions de ces trois pages.
+La suite décrit les mesures de l'étape 7, avec les anciennes versions de ces pages.
 
 ## Résultat
 

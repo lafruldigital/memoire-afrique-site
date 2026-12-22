@@ -2,6 +2,8 @@
 import '../../styles/toile.css';
 import Base from '../../layouts/Base.astro';
 import Carreau from '../../components/Carreau.astro';
+import PreparerTissu from '../../components/PreparerTissu.astro';
+import Tissu from '../../components/Tissu.astro';
 import { quizOuvert } from '../../donnees/quiz';
 import { lireEpisodes, lireSeries, motifPour, typo, versCarreau, type Episode, type Serie } from '../../donnees/episodes';
 
@@ -20,9 +22,11 @@ const quiz = serie.data.idee_recue && (await quizOuvert());
 ---
 
 <Base titre={`${nom} · Mémoire d’Afrique`} description={`${nom} : ${typo(serie.data.presentation)}`}>
-  <header class="tete-serie" data-serie={serie.id}>
-    <div class="motif-serie" style={`background-image:url('${motifPour(serie.id, 1)}')`} aria-hidden="true"></div>
-    <div class="mots">
+  <PreparerTissu slot="tete" />
+  <Tissu />
+  <header class="tete-serie suspendu" data-tissu="banniere" data-serie={serie.id}>
+    <div class="motif-serie" data-zone="motif" style={`background-image:url('${motifPour(serie.id, 1)}')`} aria-hidden="true"></div>
+    <div class="mots" data-zone="texte">
       <h1 class="titre-page">{nom}</h1>
       <p>{typo(serie.data.presentation)}</p>
     </div>
@@ -38,22 +42,23 @@ const quiz = serie.data.idee_recue && (await quizOuvert());
     <h2 id="titre-episodes" class="titre-section">Les épisodes, dans l’ordre</h2>
     {episodes.length === 0
       ? <p>Les premiers épisodes arrivent bientôt.</p>
-      : <ol class="grille-carreaux">{episodes.map((e) => <Carreau carreau={versCarreau(e, serie)} niveau="h3" />)}</ol>}
+      : <ol class="grille-carreaux" data-grille>{episodes.map((e) => <Carreau carreau={versCarreau(e, serie)} niveau="h3" />)}</ol>}
     <p class="autres">{autres.map((s) => <a href={`/series/${s.id}/`}>{typo(s.data.nom)}</a>)}<a href="/">Retour à la Toile</a></p>
   </section>
 </Base>
 
 <style>
-  .tete-serie { background: var(--couture-h) repeat-x left bottom, var(--trame), var(--bande); padding-bottom: 10px; }
-  .motif-serie { height: 7.5rem; background-repeat: repeat-x; background-position: center; background-size: auto 100%; }
-  .mots { padding: 1.1rem var(--marge) 1.6rem; font-size: 1.1875rem; }
-  h1 { font-size: clamp(2.2rem, 1.5rem + 3.4vw, 4rem); margin-bottom: 0.5rem; }
-  .vers-quiz { display: grid; gap: 0.7rem; justify-items: start; padding: 1.75rem var(--marge) 1.9rem; background: var(--couture-h) repeat-x left bottom; }
+  .tete-serie { margin: 1.9rem var(--marge) 4.6rem; }
+  .motif-serie { height: 7.5rem; background-size: auto 100%; }
+  .mots { padding: 1.1rem 1.35rem 1.7rem; font-size: 1.1875rem; }
+  .grille-carreaux { gap: 1.4rem; }
+  h1 { font-size: clamp(2.4rem, 1.2rem + 5.4vw, 6.5rem); line-height: 1; margin-bottom: 0.7rem; }
+  .vers-quiz { display: grid; gap: 0.7rem; justify-items: start; padding: 0 var(--marge) 1.9rem; background: var(--couture-h) repeat-x left bottom; }
   .vers-quiz p { max-width: 38rem; }
   .vers-quiz a { margin-top: 0.4rem; }
   .episodes { padding: 1.75rem var(--marge) 4rem; }
   .episodes h2 { margin-bottom: 1.25rem; }
   .autres { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-top: 2rem; }
   .autres a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-  @media (min-width: 48rem) { .motif-serie { height: 11rem; } .mots { padding-block: 1.75rem 2.25rem; font-size: 1.25rem; } }
+  @media (min-width: 48rem) { .motif-serie { height: 11rem; } .mots { padding: 1.75rem 2.75rem 2.6rem; font-size: 1.25rem; } .grille-carreaux { gap: 2rem; } }
 </style>

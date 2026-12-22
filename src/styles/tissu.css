@@ -1,3 +1,29 @@
 /* Le dessin 3D, derrière la page. Partagé par l'accueil, la carte et la frise. */
 .etoffe-3d { position: absolute; left: 0; top: 0; display: none; pointer-events: none; }
 .t3d .etoffe-3d { display: block; }
+#contenu:has(> .etoffe-3d) { display: flow-root; position: relative; isolation: isolate; }
+
+/* Une étoffe suspendue : en-tête d'épisode ou de série, question du quiz. Même place avec ou sans 3D. */
+.suspendu { position: relative; z-index: 1; background: var(--trame), var(--bande); outline: 1.5px dashed rgb(246 239 227 / 0.8); outline-offset: -8px; }
+.suspendu [data-zone='motif'] { background-repeat: repeat-x; background-position: center; }
+.t3d .suspendu { background: none; outline: 0; }
+.t3d .suspendu [data-zone='motif'] { visibility: hidden; }
+/* Venu d'un carreau, l'en-tête de l'épisode reste visible pendant la transition (A4). */
+.t3d[data-arrivee]:not(.t3d-pret) .entete-episode { background: var(--trame), var(--bande); }
+.t3d[data-arrivee]:not(.t3d-pret) .entete-episode [data-zone='motif'] { visibility: visible; }
+
+[data-tissu], [data-tissu] [data-zone='texte'], [data-grille] :is(.etoffe, .texte) { transform-origin: 0 0; }
+[data-tissu] { position: relative; z-index: 1; }
+
+/* Les carreaux d'une grille, cousus comme sur l'accueil. */
+[data-grille] .carreau { z-index: 1; }
+[data-grille] .carreau .texte { padding: 1rem 0.95rem 1.5rem; }
+@media (min-width: 48rem) { [data-grille] .carreau .texte { padding: 1.35rem 1.6rem 2rem; } }
+.t3d [data-grille] {
+  > * { outline: 0; }
+  .tissage, .chaine, .navette, .carreau picture { visibility: hidden; }
+  .chaine::before, .etoffe::before { display: none; }
+  .carreau--bientot .texte { background: none; outline: 0; }
+  .etoffe, .texte { transition: none; }
+  .part .etoffe { background: var(--trame), var(--bande); }
+}

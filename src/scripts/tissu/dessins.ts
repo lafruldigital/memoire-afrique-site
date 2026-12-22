@@ -88,10 +88,14 @@ uniform vec3 uBase;
 uniform vec4 uZone,uZoneImage;
 uniform vec2 uMaille,uMotifN;
 uniform sampler2D uMotif,uImage;
-uniform float uFront,uPasses,uTexte,uOurlet,uPoint,uImageMix,uImageRatio,uOmbreHaut;
+uniform float uDeroule,uFront,uPasses,uTexte,uOurlet,uPoint,uImageMix,uImageRatio,uOmbreHaut;
 vec4 maille(vec2 c){ if(c.y<0.||c.y>=uMotifN.y) return vec4(0.); return texelFetch(uMotif,ivec2(mod(floor(c.x),uMotifN.x),floor(c.y)),0); }
 void main(){
-  vec2 p=vP, dx=dFdx(p), dy=dFdy(p); float rang=floor(p.y/4.2);
+  vec2 p=vP, dx=dFdx(p), dy=dFdy(p);
+  // Enroulée : au-dessous du rouleau, rien ; sur le rouleau, l'étoffe tourne autour d'un cylindre.
+  float tour=2.;
+  if(uDeroule<9000.){ tour=(p.y-uDeroule)/20.; if(tour>1.) discard; if(tour>-1.) p.y=uDeroule+20.*asin(tour); }
+  float rang=floor(p.y/4.2);
   float lis=h1(rang)*1.7*(1.-uOurlet);
   if(p.x<lis||p.x>uTaille.x-lis) discard;
   float fil=0.;
@@ -157,7 +161,12 @@ void main(){
   g*=mix(1.,.42,zoneTexte); creux=mix(creux,mix(1.,creux,.4)*.98,zoneTexte); b*=1.-zoneTexte*.85;
   if(uOurlet>0.) ourlet(p,uPoint,base,g,creux,b);
   creux*=mix(1.,.42,uOmbreHaut*smoothstep(34.,0.,p.y));
-  rendre(eclairer(base,g,T,b,creux,mix(1.9,.98,zoneTexte)),1.);
+  float haut=mix(1.9,.98,zoneTexte);
+  if(uDeroule<9000.){
+    if(tour>-1.){ g=g*.5+vec2(0.,tour*1.7); creux*=mix(.4,1.12,sqrt(max(1.-tour*tour,0.))); haut=1.7; }
+    else creux*=mix(.5,1.,clamp((-tour-1.)/2.4,0.,1.));
+  }
+  rendre(eclairer(base,g,T,b,creux,haut),1.);
 }`;
 
 /** Les fils tendus qui attendent la trame, et la frange nouée. */

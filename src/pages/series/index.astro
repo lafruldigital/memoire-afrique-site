@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import TetePage from '../../components/TetePage.astro';
+import PreparerTissu from '../../components/PreparerTissu.astro';
+import Tissu from '../../components/Tissu.astro';
 import { lireEpisodes, lireSeries, motifPour, typo } from '../../donnees/episodes';
 
 const series = await lireSeries();
@@ -13,12 +15,14 @@ const compter = (id: string) => {
 ---
 
 <Base titre="Séries · Mémoire d’Afrique" description="Les séries de Mémoire d’Afrique : une bande de la Toile par série.">
+  <PreparerTissu slot="tete" />
+  <Tissu />
   <TetePage titre="Séries">Une série, une bande de la Toile. Chaque page donne les épisodes dans l’ordre.</TetePage>
   <ul class="series">
     {series.map((s) => (
-      <li data-serie={s.id}>
-        <div class="motif" style={`background-image:url('${motifPour(s.id, 1)}')`} aria-hidden="true"></div>
-        <div class="mots">
+      <li class="suspendu" data-tissu="panneau" data-serie={s.id}>
+        <div class="motif" data-zone="motif" style={`background-image:url('${motifPour(s.id, 1)}')`} aria-hidden="true"></div>
+        <div class="mots" data-zone="texte">
           <h2><a href={`/series/${s.id}/`}>{typo(s.data.nom)}</a></h2>
           <p>{typo(s.data.presentation)}</p>
           <p class="compte">{compter(s.id)}</p>
@@ -29,20 +33,19 @@ const compter = (id: string) => {
 </Base>
 
 <style>
-  .series { display: grid; gap: 12px; padding-bottom: 4rem; }
-  li { position: relative; padding-block: 10px; background: var(--couture-h) repeat-x left top, var(--couture-h) repeat-x left bottom, var(--trame), var(--bande); }
-  .motif { height: 8rem; background-repeat: repeat-x; background-position: center; background-size: auto 100%; }
-  .mots { padding: 1rem var(--marge) 1.4rem; }
+  .series { display: grid; gap: 4.9rem; padding: 0.8rem var(--marge) 7rem; }
+  .motif { height: 8rem; background-size: auto 100%; }
+  .mots { padding: 1rem 1.35rem 1.6rem; }
   h2 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.9rem, 1.4rem + 2.4vw, 3rem); line-height: 1.08; }
   a { color: var(--coton); text-decoration-thickness: 2px; }
   a::after { content: ''; position: absolute; inset: 0; }
   a:focus-visible { outline: none; }
-  li:has(a:focus-visible) { outline: 3px solid var(--or); outline-offset: 3px; z-index: 1; }
+  li:has(a:focus-visible) { outline: 3px solid var(--or) !important; outline-offset: 3px; }
   p { margin-top: 0.5rem; max-width: 34rem; }
   .compte { font-weight: 700; }
   @media (min-width: 48rem) {
     li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; }
-    .motif { height: 15rem; }
-    .mots { padding-left: 2.5rem; font-size: 1.25rem; }
+    .motif { height: 18rem; }
+    .mots { padding-inline: 2.75rem; font-size: 1.25rem; }
   }
 </style>

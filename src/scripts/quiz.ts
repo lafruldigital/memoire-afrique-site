@@ -8,11 +8,14 @@ if (quiz) {
   let partie: typeof toutes = [], rang = 0, score = 0;
   let affichee = toutes.find((q) => !q.el.hidden); // choisie par la page avant l'affichage
 
+  const retendre = () => dispatchEvent(new Event('refaire-3d')); // le tissu 3D suit la page
+
   function montrer(viser: boolean) {
     toutes.forEach((q) => (q.el.hidden = q !== partie[rang]));
     avancement.textContent = `Question ${rang + 1} sur ${partie.length}`;
     [...fil.children].forEach((n, i) => n.classList.toggle('ici', i === rang));
     if (viser) { $('h2', partie[rang]!.el).focus({ preventScroll: true }); quiz!.scrollIntoView({ block: 'start' }); }
+    retendre();
   }
   function commencer(viser = false) {
     partie = tirer(toutes, Number(quiz!.dataset.partie));
@@ -47,6 +50,8 @@ if (quiz) {
     const suite = $<HTMLButtonElement>('.suivante', el);
     suite.textContent = rang + 1 < partie.length ? 'Question suivante' : 'Voir mon score';
     suite.hidden = false;
+    retendre();
+    dispatchEvent(new CustomEvent('quiz-reponse', { detail: juste }));
     suite.scrollIntoView({ block: 'nearest', behavior: document.documentElement.classList.contains('calme') ? 'auto' : 'smooth' });
     avancement.textContent = `Question ${rang + 1} sur ${partie.length}. ${juste ? 'Bonne réponse.' : 'Ce n’est pas la bonne réponse.'}`;
   }
@@ -56,11 +61,12 @@ if (quiz) {
     [...fil.children].forEach((n) => n.classList.remove('ici'));
     fin.hidden = false;
     etat.textContent = '';
-    $('#titre-fin').textContent = `${score} sur ${partie.length}`;
+    $('#titre-fin .mot').textContent = `${score} sur ${partie.length}`;
     $('.mot-fin').textContent = motDeFin(score, partie.length);
     $<HTMLAnchorElement>('.whatsapp').href = `https://wa.me/?text=${encodeURIComponent(phrase())}`;
     $('#titre-fin').focus({ preventScroll: true });
     quiz!.scrollIntoView({ block: 'start' });
+    retendre();
   }
   const phrase = () => `J’ai ${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} sur ${partie.length} au quiz « Mythe ou réalité ? » de Mémoire d’Afrique. Et vous ?\n${quiz!.dataset.adresse}`;
 

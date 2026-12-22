@@ -56,6 +56,16 @@ L'accueil est un vrai tissu en trois dimensions, calculé par la carte graphique
 - Le patron de la broderie est préparé par `npm run carte` (`src/assets/carte/patron*.webp`).
 - Frise : une corde d'or suit le défilement (A5), noue un point à chaque épisode, et la pièce de tissu vient à sa place. La mise en page est la même avec ou sans 3D : rien ne bouge au chargement.
 
+## Épisode, séries et quiz en 3D (22 décembre 2026)
+
+Demande du fondateur : garder le style, en plus spectaculaire, sur les pages encore à plat.
+
+- Un seul script, `pieces.ts`. La page dit ce que devient chaque élément avec `data-tissu` : bannière, panneau, question, score, tampon, bouton, fil. `data-grille` coud les carreaux.
+- Épisode et série : une bannière se déroule depuis une barre de bois, en 620 ms. Venu d'un carreau, l'en-tête est déjà déplié : c'est la transition A4 (450 ms) qui joue.
+- Verdict : un tampon de tissu tombe sur la page, en 300 ms.
+- Quiz : chaque question se déroule, une bonne réponse fait courir une vague dans l'étoffe, une mauvaise donne un coup sourd. Le score final est tissé par la navette. La réponse n'est jamais dessinée avant le choix.
+- La page Recherche reste à plat : ses carreaux glissent déjà à chaque filtre (A7).
+
 ## À décider
 
 - « L'Afrique n'avait pas d'écriture » : points à placer sur la carte pour l'Égypte et le Cameroun.

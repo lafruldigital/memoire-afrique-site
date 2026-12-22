@@ -4,7 +4,7 @@ import { DIVERS, ETOFFE } from './dessins';
 import { CORDE } from './dessins-frise';
 import type { Rect } from './moteur';
 import { lecteurDeMotifs } from './motifs';
-import { ENCRE, lineaire, PLAT, tendre, type Instant, type Jeu, type Theatre } from './theatre';
+import { ENCRE, lineaire, OR, PLAT, tendre, type Instant, type Jeu, type Theatre } from './theatre';
 
 interface Piece {
   e: HTMLElement; r: Rect; tisse: boolean; base: number[]; bande: number;
@@ -81,11 +81,11 @@ function preparer({ ou, moteur, tactile, doigt, placer, demander, vide }: Theatr
       if (n > 0) moteur.dessiner('corde', { x: axe, y: y - 14, w: (p.r.x + 14 - axe) * n, h: 28 }, FIXE, 0, [6, 0, 0], { uMode: 4, uNoeud: [6, 0, 1, 0] });
       const jour = 0.45 + 0.55 * p.approche, base = p.base.map((c) => c * jour);
       moteur.dessiner('etoffe', r, attache, souple, p.plan, {
-        uBase: base, uZone: p.motif ? [10, 10, p.r.w - 20, p.bande] : [0, 0, 0, 0], uZoneImage: [0, 0, 1, 1], uMaille: p.maille, uMotifN: p.motifN, uFront: 999, uPasses: 1,
+        uBase: base, uZone: p.motif ? [10, 10, p.r.w - 20, p.bande] : [0, 0, 0, 0], uZoneImage: [0, 0, 1, 1], uMaille: p.maille, uMotifN: p.motifN, uFront: 999, uPasses: 1, uDeroule: 9999,
         uTexte: p.motif ? p.bande + 12 : -99, uOurlet: 1, uPoint: p.r.w < 330 ? 6.5 : 9, uImageMix: 0, uImageRatio: 1, uOmbreHaut: 0, uMotif: p.motif ?? vide, uImage: vide,
       });
       p.e.style.transform = `translateY(${dy.toFixed(3)}px) ${moteur.poser(r, attache, souple, p.plan)}`;
-      if (n > 0) moteur.dessiner('corde', { x: axe + onde(y) - 26, y: y - 26, w: 52, h: 52 }, FIXE, 0, [18, 0, 0], { uMode: 1, uBase: p.tisse ? p.base : BRUN, uNoeud: [0, 22 * n, 1, 0] });
+      if (n > 0) moteur.dessiner('corde', { x: axe + onde(y) - 26, y: y - 26, w: 52, h: 52 }, FIXE, 0, [18, 0, 0], { uMode: 1, uBase: p.tisse ? p.base : BRUN, uBille: OR, uNoeud: [0, 22 * n, 1, 0] });
     }
     if (bout < total - 2) moteur.dessiner('corde', { x: axe + onde(bout) - 11, y: bout - 30, w: 22, h: 60 }, FIXE, 0, [16, 0, 0], { uMode: 2 });
   }
