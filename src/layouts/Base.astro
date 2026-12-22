@@ -1,0 +1,92 @@
+---
+import '../styles/polices.css';
+import '../styles/textures.css';
+import '../styles/base.css';
+import Entete from '../components/Entete.astro';
+import Pied from '../components/Pied.astro';
+import { AVEC_DEMONSTRATION } from '../donnees/episodes';
+
+interface Props {
+  titre: string;
+  description: string;
+  /** Page d'accueil : autorise l'animation A1. */
+  accueil?: boolean;
+}
+const { titre, description, accueil = false } = Astro.props;
+const canonique = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="fr" data-accueil={accueil ? '' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titre}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonique} />
+    <link rel="icon" href="/sceau.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#1A1410" />
+    {AVEC_DEMONSTRATION && <meta name="robots" content="noindex" />}
+    <link rel="preload" href="/polices/gentium-plus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    {!AVEC_DEMONSTRATION && <link rel="preload" href="/polices/ojuju-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />}
+    {/* Avant l'affichage : prépare A1 (une fois par session) et A4 (carreau vers en-tête). */}
+    <script is:inline>
+      (() => {
+        const h = document.documentElement;
+        const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        h.classList.add('js');
+        if (!calme && 'accueil' in h.dataset) {
+          try {
+            if (!sessionStorage.getItem('toile-tissee')) {
+              h.classList.add('a1');
+              sessionStorage.setItem('toile-tissee', 'oui');
+            }
+          } catch {}
+        }
+
+        let touche = null;
+        addEventListener('click', (e) => {
+          touche = e.target.closest?.('[data-episode]') ?? null;
+        }, true);
+        const trouver = (url) => {
+          const chemin = new URL(url).pathname;
+          return document.querySelector(`[data-episode="${CSS.escape(chemin)}"]`);
+        };
+        const nommer = (el, vt) => {
+          const etoffe = el?.querySelector('.etoffe');
+          if (!etoffe) return;
+          etoffe.style.viewTransitionName = 'episode';
+          vt.finished.finally(() => (etoffe.style.viewTransitionName = ''));
+        };
+        addEventListener('pageswap', (e) => {
+          if (!e.viewTransition || !e.activation?.entry?.url) return;
+          const cible = trouver(e.activation.entry.url);
+          const choisi = touche?.dataset.episode === new URL(e.activation.entry.url).pathname ? touche : cible;
+          if (choisi) {
+            document.querySelector('.entete-episode')?.style.setProperty('view-transition-name', 'none');
+            nommer(choisi, e.viewTransition);
+          }
+        });
+        addEventListener('pagereveal', (e) => {
+          const depuis = window.navigation?.activation?.from?.url;
+          if (!e.viewTransition || !depuis || document.querySelector('.entete-episode')) return;
+          nommer(trouver(depuis), e.viewTransition);
+        });
+      })();
+    </script>
+    {AVEC_DEMONSTRATION && (
+      <script is:inline>
+        {/* Maquette seulement : ?titres=tac-one ou ?titres=danfo pour comparer les polices. */}
+        const choix = new URLSearchParams(location.search).get('titres');
+        if (choix) document.documentElement.dataset.titres = choix;
+      </script>
+    )}
+    <slot name="tete" />
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <Entete />
+    <main id="contenu"><slot /></main>
+    <Pied />
+  </body>
+</html>

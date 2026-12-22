@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Toile from '../components/Toile.astro';
+import DernierEpisode from '../components/DernierEpisode.astro';
+import { lireEpisodes, lireSeries, versCarreau } from '../donnees/episodes';
+
+const series = await lireSeries();
+const parId = new Map(series.map((s) => [s.id, s]));
+const carreaux = (await lireEpisodes()).map((e) => versCarreau(e, parId.get(e.data.serie)!));
+const dernier = carreaux.find((c) => c.adresse);
+---
+
+<Base accueil titre="Mémoire d’Afrique : l’histoire de l’Afrique et de ses diasporas, sources à l’appui" description="L’histoire de l’Afrique, de ses îles et de ses diasporas, racontée en vidéos courtes. Chaque épisode est publié avec son résumé et ses sources.">
+  <div class="accueil">
+    <div class="une">
+      <h1 class="titre-page">Mémoire d’Afrique</h1>
+      <p class="phrase">L’histoire de l’Afrique, de ses îles et de ses diasporas, racontée en vidéos courtes. Chaque épisode est publié avec ses sources.</p>
+      {dernier ? <DernierEpisode carreau={dernier} /> : <p class="phrase">Les premiers épisodes arrivent bientôt.</p>}
+      <a class="etiquette-cousue" href="/proposez-un-sujet/">Proposez un sujet</a>
+    </div>
+    <Toile series={series} carreaux={carreaux} />
+  </div>
+</Base>
+
+<style>
+  .une { display: grid; gap: 0.9rem; padding: 0.75rem var(--marge) 1.25rem; justify-items: start; }
+  h1 { font-size: calc(clamp(2.35rem, 1.2rem + 5.2vw, 4.25rem) * var(--echelle)); }
+  .phrase { font-size: 1.125rem; line-height: 1.38; max-width: 34rem; text-wrap: pretty; }
+  .une :global(.dernier) { width: 100%; }
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .une { grid-template-columns: 1fr 1.15fr; column-gap: 2.5rem; padding-block: 2rem; }
+    .une h1, .une .phrase, .une > .etiquette-cousue { grid-column: 1; }
+    .une :global(.dernier) { grid-column: 2; grid-row: 1 / span 3; align-self: start; }
+  }
+  @media (min-width: 64rem) {
+    .accueil { display: grid; grid-template-columns: minmax(22rem, 5fr) 9fr; }
+    .une { position: sticky; top: 4.25rem; align-self: start; gap: 1.35rem; padding: 1.5rem 2.5rem 2rem var(--marge); }
+    .accueil :global(.toile) { padding-top: 1.5rem; }
+    .accueil :global(.toile-barre) { padding-inline: 12px var(--marge); }
+    .accueil :global(.metier) { margin-right: var(--marge); }
+  }
+</style>

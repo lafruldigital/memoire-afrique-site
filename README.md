@@ -1,1 +1,73 @@
-# memoire-afrique-site
+# Site de Mémoire d'Afrique
+
+Le site est construit à partir de fichiers texte : un fichier par épisode. Rien n'est en ligne pour l'instant.
+
+## Ajouter un épisode
+
+1. Dans `src/content/episodes/`, copiez le modèle ci-dessous dans un nouveau fichier. Le nom du fichier devient l'adresse de la page : `empire-du-mali.md` donne `/episodes/empire-du-mali/`. Lettres sans accent, chiffres et tirets seulement.
+2. Remplissez les champs. Laissez vide ce que vous n'avez pas.
+3. Écrivez la transcription complète sous la deuxième ligne `---`.
+4. Passez `statut: bientot` à `statut: publie` quand l'épisode est sorti.
+
+```yaml
+---
+titre: "Titre de l'épisode"          # pour une idée reçue, sans guillemets « » : le site les ajoute
+serie: empires-oublies               # ou mythe-ou-realite
+numero: 3
+statut: bientot                      # puis publie
+date_publication: 2027-01-04         # année-mois-jour
+periode: { debut: -2500, fin: 350, libelle: "Ce qui s'affiche sur le carreau" }
+reperes: []                          # facultatif : plusieurs dates au lieu d'une seule période
+lieux:
+  - { nom: "Nom du lieu", lat: 0.00, lon: 0.00 }          # ajoutez conteste: true si le lieu est discuté
+personnes: []
+resume: "Trois ou quatre lignes."
+verdict:                             # série Mythe ou réalité : mythe, realite ou plus-complique
+image: { fichier: ./images/nom.jpg, alt: "Ce que montre l'image", credit: "Auteur, institution", licence: "Licence ou autorisation" }
+video: { type: tiktok, url: "https://www.tiktok.com/@compte/video/1234567890" }   # tiktok, youtube, fichier ou aucune
+reseaux: { tiktok: , instagram: , facebook: }
+sources:
+  - titre: "Titre de la source"
+    auteur: "Auteur"
+    annee: 2020
+    url: "https://…"
+    appuie: "Le fait que cette source permet de vérifier."
+corrections: []                      # après publication : - { date: 2027-02-01, avant: "…", apres: "…" }
+---
+
+La transcription complète.
+```
+
+### Ce qui bloque la construction du site
+
+Le site refuse de se construire, avec un message en français qui donne le fichier et le champ, si :
+
+- un épisode publié n'a pas de source, de date, de lieu, de vidéo (ou `type: aucune`), ou si sa transcription est trop courte ;
+- un épisode publié contient encore « Texte de démonstration » ou « [À COMPLÉTER] » dans son résumé ;
+- une idée reçue publiée n'a pas de verdict ;
+- une image n'a pas de crédit, de licence ou de description ;
+- l'adresse TikTok est l'adresse courte : il faut la longue, avec `/video/` et des chiffres ;
+- deux épisodes d'une même série portent le même numéro.
+
+## Voir le site sur un ordinateur
+
+Il faut Node.js 22 ou plus récent.
+
+```bash
+npm install
+npm run dev
+```
+
+L'adresse s'affiche dans le terminal. Cette version montre aussi l'épisode de démonstration et les pages d'essai. Pour comparer les polices de titre, ajoutez `?titres=tac-one` ou `?titres=danfo` à l'adresse.
+
+`npm run build` construit la vraie version dans `dist/`, sans démonstration.
+
+## Où se trouve quoi
+
+| Dossier | Contenu |
+| --- | --- |
+| `src/content/episodes/` | un fichier par épisode, et leurs images dans `images/` |
+| `src/content/series/` | un fichier par série |
+| `src/assets/` | textures et motifs provisoires ; pour les remplacer, voir `src/assets/LISEZMOI.md` |
+| `src/styles/base.css` | couleurs et polices |
+| `docs/` | décisions prises |

@@ -1,0 +1,31 @@
+---
+// Essai de la Toile après trois mois : 12 empires et 36 mythes FICTIFS. Jamais construit pour le site en ligne.
+import Base from '../../layouts/Base.astro';
+import Toile from '../../components/Toile.astro';
+import { AVEC_DEMONSTRATION, lireSeries, motifsPour, type DonneesCarreau } from '../../donnees/episodes';
+
+export function getStaticPaths() {
+  return AVEC_DEMONSTRATION ? [{ params: { nom: 'toile-48' } }] : [];
+}
+const series = await lireSeries();
+const fictif = (serie: string, numero: number, mythe: boolean): DonneesCarreau => ({
+  id: `${serie}-${numero}`,
+  adresse: '/episodes/demonstration/',
+  titre: mythe ? `«\u202fIdée reçue fictive numéro ${numero}\u202f»` : `Empire fictif numéro ${numero}`,
+  serie,
+  etiquette: mythe ? `Idée reçue n°\u00a0${numero}` : `Épisode ${numero}`,
+  numero,
+  motifs: motifsPour(series.find((s) => s.id === serie)!, numero),
+  periode: 'Période fictive',
+  lieux: ['Lieu fictif'],
+  verdict: mythe ? 'Mythe' : null,
+  image: null,
+});
+const suite = (n: number) => Array.from({ length: n }, (_, i) => n - i);
+const carreaux = [...suite(12).map((n) => fictif('empires-oublies', n, false)), ...suite(36).map((n) => fictif('mythe-ou-realite', n, true))];
+---
+
+<Base titre="Essai : 48 carreaux fictifs" description="Page d’essai">
+  <h1 class="hors-ecran">Essai : 48 carreaux fictifs</h1>
+  <Toile series={series} carreaux={carreaux} />
+</Base>

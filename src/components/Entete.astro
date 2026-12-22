@@ -1,0 +1,50 @@
+---
+const liens = [
+  { nom: 'Séries', href: '/series/' },
+  { nom: 'Frise', href: '/frise/' },
+  { nom: 'Carte', href: '/carte/' },
+  { nom: 'Sources', href: '/sources/' },
+];
+const ici = Astro.url.pathname;
+---
+
+<header class="entete">
+  <a class="marque" href="/" aria-label="Mémoire d’Afrique, accueil">
+    <img src="/sceau.svg" alt="" width="40" height="40" />
+    <span class="nom" aria-hidden="true">Mémoire d’Afrique</span>
+  </a>
+  <nav aria-label="Menu principal">
+    <ul>
+      {liens.map((l) => <li><a href={l.href} aria-current={ici.startsWith(l.href) ? 'page' : undefined}>{l.nom}</a></li>)}
+    </ul>
+  </nav>
+  <a class="loupe" href="/recherche/" aria-label="Rechercher un épisode">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg>
+  </a>
+</header>
+
+<style>
+  .entete {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 0.25rem;
+    min-height: 3.5rem; padding-inline: calc(var(--marge) - 0.25rem);
+    background: var(--encre); color: var(--coton);
+    view-transition-name: entete;
+  }
+  .marque { display: flex; align-items: center; gap: 0.7rem; min-width: 2.75rem; min-height: 2.75rem; margin-right: auto; color: inherit; text-decoration: none; }
+  .nom { display: none; font-family: var(--titres-carreau); font-weight: var(--titres-carreau-graisse); font-size: calc(1.2rem * var(--echelle-carreau)); white-space: nowrap; }
+  ul { display: flex; }
+  nav a { display: flex; align-items: center; min-height: 2.75rem; padding-inline: 0.5rem; color: inherit; font-size: 1.0625rem; text-decoration: none; }
+  nav a:hover, nav a[aria-current] { color: var(--or); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+  .loupe { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: inherit; }
+  .loupe:hover { color: var(--or); }
+  @media (max-width: 22rem) {
+    .entete { gap: 0; padding-inline: 0.5rem 0; }
+    nav a { padding-inline: 0.36rem; font-size: 1rem; }
+  }
+  @media (min-width: 40rem) {
+    .entete { gap: 1rem; min-height: 4.25rem; }
+    .nom { display: block; }
+    nav a { padding-inline: 0.85rem; font-size: 1.125rem; }
+  }
+</style>

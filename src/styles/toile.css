@@ -1,0 +1,140 @@
+.toile { padding-block: 0.5rem 3rem; }
+.toile-barre { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1rem; align-items: center; padding: 0 var(--marge) 0.5rem; }
+.toile-barre p { grid-column: 1 / -1; grid-row: 2; color: var(--coton-doux); font-size: 1.0625rem; line-height: 1.4; text-wrap: pretty; }
+
+.bascule { position: relative; display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; cursor: pointer; color: var(--or); }
+.bascule input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.bascule:hover span:last-child { text-decoration: underline; text-underline-offset: 0.25em; }
+.bascule:has(:focus-visible) { outline: 3px solid var(--or); outline-offset: 3px; }
+/* La case se croise comme deux fils quand la liste est active. */
+.case { width: 1.35rem; height: 1.35rem; border: 2px solid var(--or); background: linear-gradient(var(--or), var(--or)) center / 0 2.5px no-repeat, linear-gradient(var(--or), var(--or)) center / 2.5px 0 no-repeat; }
+.bascule :checked + .case { background-size: 100% 2.5px, 2.5px 100%; }
+
+/* ---------- Le métier : bandes côte à côte, cousues par un point clair ---------- */
+.metier {
+  --couture: 10px;
+  position: relative; display: grid; grid-template-columns: repeat(var(--bandes), minmax(0, 1fr));
+  gap: var(--couture); padding-inline: var(--couture);
+}
+/* L'ensouple : la barre où les fils sont attachés. */
+.metier::before {
+  content: ''; position: absolute; z-index: 2; left: 0; right: 0; top: 3.3rem; height: 9px;
+  background: var(--coton-doux) var(--trame); border-block: 1px solid var(--encre);
+}
+.bande { position: relative; display: flex; flex-direction: column; min-width: 0; }
+/* Couture de coton de chaque côté de la bande : obligatoire autour de l'Indigo sur fond Encre. */
+.bande::before, .bande:last-child::after {
+  content: ''; position: absolute; z-index: 3; top: calc(3.3rem + 9px); bottom: 56px; width: var(--couture);
+  background: var(--couture-v) repeat-y; pointer-events: none;
+}
+.bande::before { left: calc(-1 * var(--couture)); }
+.bande:last-child::after { right: calc(-1 * var(--couture)); }
+
+.nom-bande { height: 3.3rem; display: flex; align-items: center; justify-content: center; padding-inline: 0.25rem; font-family: var(--titres-carreau); font-weight: var(--titres-carreau-graisse); font-size: calc(1.0625rem * var(--echelle-carreau)); line-height: 1.1; text-align: center; }
+.nom-bande a { display: flex; align-items: center; min-height: 2.75rem; color: var(--coton); text-decoration: none; }
+.nom-bande a:hover { color: var(--or); text-decoration: underline; }
+.carreaux { padding-top: 9px; }
+
+/* ---------- Un carreau ---------- */
+.carreau { position: relative; }
+.chaine, .reste { display: block; background: var(--chaine) center top; }
+.chaine { position: absolute; inset: 0; }
+.reste { flex: 1; min-height: 2.5rem; }
+.frange { display: block; height: 64px; background: var(--frange) repeat-x center top; }
+.etoffe { position: relative; display: flex; flex-direction: column; min-height: 100%; }
+.tissage {
+  position: absolute; inset: 0;
+  background: var(--duites) repeat-x left bottom, var(--lisiere-g) repeat-y left top, var(--lisiere-d) repeat-y right top, var(--trame), var(--bande);
+}
+.motif { display: block; height: var(--h-motif); margin-inline: 3px; background-repeat: repeat-x; }
+.carreau picture { position: absolute; inset: 0 0 auto; height: var(--h-motif); overflow: hidden; }
+.vue { width: 100%; height: 100%; object-fit: cover; }
+.vue { opacity: 0; transition: opacity 200ms linear; }
+
+.texte { position: relative; padding: 0.65rem 0.7rem 1.5rem; }
+.carreau--tisse .texte { margin-top: var(--h-motif); }
+.carreau .titre {
+  font-family: var(--titres-carreau); font-weight: var(--titres-carreau-graisse);
+  font-size: calc(1.17rem * var(--echelle-carreau)); line-height: 1.14; text-wrap: balance; hyphens: manual;
+}
+.carreau .titre a { color: var(--coton); text-decoration: none; }
+.carreau .titre a::after { content: ''; position: absolute; inset: calc(-1 * var(--h-motif)) 0 0; }
+.carreau .titre a:focus-visible { outline: none; }
+.carreau:has(a:focus-visible) .etoffe { outline: 3px solid var(--or); outline-offset: 2px; z-index: 4; }
+.rang, .periode, .lieu, .verdict, .bientot { font-size: 1rem; line-height: 1.32; }
+.rang { font-style: italic; margin-bottom: 0.2rem; }
+.periode { margin-top: 0.5rem; text-wrap: balance; }
+.verdict { margin-top: 0.5rem; font-weight: 700; }
+
+/* Épisode à venir : les fils sont tendus, rien n'est encore tissé. */
+.carreau--bientot .texte { margin: 1.1rem 0.35rem 1.35rem; padding: 0.75rem 0.7rem 0.85rem; background: rgb(26 20 16 / 0.88); outline: 1.5px dashed rgb(246 239 227 / 0.38); outline-offset: -5px; }
+.bientot { margin-top: 0.55rem; color: var(--or); font-weight: 700; }
+
+@media (min-width: 48rem) {
+  .metier { --couture: 12px; }
+  .nom-bande { font-size: calc(1.35rem * var(--echelle-carreau)); }
+  .texte { padding: 1.1rem 1.35rem 2.1rem; }
+  .carreau .titre { font-size: calc(1.75rem * var(--echelle-carreau)); }
+  .rang, .periode, .lieu, .verdict, .bientot { font-size: 1.125rem; }
+  .carreau--bientot .texte { margin: 1.75rem 1.5rem 2rem; padding: 1rem 1.1rem 1.1rem; }
+}
+
+/* ---------- A3 : le carreau se soulève, son ombre s'allonge, l'image apparaît (200 ms) ---------- */
+.carreau--tisse .etoffe { transition: transform 200ms var(--tendre); }
+.carreau--tisse .etoffe::before {
+  content: ''; position: absolute; inset: 6px 4px 8px; opacity: 0; transform: translateY(0);
+  box-shadow: 0 10px 22px 6px rgb(0 0 0 / 0.75); transition: opacity 200ms linear, transform 200ms var(--tendre);
+}
+.carreau--tisse:is(.au-centre, :focus-within) { z-index: 4; }
+.carreau--tisse:is(.au-centre, :focus-within) .etoffe { transform: translate(-2px, -7px); }
+.carreau--tisse:is(.au-centre, :focus-within) .etoffe::before { opacity: 1; transform: translateY(12px); }
+.carreau--tisse:is(.au-centre, :focus-within) .vue { opacity: 1; }
+@media (hover: hover) {
+  .carreau--tisse:hover { z-index: 4; }
+  .carreau--tisse:hover .etoffe { transform: translate(-2px, -7px); }
+  .carreau--tisse:hover .etoffe::before { opacity: 1; transform: translateY(12px); }
+  .carreau--tisse:hover .vue { opacity: 1; }
+}
+
+/* ---------- A1 et A2 : tendre, passer la navette, serrer ---------- */
+.navette { position: absolute; left: 0; right: 0; top: 50%; height: 3px; background: var(--or); transform: scaleX(0); transform-origin: left; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .en-attente .tissage { clip-path: inset(50% 0); }
+  .se-tisse .tissage { animation: a2-ouvrir 400ms var(--tendre) both; }
+  .se-tisse .navette { animation: a2-fil 400ms linear both; }
+  .carreaux .carreau--tisse:nth-child(even) .navette { transform-origin: right; }
+
+  .a1 .bande .chaine, .a1 .bande .reste { transform-origin: top; animation: a1-tendre 380ms var(--tendre) both; animation-delay: calc(min(var(--rang, 0), 2) * 50ms); }
+  .a1 .carreau--tisse:nth-child(-n + 4) .tissage { animation: a1-tisser 520ms steps(9, jump-none) both; animation-delay: calc(300ms + min(var(--rang), 3) * 110ms); }
+  .a1 .carreau--tisse:nth-child(-n + 4) .navette { width: 34%; right: auto; animation: a1-navette 520ms linear both; animation-delay: calc(300ms + min(var(--rang), 3) * 110ms); }
+  .a1-attend .metier * { animation-play-state: paused !important; }
+  .a1-attend .navette { visibility: hidden; }
+}
+@keyframes a2-ouvrir { 0%, 38% { clip-path: inset(50% 0); } 100% { clip-path: inset(0); } }
+@keyframes a2-fil { 0% { transform: scaleX(0); opacity: 1; } 40% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes a1-tendre { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes a1-tisser { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+@keyframes a1-navette {
+  0% { top: 100%; transform: translateX(0); opacity: 1; }
+  25% { transform: translateX(194%); }
+  50% { transform: translateX(0); }
+  75% { transform: translateX(194%); opacity: 1; }
+  100% { top: 0; transform: translateX(0); opacity: 0; }
+}
+
+/* ---------- « Voir en liste » ---------- */
+.toile:has(#vue-liste:checked) {
+  .metier { display: block; padding-inline: var(--marge); }
+  .metier::before, .bande::before, .bande::after, .chaine, .reste, .frange, .tissage, .navette, picture, .etoffe::before { display: none; }
+  .bande + .bande { margin-top: 2rem; }
+  .nom-bande { justify-content: flex-start; padding: 0; font-size: calc(1.5rem * var(--echelle-carreau)); height: auto; }
+  .carreaux { padding: 0; }
+  .carreau { background: var(--couture-h) repeat-x left top; }
+  .carreau .etoffe { transform: none; display: block; padding-left: 1.4rem; }
+  .carreau .etoffe::after { content: ''; position: absolute; left: 0; top: 1.4rem; bottom: 1rem; width: 0.6rem; background: var(--trame), var(--bande); outline: 1px solid var(--coton-doux); }
+  .carreau .texte { margin: 0; padding: 1.2rem 0 1rem; background: none; outline: 0; }
+  .carreau .titre { font-size: calc(1.3rem * var(--echelle-carreau)); }
+  .carreau .titre a::after { inset: 0; }
+  .carreau .titre a:hover { text-decoration: underline; }
+  .periode, .verdict, .bientot { margin-top: 0.15rem; }
+}

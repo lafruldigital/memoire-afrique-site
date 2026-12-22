@@ -1,0 +1,183 @@
+---
+import { render } from 'astro:content';
+import '../../styles/toile.css';
+import Base from '../../layouts/Base.astro';
+import Carreau from '../../components/Carreau.astro';
+import LecteurVideo from '../../components/LecteurVideo.astro';
+import Inscription from '../../components/Inscription.astro';
+import { dateLongue, lireEpisodes, lireSeries, motifPour, typo, versCarreau, type Episode, type Serie } from '../../donnees/episodes';
+
+export async function getStaticPaths() {
+  const series = new Map((await lireSeries()).map((s) => [s.id, s]));
+  const tous = await lireEpisodes();
+  return tous.filter((e) => e.data.statut === 'publie').map((episode) => {
+    const serie = series.get(episode.data.serie)!;
+    const freres = tous.filter((e) => e.data.serie === serie.id).sort((a, b) => a.data.numero - b.data.numero);
+    const i = freres.findIndex((e) => e.id === episode.id);
+    const voisins = [freres[i - 1], freres[i + 1]].filter((e): e is Episode => Boolean(e));
+    return { params: { id: episode.id }, props: { episode, serie, voisins } };
+  });
+}
+interface Props { episode: Episode; serie: Serie; voisins: Episode[] }
+
+const { episode, serie, voisins } = Astro.props;
+const d = episode.data;
+const c = versCarreau(episode, serie);
+const { Content } = await render(episode);
+const adresse = new URL(Astro.url.pathname, Astro.site).href;
+const partage = `https://wa.me/?text=${encodeURIComponent(`${c.titre} · Mémoire d’Afrique\n${adresse}`)}`;
+const lieux = d.lieux.map((l) => l.nom).join(', ');
+---
+
+<Base titre={`${c.titre} · Mémoire d’Afrique`} description={typo(d.resume).slice(0, 155)}>
+  <article>
+    <header id="entete-episode" class="entete-episode" data-serie={serie.id}>
+      <div class="frise-motif" style={`background-image:url('${motifPour(serie.id, d.numero)}')`} aria-hidden="true"></div>
+      <div class="cartouche">
+        <p class="serie"><a href={`/series/${serie.id}/`}>{typo(serie.data.nom)}</a>, {c.etiquette.toLowerCase()}</p>
+        <h1 class="titre-page">{c.titre}</h1>
+        <p>{c.periode}</p>
+        {lieux && <p>{lieux}</p>}
+      </div>
+    </header>
+
+    <div class="coton">
+      <div class="corps">
+        <div class="colonne-video">
+          <LecteurVideo titre={c.titre} serie={serie.id} numero={d.numero} video={d.video} image={d.image} />
+        </div>
+
+        <div class="lecture">
+          {c.verdict && (
+            <p class="verdict-page"><span>Verdict</span> <strong>{c.verdict}</strong></p>
+          )}
+          <p class="resume">{typo(d.resume)}</p>
+          {d.date_publication && <p class="date">Publié le <time datetime={d.date_publication.toISOString().slice(0, 10)}>{dateLongue(d.date_publication)}</time></p>}
+
+          <div class="gestes">
+            <a class="etiquette-cousue etiquette-cousue--sombre" href={partage} rel="noopener">Partager sur WhatsApp</a>
+            <button type="button" class="etiquette-cousue etiquette-cousue--sombre avec-js" data-copier={adresse}>Copier le lien</button>
+            <p role="status" class="etat-copie"></p>
+          </div>
+
+          <section aria-labelledby="titre-transcription">
+            <h2 id="titre-transcription" class="titre-section">Transcription</h2>
+            <div class="transcription"><Content /></div>
+          </section>
+
+          <section aria-labelledby="titre-sources">
+            <h2 id="titre-sources" class="titre-section">Sources</h2>
+            <ol class="sources">
+              {d.sources.map((s) => (
+                <li>
+                  <p class="source-titre">{s.url ? <a href={s.url} rel="noopener">{typo(s.titre)}</a> : typo(s.titre)}</p>
+                  {(s.auteur || s.annee) && <p>{[s.auteur, s.annee].filter(Boolean).join(', ')}</p>}
+                  {s.appuie && <p class="appuie">{typo(s.appuie)}</p>}
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section aria-labelledby="titre-corrections">
+            <h2 id="titre-corrections" class="titre-section">Corrections</h2>
+            {d.corrections.length === 0
+              ? <p>Aucune correction à ce jour. <a href="/sources/">Notre méthode de vérification</a></p>
+              : (
+                <ul class="corrections">
+                  {d.corrections.map((k) => (
+                    <li>
+                      <p><time datetime={k.date.toISOString().slice(0, 10)}>{dateLongue(k.date)}</time></p>
+                      <p>Avant : <del>{typo(k.avant)}</del></p>
+                      <p>Après : <ins>{typo(k.apres)}</ins></p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+          </section>
+
+          <section class="proposer" aria-labelledby="titre-proposer">
+            <h2 id="titre-proposer" class="titre-section">Une question, une idée reçue à vérifier ?</h2>
+            <a class="etiquette-cousue" href="/proposez-un-sujet/">Proposez un sujet</a>
+          </section>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {voisins.length > 0 && (
+    <section class="voisins" aria-labelledby="titre-voisins">
+      <h2 id="titre-voisins" class="titre-section">Dans la même bande</h2>
+      <div class="deux">
+        {voisins.map((v) => <Carreau carreau={versCarreau(v, serie)} niveau="h3" as="div" />)}
+      </div>
+      <p><a href="/">Retour à la Toile</a></p>
+    </section>
+  )}
+  <Inscription />
+</Base>
+
+<script>
+  document.querySelector<HTMLButtonElement>('[data-copier]')?.addEventListener('click', async (e) => {
+    const bouton = e.currentTarget as HTMLButtonElement;
+    const etat = document.querySelector('.etat-copie')!;
+    try {
+      await navigator.clipboard.writeText(bouton.dataset.copier!);
+      etat.textContent = 'Lien copié.';
+    } catch {
+      etat.textContent = `Copie impossible. Voici le lien : ${bouton.dataset.copier}`;
+    }
+  });
+</script>
+
+<style>
+  .entete-episode { position: relative; background: var(--trame), var(--bande); view-transition-name: episode; padding-bottom: 10px; }
+  .entete-episode::after { content: ''; position: absolute; inset: auto 0 0; height: 10px; background: var(--couture-h) repeat-x; }
+  .frise-motif { height: 7.5rem; background-repeat: repeat-x; background-position: center; background-size: auto 15rem; }
+  [data-serie='mythe-ou-realite'] .frise-motif { background-size: auto 7.5rem; }
+  .cartouche { padding: 1.1rem var(--marge) 1.6rem; max-width: 72rem; }
+  .cartouche p { line-height: 1.4; }
+  .cartouche a { color: inherit; }
+  .serie { font-style: italic; }
+  h1 { font-size: calc(clamp(2rem, 1.35rem + 3.6vw, 4rem) * var(--echelle)); margin: 0.3rem 0 0.8rem; max-width: 18ch; }
+
+  .corps { display: grid; gap: 2rem; padding: 1.5rem var(--marge) 3.5rem; }
+  .lecture { max-width: 42rem; }
+  .lecture section { margin-top: 2.75rem; }
+  .lecture h2 { margin-bottom: 0.9rem; }
+  .resume { font-size: 1.3125rem; line-height: 1.5; text-wrap: pretty; }
+  .date { margin-top: 0.6rem; color: var(--encre-douce); }
+
+  .verdict-page { display: inline-grid; margin-bottom: 1.4rem; padding: 0.7rem 1.1rem 0.8rem; color: var(--terre); border: 3px solid currentColor; outline: 1.5px dashed currentColor; outline-offset: -8px; rotate: -1.2deg; line-height: 1.15; }
+  .verdict-page span { font-style: italic; }
+  .verdict-page strong { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: calc(1.75rem * var(--echelle)); }
+
+  .gestes { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+  .etat-copie { flex-basis: 100%; }
+  .etat-copie:empty { display: none; }
+
+  .sources { counter-reset: source; }
+  .sources li { counter-increment: source; position: relative; padding: 0.9rem 0 0.9rem 2.6rem; border-top: 1px solid rgb(84 70 58 / 0.35); line-height: 1.42; }
+  .sources li::before { content: counter(source); position: absolute; left: 0; top: 0.75rem; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.4rem; line-height: 1.2; color: var(--terre); }
+  .source-titre { font-weight: 700; }
+  .source-titre a { display: inline-block; padding-block: 0.15rem; }
+  .appuie { margin-top: 0.25rem; color: var(--encre-douce); }
+  .transcription :global(p + p) { margin-top: 1rem; }
+  .corrections li { padding: 0.9rem 0; border-top: 1px solid rgb(84 70 58 / 0.35); }
+  .corrections time { font-weight: 700; }
+  ins { text-decoration: none; }
+  .proposer { padding-top: 0.25rem; }
+
+  .voisins { padding: 2.75rem var(--marge) 2rem; }
+  .deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-block: 1.25rem; max-width: 60rem; }
+  .deux :global(.carreau) { outline: 2px dashed var(--coton); outline-offset: 3px; margin: 3px; }
+
+  @media (min-width: 48rem) {
+    .frise-motif { height: 11rem; background-size: auto 22rem; }
+    [data-serie='mythe-ou-realite'] .frise-motif { background-size: auto 11rem; }
+    .cartouche { padding-block: 1.75rem 2.5rem; font-size: 1.25rem; }
+  }
+  @media (min-width: 48rem) {
+    .corps { grid-template-columns: minmax(15rem, 23rem) minmax(0, 42rem); gap: clamp(2rem, 7vw, 7rem); padding-block: 3rem 5rem; }
+    .colonne-video { position: sticky; top: 5.5rem; align-self: start; }
+  }
+</style>

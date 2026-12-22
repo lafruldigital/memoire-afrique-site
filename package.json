@@ -1,0 +1,25 @@
+{
+  "name": "memoire-afrique-site",
+  "description": "Site du média Mémoire d'Afrique",
+  "type": "module",
+  "version": "0.2.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "DEMONSTRATION=oui astro dev",
+    "maquette": "DEMONSTRATION=oui astro build && DEMONSTRATION=oui astro preview",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "textures": "node outils/tisser.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.8",
+    "typescript": "^6.0.3"
+  }
+}

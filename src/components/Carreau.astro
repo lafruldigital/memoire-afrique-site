@@ -1,0 +1,45 @@
+---
+import { Picture } from 'astro:assets';
+import { fondMotifs, type DonneesCarreau } from '../donnees/episodes';
+
+interface Props {
+  carreau: DonneesCarreau;
+  /** Rang dans la bande : sert à l'ordre de tissage de A1. */
+  rang?: number;
+  niveau?: 'h3' | 'h4';
+  as?: 'li' | 'div';
+}
+const { carreau: c, rang = 0, niveau: Titre = 'h4', as: Cadre = 'li' } = Astro.props;
+const n = c.lieux.length;
+const lieu = n <= 3
+  ? new Intl.ListFormat('fr', { type: 'conjunction' }).format(c.lieux)
+  : `${c.lieux[0]}, ${c.lieux[1]} et ${n - 2} autres lieux`;
+---
+
+<Cadre
+  class:list={['carreau', c.adresse ? 'carreau--tisse' : 'carreau--bientot']}
+  data-serie={c.serie}
+  data-episode={c.adresse ?? undefined}
+  style={`--rang:${rang}`}
+>
+  <span class="chaine" aria-hidden="true"></span>
+  <div class="etoffe">
+    {c.adresse && (
+      <span class="tissage" aria-hidden="true">
+        <span class="motif" style={fondMotifs(c.motifs)}></span>
+      </span>
+      <span class="navette" aria-hidden="true"></span>
+    )}
+    {c.image && (
+      <Picture src={c.image.fichier} formats={['avif']} fallbackFormat="webp" widths={[240, 480, 800]} sizes="(min-width: 64rem) 28rem, 50vw" alt="" class="vue" loading="lazy" decoding="async" />
+    )}
+    <div class="texte">
+      <p class="rang">{c.etiquette}</p>
+      <Titre class="titre">{c.adresse ? <a href={c.adresse}>{c.titre}</a> : c.titre}</Titre>
+      <p class="periode">{c.periode}</p>
+      {lieu && <p class="lieu">{lieu}</p>}
+      {c.verdict && <p class="verdict">Verdict : {c.verdict}</p>}
+      {!c.adresse && <p class="bientot">Bientôt</p>}
+    </div>
+  </div>
+</Cadre>

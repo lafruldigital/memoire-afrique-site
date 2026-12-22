@@ -1,0 +1,39 @@
+---
+const liens = [
+  { nom: 'À propos et contact', href: '/a-propos/' },
+  { nom: 'Partenariats', href: '/partenariats/' },
+  { nom: 'Proposez un sujet', href: '/proposez-un-sujet/' },
+  { nom: 'Sources et corrections', href: '/sources/' },
+  { nom: 'Mentions légales et confidentialité', href: '/mentions-legales/' },
+];
+---
+
+<footer class="pied">
+  <img src="/sceau.svg" alt="" width="72" height="72" loading="lazy" />
+  <nav aria-label="Pied de page">
+    <ul>{liens.map((l) => <li><a href={l.href}>{l.nom}</a></li>)}</ul>
+  </nav>
+  <p>TikTok, Instagram, Facebook : <span>[À COMPLÉTER]</span></p>
+</footer>
+
+<style>
+  .pied {
+    display: grid; gap: 1.5rem; padding: 3rem var(--marge) 3.5rem;
+    background: var(--encre) var(--couture-h) repeat-x top;
+  }
+  img { max-width: none; }
+  ul { display: grid; gap: 0.15rem; }
+  a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--coton); }
+  a:hover { color: var(--or); }
+  span { white-space: nowrap; }
+  p { color: var(--coton-doux); font-size: 1rem; }
+  @media (min-width: 48rem) {
+    .pied { grid-template-columns: auto 1fr; align-items: start; column-gap: 3rem; }
+    ul { grid-template-columns: repeat(2, max-content); column-gap: 3rem; }
+    p { grid-column: 2; }
+  }
+  @media (min-width: 64rem) {
+    .pied { grid-template-columns: auto 1fr auto; }
+    p { grid-column: auto; }
+  }
+</style>

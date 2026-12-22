@@ -1,0 +1,41 @@
+---
+import { AVEC_DEMONSTRATION } from '../donnees/episodes';
+---
+
+<section class="inscription" aria-labelledby="titre-lettre">
+  <div>
+    <h2 id="titre-lettre" class="titre-section">La lettre de la semaine</h2>
+    <p>Un récit ou un mythe par semaine, par e-mail. Vous confirmez votre adresse, et vous pouvez vous désinscrire en un clic.</p>
+  </div>
+  <form action="/api/inscription" method="post" data-inactif={AVEC_DEMONSTRATION ? '' : undefined}>
+    <label for="email">Votre adresse e-mail</label>
+    <input id="email" name="email" type="email" autocomplete="email" required />
+    <label class="accord">
+      <input type="checkbox" name="accord" required />
+      <span>J’accepte de recevoir la lettre de Mémoire d’Afrique. <a href="/mentions-legales/">Vos données</a></span>
+    </label>
+    <button class="etiquette-cousue" type="submit">Recevoir la lettre</button>
+    <p class="etat" role="status"></p>
+  </form>
+</section>
+
+<script>
+  document.querySelector<HTMLFormElement>('form[data-inactif]')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const etat = (e.target as HTMLElement).querySelector('.etat');
+    if (etat) etat.textContent = 'Maquette : ce formulaire sera branché à l’étape 5. Rien n’a été envoyé.';
+  });
+</script>
+
+<style>
+  .inscription { display: grid; gap: 1.5rem; padding: 3rem var(--marge); }
+  .inscription p { max-width: 34rem; margin-top: 0.75rem; }
+  form { display: grid; gap: 0.75rem; max-width: 34rem; }
+  form > label:first-child { font-weight: 700; }
+  input[type='email'] { width: 100%; min-height: 3.25rem; padding: 0.6rem 0.9rem; background: var(--coton); color: var(--encre); border: 2px solid var(--or); border-radius: 1px; }
+  .accord { display: flex; gap: 0.75rem; align-items: start; padding-block: 0.5rem; line-height: 1.4; cursor: pointer; }
+  .accord input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--or); }
+  button { justify-self: start; }
+  .etat:empty { display: none; }
+  @media (min-width: 64rem) { .inscription { grid-template-columns: 1fr 1fr; gap: 4rem; padding-block: 4.5rem; } }
+</style>

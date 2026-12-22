@@ -1,0 +1,113 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+// Un épisode = un fichier Markdown dans src/content/episodes/.
+// Un fichier mal rempli arrête la construction du site, avec un message en français.
+
+const texte = (champ: string) => z.string({ error: `« ${champ} » est vide : écrivez un texte entre guillemets.` }).trim().min(1, `« ${champ} » est vide.`);
+const texteOuVide = z.string().trim().nullish().transform((v) => v || null);
+const nombreOuVide = z.union([z.number(), z.string()]).nullish().transform((v) => (v === null || v === undefined || v === '' ? null : String(v)));
+
+const adresse = z.string().trim().nullish().transform((v) => v || null)
+  .refine((v) => v === null || /^https:\/\/[^\s]+$/.test(v), 'l’adresse doit commencer par https://');
+
+/** Retire les lignes laissées vides dans le modèle, par exemple « sources: [ { titre: , auteur: } ] ». */
+const sansLignesVides = <T extends z.ZodType>(ligne: T) =>
+  z.preprocess(
+    (v) => (Array.isArray(v) ? v.filter((l) => l && typeof l === 'object' && Object.values(l).some((x) => x !== null && x !== '')) : (v ?? [])),
+    z.array(ligne),
+  );
+
+/** Un champ mal orthographié bloque, avec son nom. */
+const champs = <T extends z.ZodRawShape>(forme: T) =>
+  z.strictObject(forme, {
+    error: (e) => (e.code === 'unrecognized_keys' ? `champ inconnu : « ${(e.keys as string[]).join(' », « ')} ». Vérifiez son orthographe.` : undefined),
+  });
+
+const A_REMPLIR = /\[À COMPLÉTER\]|texte de démonstration/i;
+
+const episodes = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/episodes' }),
+  schema: ({ image }) =>
+    champs({
+      titre: texte('titre'),
+      serie: texte('serie'),
+      numero: z.number({ error: '« numero » doit être un nombre, par exemple 1.' }).int().min(0),
+      statut: z.enum(['bientot', 'publie'], { error: '« statut » doit être « bientot » ou « publie ».' }),
+      date_publication: z.coerce.date({ error: '« date_publication » doit s’écrire 2027-01-04.' }).nullish().or(z.literal('')).transform((v) => v || null),
+      periode: champs({
+        debut: z.number({ error: '« debut » doit être une année ; négative avant notre ère, par exemple -2500.' }),
+        fin: z.number({ error: '« fin » doit être une année ; négative avant notre ère.' }),
+        libelle: texte('periode › libelle'),
+      }).refine((p) => p.debut <= p.fin, 'la période commence après sa fin.'),
+      // Facultatif : plusieurs dates sur la frise au lieu d'une seule période.
+      reperes: sansLignesVides(champs({ annee: z.number(), libelle: texte('reperes › libelle'), lieu: texteOuVide })),
+      lieux: sansLignesVides(champs({
+        nom: texte('lieux › nom'),
+        lat: z.number({ error: '« lat » doit être un nombre.' }).min(-90).max(90),
+        lon: z.number({ error: '« lon » doit être un nombre.' }).min(-180).max(180),
+        conteste: z.boolean().default(false),
+      })),
+      personnes: z.array(z.string()).nullish().transform((v) => v ?? []),
+      resume: texte('resume'),
+      verdict: z.enum(['mythe', 'realite', 'plus-complique'], { error: '« verdict » doit être « mythe », « realite » ou « plus-complique ».' }).nullish().transform((v) => v ?? null),
+      image: champs({
+        fichier: z.preprocess((v) => v || undefined, image().optional()),
+        alt: texteOuVide,
+        credit: texteOuVide,
+        licence: texteOuVide,
+      }).nullish(),
+      video: champs({
+        type: z.enum(['tiktok', 'youtube', 'fichier', 'aucune'], { error: '« video › type » doit être tiktok, youtube, fichier ou aucune.' }),
+        url: texteOuVide,
+      }).default({ type: 'aucune', url: null }),
+      reseaux: champs({ tiktok: adresse, instagram: adresse, facebook: adresse }).partial().nullish(),
+      sources: sansLignesVides(champs({
+        titre: texte('sources › titre'),
+        auteur: texteOuVide,
+        annee: nombreOuVide,
+        url: adresse,
+        appuie: texteOuVide,
+      })),
+      corrections: sansLignesVides(champs({
+        date: z.coerce.date({ error: '« corrections › date » doit s’écrire 2027-01-04.' }),
+        avant: texte('corrections › avant'),
+        apres: texte('corrections › apres'),
+      })),
+      // Réservé à l'épisode fictif de test : jamais affiché sur le site en ligne.
+      demonstration: z.boolean().default(false),
+    }).superRefine((e, ctx) => {
+      const bloque = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
+      if (e.image?.fichier) {
+        if (!e.image.credit) bloque(['image', 'credit'], 'une image sans crédit ne peut pas être affichée.');
+        if (!e.image.licence) bloque(['image', 'licence'], 'indiquez la licence de l’image ou l’autorisation écrite.');
+        if (!e.image.alt) bloque(['image', 'alt'], 'décrivez l’image en une phrase, pour les personnes qui ne la voient pas.');
+      }
+      if (e.video.type === 'tiktok' && e.video.url && !/tiktok\.com\/.*\/video\/\d+/.test(e.video.url)) {
+        bloque(['video', 'url'], 'collez l’adresse longue de la vidéo TikTok, celle qui contient /video/ suivi de chiffres.');
+      }
+      if (e.statut !== 'publie' || e.demonstration) return;
+      if (!e.date_publication) bloque(['date_publication'], 'un épisode publié a besoin de sa date, par exemple 2027-01-04.');
+      if (A_REMPLIR.test(e.periode.libelle)) bloque(['periode', 'libelle'], 'il reste un texte à compléter.');
+      if (A_REMPLIR.test(e.resume)) bloque(['resume'], 'il reste un texte de démonstration.');
+      if (e.sources.length === 0) bloque(['sources'], 'un épisode publié a besoin d’au moins une source.');
+      if (e.lieux.length === 0) bloque(['lieux'], 'un épisode publié a besoin d’au moins un lieu, pour la carte.');
+      if (e.video.type !== 'aucune' && !e.video.url) bloque(['video', 'url'], 'l’adresse de la vidéo manque. Sans vidéo, écrivez « type: aucune ».');
+    }),
+});
+
+const series = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/series' }),
+  schema: champs({
+    nom: texte('nom'),
+    ordre: z.number(),
+    presentation: texte('presentation'),
+    // Vrai si le titre d'un épisode est une idée reçue : il s'affiche alors entre guillemets.
+    idee_recue: z.boolean().default(false),
+    // Nombre de motifs superposés sur un carreau : 2 donne un carreau plus haut.
+    motifs: z.number().int().min(1).max(3).default(1),
+  }),
+});
+
+export const collections = { episodes, series };

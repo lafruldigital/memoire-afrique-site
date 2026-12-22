@@ -1,0 +1,63 @@
+// A1 : la Toile se tisse une fois par session. Sur téléphone, elle est sous la présentation :
+// le tissage attend qu'elle entre à l'écran, sinon personne ne le verrait.
+// A2 : un fil traverse chaque carreau qui entre à l'écran, puis l'étoffe s'ouvre (400 ms).
+// A3 : sur écran tactile, le carreau arrivé au centre se soulève et montre son image (200 ms).
+const calme = matchMedia('(prefers-reduced-motion: reduce)');
+const tactile = matchMedia('(hover: none)');
+const racine = document.documentElement;
+const metier = document.querySelector<HTMLElement>('.metier');
+const tisses = [...document.querySelectorAll<HTMLElement>('.toile .carreau--tisse')];
+
+const a1 = racine.classList.contains('a1') && metier !== null;
+if (a1) {
+  const jouer = () => {
+    racine.classList.remove('a1-attend');
+    setTimeout(() => racine.classList.remove('a1'), 1300);
+  };
+  if (metier.getBoundingClientRect().top < innerHeight * 0.6) jouer();
+  else {
+    racine.classList.add('a1-attend');
+    const arrivee = new IntersectionObserver(([v]) => {
+      if (!v?.isIntersecting) return;
+      arrivee.disconnect();
+      jouer();
+    }, { rootMargin: '0px 0px -30% 0px' });
+    arrivee.observe(metier);
+  }
+}
+
+if (!calme.matches && 'IntersectionObserver' in window) {
+  const bas = innerHeight;
+  const attente = tisses.filter((c) => c.getBoundingClientRect().top > bas && !(a1 && c.matches(':nth-child(-n + 4)')));
+  attente.forEach((c) => c.classList.add('en-attente'));
+
+  const entree = new IntersectionObserver((vus) => {
+    for (const v of vus) {
+      if (!v.isIntersecting) continue;
+      const c = v.target as HTMLElement;
+      entree.unobserve(c);
+      c.classList.replace('en-attente', 'se-tisse');
+      c.querySelector('.tissage')?.addEventListener('animationend', () => c.classList.remove('se-tisse'), { once: true });
+    }
+  }, { rootMargin: '0px 0px -12% 0px' });
+  attente.forEach((c) => entree.observe(c));
+
+  // Une recherche dans la page ou une arrivée par un lien ne doit jamais laisser un carreau caché.
+  addEventListener('beforeprint', () => attente.forEach((c) => c.classList.remove('en-attente')));
+}
+
+if (tactile.matches) {
+  const centre = new IntersectionObserver((vus) => {
+    for (const v of vus) v.target.classList.toggle('au-centre', v.isIntersecting);
+  }, { rootMargin: '-46% 0px -46% 0px' });
+  tisses.forEach((c) => centre.observe(c));
+}
+
+// Le choix « Voir en liste » est gardé pendant la visite.
+const bascule = document.querySelector<HTMLInputElement>('#vue-liste');
+if (bascule) {
+  try { bascule.checked = sessionStorage.getItem('vue') === 'liste'; } catch {}
+  bascule.addEventListener('change', () => {
+    try { sessionStorage.setItem('vue', bascule.checked ? 'liste' : 'toile'); } catch {}
+  });
+}

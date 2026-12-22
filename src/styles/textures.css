@@ -1,0 +1,27 @@
+/* Toutes les textures du site. Pour en changer une, remplacez le fichier ou modifiez son adresse ici. */
+:root {
+  --trame: url('../assets/textures/provisoires/trame.svg');
+  --papier: url('../assets/textures/provisoires/papier.svg');
+  --couture-v: url('../assets/textures/provisoires/couture-verticale.svg');
+  --couture-h: url('../assets/textures/provisoires/couture-horizontale.svg');
+  --duites: url('../assets/textures/provisoires/duites.svg');
+  --lisiere-g: url('../assets/textures/provisoires/lisiere-gauche.svg');
+  --lisiere-d: url('../assets/textures/provisoires/lisiere-droite.svg');
+}
+/* Une série = une couleur, ses fils et sa frange. */
+[data-serie='empires-oublies'] {
+  --bande: #23305c;
+  --chaine: url('../assets/textures/provisoires/chaine-empires-oublies.svg');
+  --frange: url('../assets/textures/provisoires/frange-empires-oublies.svg');
+  --h-motif: 18rem;
+}
+[data-serie='mythe-ou-realite'] {
+  --bande: #a4472a;
+  --chaine: url('../assets/textures/provisoires/chaine-mythe-ou-realite.svg');
+  --frange: url('../assets/textures/provisoires/frange-mythe-ou-realite.svg');
+  --h-motif: 4.9rem;
+}
+@media (min-width: 48rem) {
+  [data-serie='empires-oublies'] { --h-motif: 26rem; }
+  [data-serie='mythe-ou-realite'] { --h-motif: 8rem; }
+}

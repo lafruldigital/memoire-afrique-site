@@ -1,0 +1,40 @@
+---
+import '../styles/toile.css';
+import Carreau from './Carreau.astro';
+import { typo, type DonneesCarreau, type Serie } from '../donnees/episodes';
+
+interface Props {
+  series: Serie[];
+  carreaux: DonneesCarreau[];
+}
+const { series, carreaux } = Astro.props;
+---
+
+<section class="toile" aria-labelledby="titre-toile">
+  <div class="toile-barre">
+    <h2 id="titre-toile" class="titre-section">La Toile</h2>
+    <p>Une bande par série, un carreau par épisode. Le plus récent est en haut.</p>
+    <label class="bascule">
+      <input type="checkbox" id="vue-liste" autocomplete="off" />
+      <span class="case" aria-hidden="true"></span>
+      <span>Voir en liste</span>
+    </label>
+  </div>
+  <div class="metier" style={`--bandes:${series.length}`}>
+    {series.map((s) => {
+      const siens = carreaux.filter((c) => c.serie === s.id);
+      return (
+        <section class="bande" data-serie={s.id} aria-labelledby={`bande-${s.id}`}>
+          <h3 class="nom-bande" id={`bande-${s.id}`}><a href={`/series/${s.id}/`}>{typo(s.data.nom)}</a></h3>
+          <ol class="carreaux">{siens.map((c, i) => <Carreau carreau={c} rang={i} />)}</ol>
+          <span class="reste" aria-hidden="true"></span>
+          <span class="frange" aria-hidden="true"></span>
+        </section>
+      );
+    })}
+  </div>
+</section>
+
+<script>
+  import '../scripts/toile';
+</script>
