@@ -15,7 +15,7 @@ const dernier = carreaux.find((c) => c.adresse);
     <div class="une">
       <h1 class="titre-page">Mémoire d’Afrique</h1>
       <p class="phrase">L’histoire de l’Afrique, de ses îles et de ses diasporas, racontée en vidéos courtes. Chaque épisode est publié avec ses sources.</p>
-      {dernier ? <DernierEpisode carreau={dernier} /> : <p class="phrase">Les premiers épisodes arrivent bientôt.</p>}
+      {dernier ? <DernierEpisode carreau={dernier} /> : <p class="phrase">Les premiers épisodes arrivent bientôt.</p>}
       <a class="etiquette-cousue" href="/proposez-un-sujet/">Proposez un sujet</a>
     </div>
     <Toile series={series} carreaux={carreaux} />

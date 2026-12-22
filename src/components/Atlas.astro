@@ -64,7 +64,7 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
             {e.lieux.length ? enumerer(e.lieux.map((l) => l.nom)) : 'Lieu à venir'}
             {e.lieux.some((l) => l.conteste) && <span class="nuance">Emplacement approximatif ou discuté : {enumerer(e.lieux.filter((l) => l.conteste).map((l) => l.nom))}.</span>}
           </p>
-          <p class="suite">{e.adresse ? <a href={e.adresse}>Voir l’épisode</a> : <b>Bientôt</b>}</p>
+          <p class="suite">{e.adresse ? <a href={e.adresse}>Voir l’épisode</a> : <b>Bientôt</b>}</p>
         </li>
       ))}
     </ol>
