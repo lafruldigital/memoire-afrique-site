@@ -87,7 +87,13 @@ if (atlas) {
     etat.textContent = '';
     cadrer(n?.dataset.cadre);
     peindre();
-    if (adresse) history.replaceState(history.state, '', id ? `#${id}` : location.pathname + location.search);
+    if (adresse) {
+      // Ouvrir une notice ajoute une étape : le bouton « retour » du téléphone la referme.
+      if (id && !avant) history.pushState({ notice: true }, '', `#${id}`);
+      else if (id) history.replaceState(history.state, '', `#${id}`);
+      else if (history.state?.notice) history.back();
+      else history.replaceState(null, '', location.pathname + location.search);
+    }
     if (n) {
       // Le haut de la feuille doit être à l'écran ; sur téléphone, juste sous la carte.
       const b = n.getBoundingClientRect(), seuil = large.matches ? 72 : carte.getBoundingClientRect().height + 70;
@@ -168,7 +174,7 @@ if (atlas) {
   new ResizeObserver(() => { nommer(); suivre(); }).observe(carte);
   addEventListener('scroll', () => { if (choisi) suivre(); }, { passive: true });
   addEventListener('resize', () => suivre());
-  addEventListener('hashchange', () => choisir(lire(), { adresse: false }));
+  for (const f of ['popstate', 'hashchange']) addEventListener(f, () => choisir(lire(), { adresse: false }));
   if (Number(annee.value) < 1000) remonter();
   peindre();
   const id = lire();

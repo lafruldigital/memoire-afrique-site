@@ -4,7 +4,7 @@ import { vueDe } from '../../donnees/projection';
 import { DIVERS } from './dessins';
 import { CORDON, SOMMETS_CORDON, TERRES } from './dessins-carte';
 import type { Rect } from './moteur';
-import { ENCRE, lineaire, PLAT, tendre, type Instant, type Jeu, type Theatre } from './theatre';
+import { ENCRE, lineaire, PLAT, souffler, tendre, type Instant, type Jeu, type Theatre } from './theatre';
 
 const REGION = { x: 0, y: 230, cote: 1500 }; // la part du fond de carte gardée dans le patron (outils/carte.mjs)
 const PAS = 28; // points par courbe
@@ -98,10 +98,18 @@ function preparer({ ou, moteur, tactile, doigt, demander, vide }: Theatre): Jeu 
   const rien = pleine(new Uint8Array(4), 1);
   let zones = rien, zonesAvant = rien, cleZones = '', pousse = 1;
   /** Les territoires montrés ont changé : les nouveaux poussent depuis leur cœur, les anciens se retirent. */
-  function semer() {
+  async function semer() {
     const vus = territoires.filter((t) => t.e.classList.contains('actif')), cle = vus.map((t) => t.e.dataset.notice).join();
     if (cle === cleZones) return;
     cleZones = cle;
+    // Un territoire à la fois, en rendant la main : la page reste vive pendant la préparation.
+    let depuis = performance.now();
+    for (const t of vus) {
+      if (t.champ) continue;
+      creuser(t);
+      if (performance.now() - depuis > 6) { await souffler(); depuis = performance.now(); }
+      if (cleZones !== cle) return; // le choix a changé entre-temps
+    }
     if (zonesAvant !== rien) gl.deleteTexture(zonesAvant);
     zonesAvant = zones;
     zones = rien;
@@ -118,6 +126,7 @@ function preparer({ ou, moteur, tactile, doigt, demander, vide }: Theatre): Jeu 
       }
     }
     zones = pleine(d, GRAIN);
+    demander();
   }
 
   /* ---------- Cadrage ---------- */
@@ -131,8 +140,8 @@ function preparer({ ou, moteur, tactile, doigt, demander, vide }: Theatre): Jeu 
     if (ici && vueLue !== nom) { depart = ici; voyage = 0; } else if (voyage >= 1) ici = null;
     vueLue = nom;
   }
-  addEventListener('carte-trace', () => { trace = performance.now(); semer(); if (vueLue !== (atlas.dataset.cadre ?? atlas.dataset.vue)) mesurer(); demander(); });
-  addEventListener('carte-zones', () => { semer(); demander(); });
+  addEventListener('carte-trace', () => { trace = performance.now(); void semer(); if (vueLue !== (atlas.dataset.cadre ?? atlas.dataset.vue)) mesurer(); demander(); });
+  addEventListener('carte-zones', () => { void semer(); demander(); });
   addEventListener('carte-cadre', () => { mesurer(); demander(); });
 
   const doux = (t: number) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
@@ -211,7 +220,7 @@ function preparer({ ou, moteur, tactile, doigt, demander, vide }: Theatre): Jeu 
 
   const ranger = () => { for (const { e } of [...lieux, ...mers]) e.style.transform = ''; };
   void vide;
-  semer();
+  void semer();
   return { mesurer, dessiner, ranger, oeilFixe: true, force: 0.35, occupe: () => voyage < 1 || pousse < 1 || performance.now() - trace < 900 };
 }
 

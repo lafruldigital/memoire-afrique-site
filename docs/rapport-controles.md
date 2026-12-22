@@ -17,11 +17,13 @@ Mesuré le 22 décembre 2026, une mesure par page (Lighthouse mobile, 90 demand�
 | Frise | 100 | 1,6 s | 241 Ko |
 | Quiz | 100 | 0,9 s | 130 Ko |
 
-- Avec la 3D : accueil, carte des épisodes et épisode 99, routes 100, royaumes 95.
+- Avec la 3D : accueil, carte des épisodes et épisode 99, routes 100 (une mesure chacune).
+- Carte des royaumes avec la 3D : une première mesure donnait 95. Quatre essais de plus : 94 en médiane, 81 au pire, un essai raté. Les territoires sont maintenant calculés par petits morceaux : 99 en médiane, 97 au pire, sur quatre mesures.
 - Formats : dix tailles, de 320 × 568 à 2560 × 1300, debout et couché. Aucun débordement. Deux défauts trouvés et corrigés : un titre coupé au milieu d'un mot sur tablette (page épisode), une frise trop serrée sur tablette couchée.
 - Accessibilité : 128 contrôles automatiques à 320, 360, 768 et 1440 px, aucun défaut.
 - Contraste des textes sur le tissu : 4,7 au plus bas pour 4,5 demandés. Noms de lieux sur les cartes : 6,9 au plus bas.
 - Cartes : souris, doigt, clavier, Échap, adresse directe, sans JavaScript et animations réduites, vérifiés.
+- Défauts trouvés à la relecture et corrigés : une recherche sans résultat ouverte par un lien affichait tous les épisodes ; sur téléphone, « retour » quittait la carte au lieu de fermer la notice.
 - La version sans maquette n'affiche aucune notice non validée. Vérifié sur une construction complète.
 - Pas encore vérifié : un vrai téléphone, une vraie tablette, Safari, Firefox.
 

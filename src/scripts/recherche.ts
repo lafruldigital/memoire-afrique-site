@@ -33,7 +33,7 @@ if (zone) {
     }
   }
 
-  let dernier = '';
+  let dernier: string | null = null; // rien n'est encore rangé : une première recherche sans résultat doit s'afficher
   function actualiser(glisser = true) {
     const p = PERIODES.find((x) => x.id === periode.value), s = serie.value;
     const ids = (q.value.trim() ? chercher(base, q.value) : base.map((x) => x.fiche.id)).filter((id) => {
