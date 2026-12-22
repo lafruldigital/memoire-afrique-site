@@ -2,7 +2,7 @@
 
 Mesuré le 22 décembre 2026, sur un ordinateur de test, avec le site construit comme pour la mise en ligne. Les chiffres seront refaits sur la vraie adresse à l'étape 8.
 
-## Couleurs, typographie et cartes à thèmes (branche `palette-et-cartes`)
+## Couleurs, typographie et cartes à thèmes (version adoptée)
 
 Mesuré le 22 décembre 2026, une mesure par page (Lighthouse mobile, 90 demandés). Les notices ont été validées dans la copie de mesure seulement.
 
@@ -25,7 +25,7 @@ Mesuré le 22 décembre 2026, une mesure par page (Lighthouse mobile, 90 demand�
 - La version sans maquette n'affiche aucune notice non validée. Vérifié sur une construction complète.
 - Pas encore vérifié : un vrai téléphone, une vraie tablette, Safari, Firefox.
 
-## Le même niveau partout (branche `premium-partout`)
+## Le même niveau partout (version adoptée)
 
 Mesuré le 22 décembre 2026, une mesure par page (Lighthouse mobile, 90 demandés).
 

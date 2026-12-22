@@ -119,7 +119,7 @@ Le fondateur a choisi le geste « l'archive se tisse » et cinq changements, apr
 
 L'image du récit d'ouverture est celle du dernier épisode publié. S'il n'y en a pas, c'est le premier épisode annoncé qui a une archive.
 
-## Le même niveau partout (22 décembre 2026, branche `premium-partout`, à valider)
+## Le même niveau partout (22 décembre 2026, version adoptée)
 
 Demande du fondateur : étendre la version premium à toutes les pages. Le sceau, les couleurs et les textes ne changent pas. Le geste « l'archive se tisse » reste réservé à l'accueil et aux épisodes. Chaque autre page a son propre effet.
 
@@ -152,7 +152,7 @@ Demande du fondateur : étendre la version premium à toutes les pages. Le sceau
 
 **Textes nouveaux, à valider.** « L'Afrique, vue d'Anvers en 1570 », « Promenez la loupe sur la carte. », et les cinq légendes.
 
-## Couleurs, typographie et cartes à thèmes (22 décembre 2026, branche `palette-et-cartes`, à valider)
+## Couleurs, typographie et cartes à thèmes (22 décembre 2026, version adoptée)
 
 Demande du fondateur : un fond brun plus clair, une police plus lisible, des couleurs mieux accordées, une carte des royaumes avec un descriptif au clic, et tous les formats d'écran soignés. Les effets ne changent pas.
 
