@@ -2,7 +2,7 @@
 
 Mesuré le 22 décembre 2026, sur un ordinateur de test, avec le site construit comme pour la mise en ligne. Les chiffres seront refaits sur la vraie adresse à l'étape 8.
 
-## Branche `premium-archives`
+## Version adoptée : archives et geste signature
 
 Le geste « l'archive se tisse » et les cinq changements, mesurés le 22 décembre 2026 sur l'ordinateur de test, sans carte graphique.
 

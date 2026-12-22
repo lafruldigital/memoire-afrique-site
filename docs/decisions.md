@@ -86,7 +86,7 @@ Demandes du fondateur : animer tous les boutons, ranger le site pour que chacun 
 - Une visite qui commence par une autre page n'a pas de rideau : le sceau se pose dans le menu.
 - Le sceau est le fichier fourni, sans retouche. Son dos est un simple disque cousu.
 
-## Archives et geste signature (22 décembre 2026, branche `premium-archives`)
+## Archives et geste signature (22 décembre 2026, version adoptée)
 
 Le fondateur a choisi le geste « l'archive se tisse » et cinq changements, après un diagnostic.
 
