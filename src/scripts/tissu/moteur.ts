@@ -175,6 +175,13 @@ export async function creerMoteur(toile: HTMLCanvasElement, pagePrete: Promise<u
     gl!.scissor(0, Math.floor(y0 / m.px), toile.width, Math.max(0, Math.ceil((y1 - y0) / m.px)));
     envoyerOnde();
   }
+  /** Du plus proche au plus lointain : la carte graphique ne calcule pas ce qui est caché. */
+  function empiler(dessin: () => void) {
+    gl!.enable(gl!.DEPTH_TEST);
+    gl!.clear(gl!.DEPTH_BUFFER_BIT);
+    dessin();
+    gl!.disable(gl!.DEPTH_TEST);
+  }
   /** Dessine une pièce seule, puis la copie dans son propre cadre : elle peut suivre l'écran sans trembler. */
   function aPart(cadre: CanvasRenderingContext2D, W: number, H: number, dessin: () => void) {
     const garde = { ...m }, l = Math.min(toile.width, Math.round(W / m.px)), h = Math.min(toile.height, Math.round(H / m.px));
@@ -229,5 +236,5 @@ export async function creerMoteur(toile: HTMLCanvasElement, pagePrete: Promise<u
     gl!.bindVertexArray(grille);
     return (premier: number, nombre: number) => { gl!.bindVertexArray(vao); gl!.drawArrays(gl!.TRIANGLE_STRIP, premier, nombre); gl!.bindVertexArray(grille); };
   }
-  return { gl, m, PAS, texture, tailler, ancrer, onduler, relief, poser, commencer, aPart, regler, dessiner, rubans };
+  return { gl, m, PAS, texture, tailler, ancrer, onduler, relief, poser, commencer, aPart, empiler, regler, dessiner, rubans };
 }

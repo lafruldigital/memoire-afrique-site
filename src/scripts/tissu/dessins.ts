@@ -36,7 +36,7 @@ void main(){
   vP=a*uRect.zw; vZ=z;
   float w=(1100.-z)/1100.;
   vec2 e=uVue.zw+(p-uVue.zw)/w; e.y-=uGrille.z;
-  gl_Position=vec4((e.x/uVue.x*2.-1.)*w,(1.-e.y/uVue.y*2.)*w,0.,w);
+  gl_Position=vec4((e.x/uVue.x*2.-1.)*w,(1.-e.y/uVue.y*2.)*w,-z*.0015*w,w);
 }`;
 
 export const COMMUN = `#version 300 es

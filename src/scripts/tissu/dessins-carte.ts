@@ -40,7 +40,7 @@ void main(){
   }
   if(min(min(p.x,p.y),min(uTaille.x-p.x,uTaille.y-p.y))<17.) discard; // la broderie s'arrête avant l'ourlet
   if(terre(p,.6)<.5) discard;
-  vec2 e=vec2(2.5,0.); vec2 pente=vec2(terre(p+e.xy,4.)-terre(p-e.xy,4.),terre(p+e.yx,4.)-terre(p-e.yx,4.));
+  float bord=terre(p,5.); vec2 e=vec2(3.,0.),pente=(vec2(terre(p+e.xy,5.),terre(p+e.yx,5.))-bord)*1.8;
   if(uMode==1){ rendre(eclairer(COTON*(.72+.2*h1(floor(p.x*.5)+floor(p.y*.5)*3.)),-pente*3.4,vec3(0.,1.,0.),.1,.6,1.),1.); return; }
   // Dessus : des rangs de points lancés, bordés d'un cordonnet.
   float R=5.,rang=floor(p.y/R),v=fract(p.y/R)-.5,x=p.x/27.+h1(rang)*9.,w=fract(x)-.5,n=floor(x),detail=net();
@@ -48,7 +48,7 @@ void main(){
   g=vec2(bout*sign(w)*.6,sin(PI*v)*1.05)*mix(.5,1.,detail)+vec2(.2,-.28)*sin(p.x*1.15+p.y*2.7)*detail;
   creux=mix(.6,1.06,cos(PI*v))*mix(1.,.76,bout);
   base=COTON*vec3(.83,.79,.71)*(.86+.22*h1(rang*3.1+n*7.7)); T=vec3(1.,0.,0.);
-  float bord=terre(p,5.),k=(bord-.63)/.13;
+  float k=(bord-.63)/.13;
   if(abs(k)<1.){
     vec2 dir=normalize(-pente+1e-5),t=vec2(-dir.y,dir.x);
     g=dir*k*-1.25+t*.35*sin(dot(p,t)*1.5+k*2.)*detail; creux=mix(.55,1.12,sqrt(1.-k*k)); base=COTON*.94; T=vec3(t,0.); b=.45;

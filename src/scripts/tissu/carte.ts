@@ -88,7 +88,7 @@ function preparer({ ou, moteur, tactile, doigt, demander, vide }: Theatre): Jeu 
       const t = doux(voyage), k = depart.k * (cible.k / depart.k) ** t, s = depart.k === cible.k ? t : (k - depart.k) / (cible.k - depart.k);
       ici = { k, x: depart.x + (cible.x - depart.x) * s, y: depart.y + (cible.y - depart.y) * s };
     } else ici = { ...cible };
-    const place = ici!, souple = 0.42, attache = r.y, epais = W < 600 ? 9 : 15;
+    const place = ici!, souple = 0.42, attache = r.y, epais = W < 600 ? 9 : 15, rangs = W < 600 ? 3 : 5;
     // La tapisserie s'incline à peine vers la souris, puis revient bien en face.
     const dedans = doigt.dedans && !tactile && !fixe && doigt.x > 0 && doigt.x < W && doigt.y > 0 && doigt.y < H, a = fixe ? 1 : Math.min(1, 5 * dt);
     plan[1] += ((dedans ? (doigt.x / W - 0.5) * 0.07 : 0) - plan[1]) * a;
@@ -101,9 +101,11 @@ function preparer({ ou, moteur, tactile, doigt, demander, vide }: Theatre): Jeu 
       uTerres: terres, uBase: ENCRE, uLod: Math.log2(taille * parPixel),
       uUV: [((r.x - place.x) / place.k - REGION.x) / REGION.cote, ((r.y - place.y) / place.k - REGION.y) / REGION.cote, parPixel, parPixel],
     };
-    moteur.dessiner('terres', r, attache, souple, niveau(0), { ...carte, uMode: 0 });
-    for (let i = 1; i < 5; i++) moteur.dessiner('terres', r, attache, souple, niveau((epais * i) / 5), { ...carte, uMode: 1 });
-    moteur.dessiner('terres', r, attache, souple, niveau(epais), { ...carte, uMode: 2 });
+    moteur.empiler(() => {
+      moteur.dessiner('terres', r, attache, souple, niveau(epais), { ...carte, uMode: 2 }); // le dessus
+      for (let i = rangs - 1; i > 0; i--) moteur.dessiner('terres', r, attache, souple, niveau((epais * i) / rangs), { ...carte, uMode: 1 }); // la tranche
+      moteur.dessiner('terres', r, attache, souple, niveau(0), { ...carte, uMode: 0 }); // la mer
+    });
 
     const choix = atlas.classList.contains('choix'), dense = atlas.classList.contains('dense');
     const lisse = fixe ? 1 : Math.min(1, 12 * dt);
