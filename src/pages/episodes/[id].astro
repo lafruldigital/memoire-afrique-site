@@ -89,8 +89,8 @@ const lieux = d.lieux.map((l) => l.nom).join(', ');
                   {d.corrections.map((k) => (
                     <li>
                       <p><time datetime={k.date.toISOString().slice(0, 10)}>{dateLongue(k.date)}</time></p>
-                      <p>Avant : <del>{typo(k.avant)}</del></p>
-                      <p>Après : <ins>{typo(k.apres)}</ins></p>
+                      <p>Avant : <del>{typo(k.avant)}</del></p>
+                      <p>Après : <ins>{typo(k.apres)}</ins></p>
                     </li>
                   ))}
                 </ul>
@@ -98,7 +98,7 @@ const lieux = d.lieux.map((l) => l.nom).join(', ');
           </section>
 
           <section class="proposer" aria-labelledby="titre-proposer">
-            <h2 id="titre-proposer" class="titre-section">Une question, une idée reçue à vérifier ?</h2>
+            <h2 id="titre-proposer" class="titre-section">Une question, une idée reçue à vérifier ?</h2>
             <a class="etiquette-cousue" href="/proposez-un-sujet/">Proposez un sujet</a>
           </section>
         </div>

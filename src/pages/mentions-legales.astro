@@ -1,0 +1,90 @@
+---
+// Sources des règles : loi n° 2004-575, article 1-1 (éditeur et hébergeur) ; RGPD, article 13 (information des personnes).
+// À relire à chaque nouveau traitement de données : lettre, propositions, votes, mesure d'audience.
+import Base from '../layouts/Base.astro';
+import Courriel from '../components/Courriel.astro';
+import Lecture from '../components/Lecture.astro';
+import { AVEC_DEMONSTRATION } from '../donnees/episodes';
+import { lireMedia } from '../donnees/media';
+
+const m = await lireMedia();
+const sommaire = [
+  { id: 'editeur', nom: 'Éditeur' },
+  { id: 'hebergeur', nom: 'Hébergeur' },
+  { id: 'droits', nom: 'Textes, images et vidéos' },
+  { id: 'donnees', nom: 'Vos données' },
+  { id: 'video', nom: 'Vidéos et cookies' },
+  { id: 'vos-droits', nom: 'Vos droits' },
+];
+---
+
+<Base titre="Mentions légales et confidentialité · Mémoire d’Afrique" description="Éditeur et hébergeur du site, données collectées et droits des visiteurs.">
+  <Lecture titre="Mentions légales et confidentialité" sommaire={sommaire}>
+    <Fragment slot="chapeau">Aucun cookie de suivi, aucune publicité. Mis à jour le <time datetime="2026-12-22">22 décembre 2026</time>.</Fragment>
+
+    <section id="editeur">
+      <h2>Éditeur</h2>
+      <dl class="fiche">
+        <div><dt>Éditeur du site</dt><dd>{m.editeur}</dd></div>
+        <div><dt>Directeur ou directrice de la publication</dt><dd>{m.directeur_publication}</dd></div>
+        <div><dt>Adresse</dt><dd>{m.adresse}</dd></div>
+        {m.telephone && <div><dt>Téléphone</dt><dd>{m.telephone}</dd></div>}
+        <div><dt>E-mail</dt><dd><Courriel /></dd></div>
+        {m.siret && <div><dt>SIRET</dt><dd>{m.siret}</dd></div>}
+      </dl>
+    </section>
+
+    <section id="hebergeur">
+      <h2>Hébergeur</h2>
+      <dl class="fiche">
+        <div><dt>Société</dt><dd>{m.hebergeur.nom}</dd></div>
+        <div><dt>Adresse</dt><dd>{m.hebergeur.adresse}</dd></div>
+        <div><dt>Téléphone</dt><dd>{m.hebergeur.telephone}</dd></div>
+        {m.hebergeur.site && <div><dt>Site</dt><dd><a href={m.hebergeur.site} rel="noopener">cloudflare.com</a></dd></div>}
+      </dl>
+    </section>
+
+    <section id="droits">
+      <h2>Textes, images et vidéos</h2>
+      <p>Les textes, les vidéos, les motifs et le sceau de Mémoire d’Afrique sont protégés par le droit d’auteur. Vous pouvez partager le lien d’un épisode et en citer un court extrait en nommant la source. Pour toute autre utilisation, écrivez-nous.</p>
+      <p>Les images d’archives appartiennent à leurs auteurs ou aux institutions citées. Le crédit et la licence figurent sous chaque image.</p>
+      <p>Le fond de carte vient de Natural Earth (domaine public). Les polices Gentium Plus et Ojuju sont libres, sous licence SIL Open Font License.</p>
+    </section>
+
+    <section id="donnees">
+      <h2>Vos données</h2>
+      <p>L’éditeur nommé plus haut est responsable de ces données. Aucune n’est vendue, ni utilisée pour vous profiler.</p>
+      <h3>Quand vous visitez le site</h3>
+      <p>Pour afficher les pages et bloquer les attaques, notre hébergeur traite votre adresse IP, la page demandée et le type de navigateur. C’est notre intérêt légitime : sans cela, le site ne fonctionne pas. Nous ne tenons aucun journal des visites et nous ne mesurons pas l’audience.</p>
+      <p>Cloudflare est une société américaine qui agit pour notre compte. Pour les données transférées aux États-Unis, elle s’appuie sur le cadre de protection des données entre l’Union européenne et les États-Unis et, à défaut, sur les clauses types de la Commission européenne.</p>
+      <h3>Quand vous nous écrivez</h3>
+      <p>Nous utilisons votre adresse e-mail et votre message pour vous répondre, rien d’autre. Nous les gardons le temps de traiter votre demande, puis un an au plus.</p>
+      <h3>Vos réglages</h3>
+      <p>« Voir en liste » et « Arrêter les animations » sont retenus par votre navigateur, sur votre appareil. Ces choix ne nous sont pas envoyés.</p>
+      {AVEC_DEMONSTRATION && <p class="note">Maquette : la lettre d’information, les propositions de sujets et les votes seront décrits ici à l’étape 5, quand ils fonctionneront.</p>}
+    </section>
+
+    <section id="video">
+      <h2>Vidéos et cookies</h2>
+      <p>Ce site ne dépose aucun cookie. Les vidéos sont hébergées par TikTok. Rien n’est chargé depuis TikTok tant que vous n’appuyez pas sur « Lire la vidéo ».</p>
+      <p>Si vous appuyez, vous acceptez que TikTok reçoive votre adresse IP et dépose ses propres cookies, selon ses propres règles. TikTok en est responsable : <a href="https://www.tiktok.com/legal/page/eea/privacy-policy/fr" rel="noopener">politique de confidentialité de TikTok</a>.</p>
+      <p>Vous pouvez refuser sans rien perdre : la transcription complète se trouve sur la page de chaque épisode. Pour revenir sur votre choix, rechargez la page et effacez les cookies de TikTok dans votre navigateur.</p>
+      <p>Le bouton « Partager sur WhatsApp » est un simple lien. Rien n’est envoyé à WhatsApp avant que vous l’ouvriez.</p>
+    </section>
+
+    <section id="vos-droits">
+      <h2>Vos droits</h2>
+      <p>Vous pouvez demander à consulter vos données, à les corriger, à les effacer, à les récupérer ou à en limiter l’usage, et vous opposer à leur utilisation. Si vous avez donné votre accord, vous pouvez le retirer à tout moment.</p>
+      <p>Écrivez-nous : <Courriel objet="Mes données" />. Nous répondons en un mois au plus.</p>
+      <p>Si la réponse ne vous convient pas, vous pouvez <a href="https://www.cnil.fr/fr/adresser-une-plainte" rel="noopener">adresser une plainte à la CNIL</a>, en ligne ou par courrier : 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07.</p>
+    </section>
+  </Lecture>
+</Base>
+
+<style>
+  .fiche div { display: grid; gap: 0 1.5rem; padding: 0.7rem 0; border-top: 1px solid rgb(84 70 58 / 0.35); }
+  .fiche dt { color: var(--encre-douce); }
+  .fiche dd { font-weight: 700; }
+  .note { padding: 0.8rem 1rem; border: 2px dashed var(--terre); }
+  @media (min-width: 48rem) { .fiche div { grid-template-columns: 15rem minmax(0, 1fr); } }
+</style>

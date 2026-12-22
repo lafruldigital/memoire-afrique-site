@@ -51,6 +51,12 @@ Le site refuse de se construire, avec un message en français qui donne le fichi
 - l'adresse TikTok est l'adresse courte : il faut la longue, avec `/video/` et des chiffres ;
 - deux épisodes d'une même série portent le même numéro.
 
+## Remplir les informations du média
+
+Votre nom, votre adresse, l'e-mail de contact et les liens des réseaux sont dans un seul fichier : `src/content/media/media.yaml`. Remplacez chaque « [À COMPLÉTER] » : le pied de page et les pages À propos, Partenariats, Sources et Mentions légales se mettent à jour.
+
+Avant la mise en ligne, `npm run pret` liste ce qu'il reste à compléter et les liens sans page.
+
 ## Voir le site sur un ordinateur
 
 Il faut Node.js 22 ou plus récent.
@@ -70,6 +76,8 @@ L'adresse s'affiche dans le terminal. Cette version montre aussi l'épisode de d
 | --- | --- |
 | `src/content/episodes/` | un fichier par épisode, et leurs images dans `images/` |
 | `src/content/series/` | un fichier par série |
+| `src/content/media/` | nom, adresse, contact et réseaux du média |
+| `src/pages/` | textes des pages Sources, À propos, Partenariats et Mentions légales |
 | `src/assets/` | textures et motifs provisoires ; pour les remplacer, voir `src/assets/LISEZMOI.md` |
 | `src/assets/carte/` | fond de carte, dessiné par `npm run carte` à partir de Natural Earth |
 | `src/donnees/periodes.ts` | grandes périodes de la frise et de la recherche |

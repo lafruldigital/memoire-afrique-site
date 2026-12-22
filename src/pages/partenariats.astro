@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import Courriel from '../components/Courriel.astro';
+import Lecture from '../components/Lecture.astro';
+
+const sommaire = [
+  { id: 'media', nom: 'Le média' },
+  { id: 'ligne', nom: 'La ligne éditoriale' },
+  { id: 'formes', nom: 'Travailler ensemble' },
+  { id: 'regles', nom: 'Nos règles' },
+  { id: 'ecrire', nom: 'Nous écrire' },
+];
+const formes = [
+  ['Institutions, musées et archives', 'Vous conservez des documents ou des objets liés à un épisode : nous pouvons les montrer, avec votre autorisation écrite et votre crédit.'],
+  ['Historiens et spécialistes', 'Vous travaillez sur une période, un lieu ou une langue : vous pouvez relire un sujet, signaler une source ou intervenir dans un épisode.'],
+  ['Créateurs et associations', 'Vous vous adressez au même public : un épisode en commun, une reprise ou une rencontre se préparent ensemble.'],
+  ['Soutien d’une série', 'Vous souhaitez aider le média à produire : votre soutien est annoncé clairement, sans droit de regard sur le contenu.'],
+];
+---
+
+<Base titre="Partenariats · Mémoire d’Afrique" description="Mémoire d’Afrique, sa ligne éditoriale et les façons de travailler ensemble.">
+  <Lecture titre="Partenariats" sommaire={sommaire}>
+    <Fragment slot="chapeau">Un partenariat est toujours signalé clairement. Il n’influence jamais le contenu.</Fragment>
+
+    <section id="media">
+      <h2>Le média</h2>
+      <p>Mémoire d’Afrique raconte l’histoire de l’Afrique, de ses îles et de ses diasporas en vidéos courtes, pour un public francophone. Les vidéos paraissent sur les réseaux ; ce site conserve chaque épisode avec sa transcription et ses sources.</p>
+      <p><a href="/">Voir les épisodes</a></p>
+    </section>
+
+    <section id="ligne">
+      <h2>La ligne éditoriale</h2>
+      <ul class="points">
+        <li>Un ton clair et posé, sans sensationnalisme ni misérabilisme.</li>
+        <li>Au moins deux sources indépendantes pour chaque fait important.</li>
+        <li>Un fait débattu est présenté comme débattu.</li>
+        <li>Des images créditées, libres de droits ou autorisées par écrit.</li>
+        <li>Les erreurs sont corrigées publiquement, avec la date.</li>
+      </ul>
+      <p><a href="/sources/">Notre méthode en détail</a></p>
+    </section>
+
+    <section id="formes">
+      <h2>Travailler ensemble</h2>
+      <dl class="formes">{formes.map(([nom, texte]) => <div><dt>{nom}</dt><dd>{texte}</dd></div>)}</dl>
+    </section>
+
+    <section id="regles">
+      <h2>Nos règles</h2>
+      <ul class="points">
+        <li>Le partenaire est nommé dans la vidéo et sur la page de l’épisode.</li>
+        <li>Il ne choisit ni les sources, ni le verdict, ni les corrections.</li>
+        <li>Un sujet reste ouvert à la critique, même quand il concerne un partenaire.</li>
+      </ul>
+    </section>
+
+    <section id="ecrire">
+      <h2>Nous écrire</h2>
+      <p>Présentez-vous en quelques lignes et dites-nous ce que vous avez en tête : <Courriel objet="Partenariat" /></p>
+    </section>
+  </Lecture>
+</Base>
+
+<style>
+  .formes { display: grid; gap: 1.35rem; }
+  .formes div { padding-top: 0.8rem; background: linear-gradient(90deg, var(--terre) 60%, transparent 0) left top / 18px 3px repeat-x; }
+  .formes dt { font-weight: 700; font-size: 1.1875rem; line-height: 1.3; }
+  @media (min-width: 48rem) { .formes { grid-template-columns: 1fr 1fr; gap: 1.75rem 2.25rem; } }
+</style>

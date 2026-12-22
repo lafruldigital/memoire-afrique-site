@@ -1,0 +1,44 @@
+---
+// Une page de texte : titre sur fond sombre, lecture sur coton, sommaire qui reste visible sur ordinateur.
+interface Props { titre: string; sommaire: { id: string; nom: string }[] }
+const { titre, sommaire } = Astro.props;
+---
+
+<article class="page-lecture">
+  <header>
+    <h1 class="titre-page">{titre}</h1>
+    <p><slot name="chapeau" /></p>
+  </header>
+  <div class="coton">
+    <div class="corps">
+      <nav aria-label="Sur cette page">
+        <ul>{sommaire.map((s) => <li><a href={`#${s.id}`}>{s.nom}</a></li>)}</ul>
+      </nav>
+      <div class="texte"><slot /></div>
+    </div>
+  </div>
+</article>
+
+<style>
+  header { padding: 1.5rem var(--marge) 2.25rem; background: var(--couture-h) repeat-x left bottom; }
+  h1 { font-size: clamp(2.1rem, 1.4rem + 3vw, 3.75rem); }
+  header p { max-width: 40rem; margin-top: 0.7rem; font-size: 1.1875rem; line-height: 1.42; text-wrap: pretty; }
+  .corps { padding: 0.75rem var(--marge) 4rem; }
+  nav ul { display: flex; flex-wrap: wrap; gap: 0 1.35rem; }
+  nav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .texte { max-width: 42rem; }
+  .texte :global(section) { padding-top: 2.25rem; scroll-margin-top: 4rem; }
+  .texte :global(h2) { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.6rem, 1.35rem + 1.1vw, 2.2rem); line-height: 1.1; margin-bottom: 0.8rem; text-wrap: balance; }
+  .texte :global(h3) { font-size: 1.1875rem; line-height: 1.3; margin: 1.4rem 0 0.25rem; }
+  .texte :global(p + p), .texte :global(ul + p), .texte :global(p + ul), .texte :global(dl + p) { margin-top: 0.85rem; }
+  .texte :global(.points > li) { position: relative; padding-left: 1.6rem; }
+  .texte :global(.points > li + li) { margin-top: 0.5rem; }
+  .texte :global(.points > li::before) { content: ''; position: absolute; left: 0; top: 0.72em; width: 0.95rem; height: 3px; background: var(--terre); }
+  @media (min-width: 64rem) {
+    header { padding-block: 2.75rem 3.25rem; }
+    .corps { display: grid; grid-template-columns: 16rem minmax(0, 42rem); gap: clamp(2.5rem, 7vw, 7rem); padding-block: 1.25rem 6rem; }
+    nav { position: sticky; top: 6.5rem; align-self: start; margin-top: 1.75rem; }
+    nav ul { display: grid; }
+    .texte :global(section) { scroll-margin-top: 4.5rem; }
+  }
+</style>

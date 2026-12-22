@@ -38,7 +38,7 @@ const reperes: Repere[] = tous.map(([serie, n]) => {
 ---
 
 <Base titre="Essai : 48 épisodes fictifs" description="Page d’essai">
-  <h1 class="hors-ecran">Essai : 48 épisodes fictifs</h1>
+  <h1 class="hors-ecran">Essai : 48 épisodes fictifs</h1>
   {nom === 'toile-48' && <Toile series={series} carreaux={carreaux} />}
   {nom === 'frise-48' && <div style="padding: 1rem var(--marge) 4rem"><Frise episodes={reperes} /></div>}
   {nom === 'carte-48' && <Atlas episodes={reperes} />}

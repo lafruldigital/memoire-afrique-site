@@ -37,7 +37,7 @@ const lecteur = tiktok
   </div>
   <figcaption>
     {lecteur && (
-      <p>La vidéo est hébergée par {lecteur.nom}. Elle se charge seulement si vous appuyez sur « Lire la vidéo » : {lecteur.nom} peut alors déposer ses cookies. <a href={video.url} rel="noopener">Voir sur {lecteur.nom}</a></p>
+      <p>La vidéo est hébergée par {lecteur.nom}. Elle se charge seulement si vous appuyez sur « Lire la vidéo » : {lecteur.nom} peut alors déposer ses cookies. <a href="/mentions-legales/#video">En savoir plus</a> · <a href={video.url} rel="noopener">Voir sur {lecteur.nom}</a></p>
     )}
     {image?.fichier && <p class="credit">Image : {image.credit}. {image.licence}.</p>}
   </figcaption>

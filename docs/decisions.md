@@ -22,6 +22,14 @@ Plan validé par le fondateur le 22 décembre 2026. Le cahier des charges reste 
 | Images BnF / Gallica | À éviter. |
 | Animations | Un bouton « Arrêter les animations », près de la Toile et en pied de page, en plus du réglage du téléphone. |
 
+## Textes à valider par le fondateur
+
+Écrits à l'étape 4 à partir de la ligne éditoriale. Ils engagent le média.
+
+- Sources : la méthode en quatre étapes, et la partie sur l'intelligence artificielle.
+- Partenariats : les quatre formes proposées et les trois règles.
+- Mentions légales : les messages reçus sont gardés un an au plus après réponse ; aucun journal des visites (ne pas activer les journaux du Worker sans mettre cette page à jour).
+
 ## À décider
 
 - « L'Afrique n'avait pas d'écriture » : points à placer sur la carte pour l'Égypte et le Cameroun.

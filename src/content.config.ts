@@ -110,4 +110,23 @@ const series = defineCollection({
   }),
 });
 
-export const collections = { episodes, series };
+// Les informations du média : une adresse valable, ou « [À COMPLÉTER] » en attendant.
+const aVenir = '[À COMPLÉTER]';
+const lien = z.string().trim().nullish().transform((v) => v || null)
+  .refine((v) => v === null || v === aVenir || /^https:\/\/[^\s]+$/.test(v), 'l’adresse doit commencer par https://');
+const media = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/media' }),
+  schema: champs({
+    nom: texte('nom'),
+    editeur: texte('editeur'),
+    directeur_publication: texte('directeur_publication'),
+    adresse: texte('adresse'),
+    telephone: texteOuVide,
+    siret: nombreOuVide,
+    email: texte('email').refine((v) => v === aVenir || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), '« email » n’est pas une adresse e-mail.'),
+    reseaux: champs({ tiktok: lien, instagram: lien, facebook: lien }),
+    hebergeur: champs({ nom: texte('hebergeur › nom'), adresse: texte('hebergeur › adresse'), telephone: texte('hebergeur › telephone'), site: lien }),
+  }),
+});
+
+export const collections = { episodes, series, media };

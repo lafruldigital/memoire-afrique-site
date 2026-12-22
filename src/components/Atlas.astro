@@ -64,12 +64,12 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
             {e.lieux.length ? enumerer(e.lieux.map((l) => l.nom)) : 'Lieu à venir'}
             {e.lieux.some((l) => l.conteste) && <span class="nuance">Emplacement approximatif ou discuté : {enumerer(e.lieux.filter((l) => l.conteste).map((l) => l.nom))}.</span>}
           </p>
-          <p class="suite">{e.adresse ? <a href={e.adresse}>Voir l’épisode</a> : <b>Bientôt</b>}</p>
+          <p class="suite">{e.adresse ? <a href={e.adresse}>Voir l’épisode</a> : <b>Bientôt</b>}</p>
         </li>
       ))}
     </ol>
     <button type="button" class="tout avec-js" hidden>Montrer tous les épisodes</button>
-    <p class="credit">Fond de carte : Natural Earth, domaine public. Les surfaces sont respectées. Aucune frontière n’est tracée.</p>
+    <p class="credit">Fond de carte : Natural Earth, domaine public. Les surfaces sont respectées. Aucune frontière n’est tracée.</p>
   </div>
 </section>
 

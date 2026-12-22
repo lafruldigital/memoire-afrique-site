@@ -1,0 +1,26 @@
+# Les informations du média, affichées en pied de page et dans les pages À propos, Partenariats et Mentions légales.
+# Remplacez [À COMPLÉTER]. Une ligne vide n'est pas affichée.
+
+nom: "Mémoire d'Afrique"
+
+# L'éditeur du site : le fondateur, en son nom. Obligatoire avant la mise en ligne.
+editeur: "[À COMPLÉTER]"
+directeur_publication: "[À COMPLÉTER]"
+adresse: "[À COMPLÉTER]"
+telephone: "[À COMPLÉTER]"
+siret:                       # après la déclaration de l'activité
+
+# Une adresse e-mail suffit pour tout : questions, corrections, presse, partenariats.
+email: "[À COMPLÉTER]"
+
+# Adresses complètes, par exemple https://www.tiktok.com/@moncompte
+reseaux:
+  tiktok: "[À COMPLÉTER]"
+  instagram: "[À COMPLÉTER]"
+  facebook: "[À COMPLÉTER]"
+
+hebergeur:
+  nom: "Cloudflare, Inc."
+  adresse: "101 Townsend Street, San Francisco, CA 94107, États-Unis"
+  telephone: "+1 (650) 319-8930"
+  site: "https://www.cloudflare.com/fr-fr/"

@@ -1,4 +1,6 @@
 ---
+import Reseaux from './Reseaux.astro';
+
 const liens = [
   { nom: 'À propos et contact', href: '/a-propos/' },
   { nom: 'Partenariats', href: '/partenariats/' },
@@ -14,7 +16,7 @@ const liens = [
     <ul>{liens.map((l) => <li><a href={l.href}>{l.nom}</a></li>)}</ul>
   </nav>
   <div>
-  <p>TikTok, Instagram, Facebook : <span>[À COMPLÉTER]</span></p>
+  <Reseaux />
   <button type="button" class="bouton-calme avec-js" data-calme>Arrêter les animations</button>
   </div>
 </footer>
@@ -28,8 +30,7 @@ const liens = [
   ul { display: grid; gap: 0.15rem; }
   a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--coton); }
   a:hover { color: var(--or); }
-  span { white-space: nowrap; }
-  p { color: var(--coton-doux); font-size: 1rem; }
+  div :global(p) { color: var(--coton-doux); font-size: 1rem; }
   @media (min-width: 48rem) {
     .pied { grid-template-columns: auto 1fr; align-items: start; column-gap: 3rem; }
     ul { grid-template-columns: repeat(2, max-content); column-gap: 3rem; }

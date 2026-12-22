@@ -1,0 +1,13 @@
+---
+import { A_COMPLETER, lireReseaux } from '../donnees/media';
+const { prets, attendus } = await lireReseaux();
+---
+
+{prets.length > 0 && <ul class="reseaux">{prets.map((r) => <li><a href={r.url} rel="me noopener">{r.nom}</a></li>)}</ul>}
+{attendus.length > 0 && <p class="attente">{attendus.join(', ')} : <span>{A_COMPLETER}</span></p>}
+
+<style>
+  .reseaux { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .reseaux a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  span { white-space: nowrap; }
+</style>

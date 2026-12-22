@@ -1,0 +1,10 @@
+---
+// L'adresse du média, cliquable quand elle est connue.
+import { A_COMPLETER, lireMedia } from '../donnees/media';
+interface Props { objet?: string }
+const { email } = await lireMedia();
+const { objet } = Astro.props;
+---{email === A_COMPLETER ? <span class="courriel attente">{A_COMPLETER}</span> : <a class="courriel" href={`mailto:${email}${objet ? `?subject=${encodeURIComponent(objet)}` : ''}`}>{email}</a>}<style>
+  .courriel { overflow-wrap: anywhere; font-weight: 700; }
+  .attente { white-space: nowrap; }
+</style>

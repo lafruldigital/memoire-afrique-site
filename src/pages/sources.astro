@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import Courriel from '../components/Courriel.astro';
+import Lecture from '../components/Lecture.astro';
+import { dateLongue, lireEpisodes, lireSeries, titreAffiche, typo } from '../donnees/episodes';
+
+const series = new Map((await lireSeries()).map((s) => [s.id, s]));
+const publies = (await lireEpisodes()).filter((e) => e.data.statut === 'publie').map((e) => ({ adresse: `/episodes/${e.id}/`, titre: titreAffiche(e.data.titre, series.get(e.data.serie)!), sources: e.data.sources.length, corrections: e.data.corrections }));
+const corrections = publies.flatMap((e) => e.corrections.map((c) => ({ ...c, e }))).sort((a, b) => b.date.getTime() - a.date.getTime());
+
+const sommaire = [
+  { id: 'methode', nom: 'Notre méthode' },
+  { id: 'certitude', nom: 'Trois degrés de certitude' },
+  { id: 'ia', nom: 'Intelligence artificielle' },
+  { id: 'sources-episodes', nom: 'Les sources, par épisode' },
+  { id: 'corrections', nom: 'Corrections' },
+];
+const etapes = [
+  ['La recherche', 'Nous partons des historiens universitaires, des publications scientifiques, des archives, des musées et de l’Histoire générale de l’Afrique de l’UNESCO. Une encyclopédie peut servir de point de départ, jamais de source finale.'],
+  ['Le recoupement', 'Chaque fait important s’appuie sur au moins deux sources indépendantes.'],
+  ['La contre-vérification', 'Un second contrôle repart de zéro : il relance ses propres recherches et rouvre les liens. Un fait qui ne tient pas est retiré, ou présenté comme débattu.'],
+  ['La validation', 'Le fondateur relit les sources, le script et les images. Sans son accord, l’épisode n’est pas publié.'],
+];
+---
+
+<Base titre="Sources et corrections · Mémoire d’Afrique" description="Comment Mémoire d’Afrique vérifie ses épisodes, où trouver les sources de chacun, et la liste datée des erreurs corrigées.">
+  <Lecture titre="Sources et corrections" sommaire={sommaire}>
+    <Fragment slot="chapeau">Chaque épisode est publié avec ses sources. Quand nous nous trompons, nous le disons ici, avec la date.</Fragment>
+
+    <section id="methode">
+      <h2>Notre méthode</h2>
+      <ol class="etapes">
+        {etapes.map(([nom, texte]) => <li><h3>{nom}</h3><p>{texte}</p></li>)}
+      </ol>
+      <h3>Ce que nous refusons</h3>
+      <p>Les blogs sans références, les publications de réseaux sociaux, les sites à thèse et la pseudo-histoire. Nous n’inventons aucune source, et nous retirons une date ou un chiffre que nous ne pouvons pas vérifier.</p>
+      <h3>Les images et les cartes</h3>
+      <p>Chaque image porte son crédit. Un portrait imaginaire n’est jamais présenté comme authentique. Sur les cartes, l’étendue d’un empire est toujours approximative : nous ne traçons pas de frontière que les sources ne donnent pas.</p>
+    </section>
+
+    <section id="certitude">
+      <h2>Trois degrés de certitude</h2>
+      <dl class="degres">
+        <div class="etabli"><dt>Établi</dt><dd>Les sources concordent.</dd></div>
+        <div class="debattu"><dt>Débattu</dt><dd>Les historiens ne sont pas d’accord. Nous le disons dans la vidéo.</dd></div>
+        <div class="incertain"><dt>Incertain</dt><dd>Les sources manquent ou se contredisent. Nous le signalons, ou nous n’en parlons pas.</dd></div>
+      </dl>
+    </section>
+
+    <section id="ia">
+      <h2>L’intelligence artificielle dans notre travail</h2>
+      <p>Des outils d’intelligence artificielle nous aident à chercher les sources, à contrôler les faits et à préparer les scripts. Ils peuvent se tromper : c’est pourquoi chaque épisode est relu et validé par le fondateur, qui en est responsable.</p>
+      <p>La voix que vous entendez est celle du fondateur. Sur ce site, aucun visage ni aucune scène historique n’est généré par intelligence artificielle.</p>
+    </section>
+
+    <section id="sources-episodes">
+      <h2>Les sources, par épisode</h2>
+      {publies.length === 0
+        ? <p>Les premiers épisodes arrivent bientôt. Leurs sources paraîtront en même temps qu’eux.</p>
+        : <ul class="liste-sources">{publies.map((e) => <li><a href={`${e.adresse}#titre-sources`}>{e.titre}</a><span>{e.sources} source{e.sources > 1 ? 's' : ''}</span></li>)}</ul>}
+    </section>
+
+    <section id="corrections">
+      <h2>Corrections</h2>
+      <p>Une erreur confirmée est corrigée sur la page de l’épisode et ajoutée à cette liste. Sur les réseaux, un commentaire épinglé sous la vidéo la signale.</p>
+      {corrections.length === 0
+        ? <p class="aucune">Aucune correction à ce jour.</p>
+        : (
+          <ol class="corrections">
+            {corrections.map((c) => (
+              <li>
+                <p><time datetime={c.date.toISOString().slice(0, 10)}>{dateLongue(c.date)}</time> <a href={c.e.adresse}>{c.e.titre}</a></p>
+                <p>Avant : <del>{typo(c.avant)}</del></p>
+                <p>Après : <ins>{typo(c.apres)}</ins></p>
+              </li>
+            ))}
+          </ol>
+        )}
+      <h3>Vous avez repéré une erreur ?</h3>
+      <p>Écrivez-nous en indiquant l’épisode, le passage et votre source : <Courriel objet="Correction" /></p>
+    </section>
+  </Lecture>
+</Base>
+
+<style>
+  /* Les étapes se suivent sur un fil, comme sur la frise. */
+  .etapes { counter-reset: e; position: relative; margin-top: 1.4rem; padding-left: 3rem; }
+  .etapes::before { content: ''; position: absolute; left: 0.95rem; top: 0.8rem; bottom: 1.5rem; width: 4px; background: repeating-linear-gradient(155deg, var(--terre) 0 5px, #7f3520 5px 6.5px); }
+  .etapes li { counter-increment: e; position: relative; }
+  .etapes li + li { margin-top: 1.4rem; }
+  .etapes li::before { content: counter(e); position: absolute; left: -3rem; top: -0.15rem; display: grid; place-items: center; width: 2.15rem; height: 2.15rem; border-radius: 50%; background: var(--terre); color: var(--coton); outline: 2px dashed var(--terre); outline-offset: 2px; box-shadow: 0 0 0 6px var(--coton); font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.2rem; line-height: 1; }
+  .etapes h3 { margin-top: 0; }
+
+  .degres { display: grid; gap: 1.35rem; }
+  .degres dt { font-weight: 700; font-size: 1.1875rem; }
+  .degres div { padding-top: 0.65rem; border-top: 4px solid var(--terre); }
+  .degres .debattu { border-top-style: dashed; }
+  .degres .incertain { border-top-style: dotted; }
+
+  .liste-sources li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; align-items: center; border-top: 1px solid rgb(84 70 58 / 0.35); }
+  .liste-sources a { display: inline-flex; align-items: center; min-height: 3rem; font-weight: 700; }
+  .liste-sources span { color: var(--encre-douce); }
+  .corrections { margin-top: 1rem; }
+  .corrections li { padding: 0.9rem 0; border-top: 1px solid rgb(84 70 58 / 0.35); }
+  .corrections li p + p { margin-top: 0.15rem; }
+  .corrections time { font-weight: 700; margin-right: 0.6rem; }
+  ins { text-decoration: none; }
+  .aucune { font-weight: 700; }
+</style>

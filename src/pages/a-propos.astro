@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import Courriel from '../components/Courriel.astro';
+import Lecture from '../components/Lecture.astro';
+import Reseaux from '../components/Reseaux.astro';
+import { lireSeries, typo } from '../donnees/episodes';
+import { lireMedia } from '../donnees/media';
+
+const series = await lireSeries();
+const media = await lireMedia();
+const sommaire = [
+  { id: 'projet', nom: 'Le projet' },
+  { id: 'series', nom: 'Les séries' },
+  { id: 'toile', nom: 'Pourquoi une toile' },
+  { id: 'contact', nom: 'Contact' },
+];
+---
+
+<Base titre="À propos et contact · Mémoire d’Afrique" description="Qui est derrière Mémoire d’Afrique, ce que racontent ses vidéos et comment nous écrire.">
+  <Lecture titre="À propos" sommaire={sommaire}>
+    <Fragment slot="chapeau">Mémoire d’Afrique raconte l’histoire, la culture et les innovations de l’Afrique, de ses îles et de ses diasporas, en vidéos courtes.</Fragment>
+
+    <section id="projet">
+      <h2>Le projet</h2>
+      <p>Une vidéo défile et disparaît. Ce site garde chaque épisode, avec son résumé, sa transcription et toutes ses sources, pour que vous puissiez le retrouver et le vérifier.</p>
+      <p>Nous parlons d’histoire, sources à l’appui, sans sensationnalisme ni misérabilisme. Les sujets difficiles sont traités en nommant les faits.</p>
+      <p>Mémoire d’Afrique est fondé et dirigé par <strong class="nom">{media.editeur}</strong>, dont vous entendez la voix dans chaque épisode.</p>
+      <p><a href="/sources/">Notre méthode de vérification</a></p>
+    </section>
+
+    <section id="series">
+      <h2>Les séries</h2>
+      <ul class="series">
+        {series.map((s) => (
+          <li data-serie={s.id}>
+            <h3><a href={`/series/${s.id}/`}>{typo(s.data.nom)}</a></h3>
+            <p>{typo(s.data.presentation)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="toile">
+      <h2>Pourquoi une toile</h2>
+      <p>En Afrique de l’Ouest, des tisserands travaillent sur des métiers étroits : ils tissent de longues bandes, puis les cousent côte à côte pour former un grand pagne. Ce site suit la même idée. Chaque série est une bande, chaque épisode un carreau, et l’étoffe grandit à chaque publication.</p>
+      <p>Les motifs sont dessinés pour Mémoire d’Afrique. Nous ne copions aucun motif traditionnel ou royal, car beaucoup portent un sens précis.</p>
+    </section>
+
+    <section id="contact">
+      <h2>Contact</h2>
+      <p>Une question, une correction, une demande de la presse ou un partenariat : <Courriel /></p>
+      <h3>Une idée d’épisode</h3>
+      <p><a href="/proposez-un-sujet/">Proposez un sujet</a></p>
+      <h3>Nos comptes</h3>
+      <Reseaux />
+    </section>
+  </Lecture>
+</Base>
+
+<style>
+  .nom { white-space: nowrap; }
+  .series { display: grid; gap: 1.25rem; }
+  .series li { padding-left: 1.6rem; position: relative; }
+  .series li::before { content: ''; position: absolute; left: 0; top: 0.3rem; bottom: 0.3rem; width: 0.7rem; background: var(--trame), var(--bande); }
+  .series h3 { margin-top: 0; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.4rem; }
+</style>

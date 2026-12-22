@@ -1,0 +1,50 @@
+---
+import '../styles/toile.css';
+import Base from '../layouts/Base.astro';
+---
+
+<Base titre="Page introuvable · Mémoire d’Afrique" description="Cette page n’existe pas ou a changé d’adresse.">
+  <div class="perdu">
+    <div class="mots">
+      <h1 class="titre-page">Page introuvable</h1>
+      <p>L’adresse contient une erreur, ou la page a changé de place. Cherchez un épisode par mot, lieu, personne ou période :</p>
+      <form role="search" action="/recherche/" method="get">
+        <label class="hors-ecran" for="q">Rechercher un épisode</label>
+        <input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" />
+        <button class="etiquette-cousue" type="submit">Rechercher</button>
+      </form>
+      <ul>
+        <li><a href="/">La Toile</a></li>
+        <li><a href="/frise/">La frise</a></li>
+        <li><a href="/carte/">La carte</a></li>
+      </ul>
+    </div>
+    <div class="fils" aria-hidden="true">
+      <div data-serie="empires-oublies"><span class="reste"></span><span class="frange"></span></div>
+      <div data-serie="mythe-ou-realite"><span class="reste"></span><span class="frange"></span></div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .perdu { display: grid; }
+  .mots { padding: 1.75rem var(--marge) 3rem; }
+  h1 { font-size: clamp(2.2rem, 1.5rem + 3.4vw, 4rem); }
+  .mots p { max-width: 34rem; margin: 0.9rem 0 1.25rem; font-size: 1.1875rem; line-height: 1.42; }
+  form { display: flex; flex-wrap: wrap; gap: 0.75rem; max-width: 34rem; }
+  input { flex: 1 1 12rem; min-width: 0; min-height: 3.25rem; padding: 0.5rem 1rem; background: var(--coton); color: var(--encre); color-scheme: light; border: 0; border-radius: 1px; font-size: 1.2rem; }
+  .mots ul { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-top: 1.1rem; }
+  .mots a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  /* Deux bandes commencées, dont le carreau manque. */
+  .fils { order: -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fils div { display: flex; flex-direction: column; height: 13rem; }
+  .fils div:last-child { height: 9.5rem; }
+  .fils .reste { flex: 1; min-height: 0; }
+  @media (min-width: 64rem) {
+    .perdu { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); min-height: 34rem; }
+    .mots { align-self: center; }
+    .fils { order: 0; padding-right: var(--marge); }
+    .fils div { height: 30rem; }
+    .fils div:last-child { height: 21rem; }
+  }
+</style>
