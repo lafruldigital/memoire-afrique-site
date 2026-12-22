@@ -9,12 +9,13 @@ const commun = (a: Boite, b: Boite) => Math.max(0, Math.min(a[2], b[2]) - Math.m
 /**
  * Choisit la place de chaque nom pour qu'aucun ne se chevauche ni ne sorte du cadre.
  * pixels : largeur affichée de la vue. force : un nom sans place libre prend la moins mauvaise.
+ * lettre et haut : la taille moyenne d'une lettre et la hauteur d'une étiquette, en pixels.
  */
-export function placerNoms(points: { nom: string; x: number; y: number }[], vue: Vue, pixels: number, force = false): Cote[] {
+export function placerNoms(points: { nom: string; x: number; y: number }[], vue: Vue, pixels: number, force = false, lettre = 8.4, haut = 20): Cote[] {
   const u = vue.l / pixels; // unités de carte par pixel
   const prises: Boite[] = points.map((p) => [p.x - 7 * u, p.y - 7 * u, p.x + 7 * u, p.y + 7 * u]);
   return points.map((p, i) => {
-    const l = (p.nom.length * 8.4 + 8) * u, h = 20 * u, e = 10 * u, k = 5 * u;
+    const l = (p.nom.length * lettre + 8) * u, h = haut * u, e = 10 * u, k = 5 * u;
     const essais: [Cote, Boite][] = [
       ['d', [p.x + e, p.y - h / 2, p.x + e + l, p.y + h / 2]],
       ['g', [p.x - e - l, p.y - h / 2, p.x - e, p.y + h / 2]],

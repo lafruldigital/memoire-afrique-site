@@ -32,15 +32,15 @@ export function metierDeMots(moteur: Moteur, placer: (e: HTMLElement) => Rect) {
     const c = document.createElement('canvas'), n: [number, number] = [Math.round(r.w / maille[0]), Math.round(r.h / maille[1])];
     [c.width, c.height] = n;
     const x = c.getContext('2d')!;
-    for (const [y, h, teinte] of [[2, 2, '#a4472a'], [5, 1, '#e3a72f'], [7, 3, '#23305c'], [11, 1, '#e3a72f']] as const) {
+    for (const [y, h, teinte] of [[2, 2, '#a4482b'], [5, 1, '#f0b94e'], [7, 3, '#32466b'], [11, 1, '#f0b94e']] as const) {
       x.fillStyle = teinte; x.fillRect(0, y, n[0], h); x.fillRect(0, n[1] - y - h, n[0], h);
     }
     x.scale(n[0] / r.w, n[1] / r.h);
-    x.fillStyle = '#1a1410';
+    x.fillStyle = '#2b1b0e';
     x.textBaseline = 'alphabetic';
     for (const mot of mots) {
       const s = getComputedStyle(mot), b = placer(mot);
-      x.font = `${s.fontWeight} ${s.fontSize} Ojuju`;
+      x.font = `${s.fontWeight} ${s.fontSize} Lora`;
       const t = x.measureText(mot.textContent!), haut = t.fontBoundingBoxAscent, bas = t.fontBoundingBoxDescent;
       x.fillText(mot.textContent!, b.x - r.x, b.y - r.y + (b.h - haut - bas) / 2 + haut);
     }

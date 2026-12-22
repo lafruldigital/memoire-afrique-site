@@ -5,17 +5,17 @@ import satori from 'satori';
 import sharp, { type OverlayOptions, type Sharp } from 'sharp';
 
 const L = 1200, H = 630;
-const COULEURS = { encre: '#1A1410', coton: '#F6EFE3', or: '#E3A72F', terre: '#A4472A' };
-const BANDES: Record<string, string> = { 'empires-oublies': '#23305C', 'mythe-ou-realite': '#A4472A' };
+const COULEURS = { encre: '#563D2D', coton: '#F8F0E1', or: '#F0B94E', terre: '#A4482B' };
+const BANDES: Record<string, string> = { 'empires-oublies': '#32466B', 'mythe-ou-realite': '#A4482B' };
 
 const lire = (...c: string[]) => readFileSync(join(process.cwd(), ...c));
 const police = (paquet: string, fichier: string) => lire('node_modules/@fontsource', paquet, 'files', fichier);
 let polices: Parameters<typeof satori>[1]['fonts'] | undefined;
 const charger = () => (polices ??= [
-  { name: 'Ojuju', data: police('ojuju', 'ojuju-latin-700-normal.woff'), weight: 700 },
-  { name: 'Ojuju ext', data: police('ojuju', 'ojuju-latin-ext-700-normal.woff'), weight: 700 },
-  { name: 'Gentium', data: police('gentium-plus', 'gentium-plus-latin-400-normal.woff'), weight: 400 },
-  { name: 'Gentium ext', data: police('gentium-plus', 'gentium-plus-latin-ext-400-normal.woff'), weight: 400 },
+  { name: 'Lora', data: police('lora', 'lora-latin-600-normal.woff'), weight: 600 },
+  { name: 'Lora ext', data: police('lora', 'lora-latin-ext-600-normal.woff'), weight: 600 },
+  { name: 'Source Sans', data: police('source-sans-3', 'source-sans-3-latin-400-normal.woff'), weight: 400 },
+  { name: 'Source Sans ext', data: police('source-sans-3', 'source-sans-3-latin-ext-400-normal.woff'), weight: 400 },
 ]);
 
 const motifs = import.meta.glob<string>('../assets/motifs/provisoires/*.svg', { eager: true, query: '?raw', import: 'default' });
@@ -30,7 +30,7 @@ async function bande(svg: string, largeur: number, hauteur: number): Promise<Buf
 
 type Noeud = { type: string; props: Record<string, unknown> };
 const boite = (style: Record<string, unknown>, ...children: (Noeud | string)[]): Noeud => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
-const TITRES = 'Ojuju, Ojuju ext', TEXTE = 'Gentium, Gentium ext';
+const TITRES = 'Lora, Lora ext', TEXTE = 'Source Sans, Source Sans ext';
 
 async function texte(contenu: Noeud): Promise<Buffer> {
   return Buffer.from(await satori(contenu as unknown as Parameters<typeof satori>[0], { width: L, height: H, fonts: charger() }));

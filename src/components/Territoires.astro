@@ -1,0 +1,251 @@
+---
+// Une carte à thème : royaumes, écritures, routes. On choisit une notice sur la carte, dans la liste ou sur la règle du temps ;
+// la carte s'approche, le territoire se tisse, un fil mène au descriptif. Sans JavaScript, tout est écrit à la suite.
+import '../styles/carte.css';
+import '../styles/signes.css';
+import terres from '../assets/carte/terres.svg?url';
+import patron from '../assets/carte/patron.webp?url';
+import patronFin from '../assets/carte/patron-fin.webp?url';
+import Voile from './Voile.astro';
+import type { CarteTheme } from '../donnees/cartes';
+import { GRADUATIONS, surRegle } from '../donnees/regle';
+import { placerNoms } from '../donnees/etiquettes';
+import { TAILLE, VUES } from '../donnees/projection';
+
+interface Props { carte: CarteTheme }
+const { carte } = Astro.props;
+const { notices, objet } = carte;
+const fem = objet.feminin ? 'e' : '';
+const cotes = placerNoms(notices.map((q) => ({ nom: q.court, x: q.lieux[0]!.x, y: q.lieux[0]!.y })), VUES.afrique, 620, false, 10.4, 24);
+
+/** Le tour d'un territoire, arrondi. Il sert au dessin et au tissage. */
+const contour = (zone: string): [number, number][] => {
+  const p = zone.split(' ').map((c) => c.split(',').map(Number) as [number, number]), l = p.length, r: [number, number][] = [];
+  for (let i = 0; i < l; i++) for (let j = 0; j < 5; j++) {
+    const [a, b, c, d] = [-1, 0, 1, 2].map((k) => p[(i + k + l) % l]!), t = j / 5;
+    r.push([0, 1].map((k) => 0.5 * (2 * b![k]! + (c![k]! - a![k]!) * t + (2 * a![k]! - 5 * b![k]! + 4 * c![k]! - d![k]!) * t * t + (3 * b![k]! - a![k]! - 3 * c![k]! + d![k]!) * t ** 3)) as [number, number]);
+  }
+  return r;
+};
+const zones = notices.filter((q) => q.zone).map((q) => ({ q, d: contour(q.zone!).map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ') }));
+const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
+---
+
+<section class="atlas territoires" data-vue="afrique" data-un={objet.un} data-plusieurs={objet.plusieurs} data-fem={fem || undefined} data-moments={carte.moments || undefined}>
+  <div class="colonne-carte">
+    <div class="carte" data-patron={patron} data-patron-fin={patronFin} role="img" aria-label={`${carte.titre} : carte de l’Afrique, sans frontières. La liste donne les mêmes informations.`}>
+      <canvas class="etoffe-3d"></canvas>
+      <div class="fond">
+        <img src={terres} alt="" width={TAILLE} height={TAILLE} fetchpriority="high" />
+        <div class="zones" aria-hidden="true" style={`--terres:url('${terres}')`}>
+          <svg viewBox={`0 0 ${TAILLE} ${TAILLE}`}>
+            <defs><filter id="flou" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"></feGaussianBlur></filter></defs>
+            {zones.map(({ q, d }) => <polygon class="zone" data-notice={q.id} data-teinte={q.teinte} points={d}></polygon>)}
+          </svg>
+        </div>
+        <svg viewBox={`0 0 ${TAILLE} ${TAILLE}`} aria-hidden="true">
+          {notices.filter((q) => q.fil).map((q) => (
+            <g class="fil" data-teinte={q.teinte} data-notice={q.id}>
+              <path class="gaine" pathLength="1" d={q.fil!}></path>
+              <path class="ame" pathLength="1" d={q.fil!}></path>
+            </g>
+          ))}
+        </svg>
+        {notices.map((q, k) => q.lieux.map((l, i) => (
+          <span class:list={['lieu', { conteste: l.conteste, centre: i === 0, tu: i > 0 }]} data-notice={q.id} data-lieu={l.nom} data-court={i === 0 ? q.court : undefined} data-cote={i === 0 ? cotes[k] : 'd'} style={`--x:${l.x.toFixed(1)};--y:${l.y.toFixed(1)}`}><i></i><b>{i === 0 ? q.court : l.nom}</b></span>
+        )))}
+      </div>
+    </div>
+    <p class="etat-carte" role="status"></p>
+    <button type="button" class="bouton-texte recul avec-js" hidden>Voir toute l’Afrique</button>
+  </div>
+
+  <div class="panneau">
+    <div class="epoque avec-js">
+      <div class="epoque-haut"><label for="annee">Remonter le temps</label><output for="annee">Toutes les époques</output></div>
+      <div class="glisse">
+        <input id="annee" type="range" min="0" max="1000" value="1000" step="1" aria-valuetext="Toutes les époques" />
+        <div class="graduations" aria-hidden="true">{GRADUATIONS.map((g) => <span style={`left:${pct(g.ou)}`}>{g.nom}</span>)}</div>
+      </div>
+      <button type="button" class="bouton-texte toutes" hidden>Toutes les époques</button>
+    </div>
+    <ol class="notices">
+      {notices.map((q, k) => (
+        <li id={q.id} class="notice" data-notice={q.id} data-teinte={q.teinte} data-debut={q.debut} data-fin={q.fin} data-cadre={q.cadre} style={`--g:${pct(surRegle(q.debut))};--d:${pct(1 - surRegle(q.fin))}`}>
+          <h2><button type="button" aria-expanded="false" aria-controls={`fiche-${q.id}`}>{q.nom}</button></h2>
+          <p class="quand">{q.periode}</p>
+          <div class="duree" aria-hidden="true"><i></i></div>
+          <div class="fiche" id={`fiche-${q.id}`}>
+            {q.aujourdhui && <p class="aujourdhui">Aujourd’hui : {q.aujourdhui}</p>}
+            {q.signes && (
+              <figure class="signes"><p lang="und" dir={q.signes.droite ? 'rtl' : undefined}>{q.signes.texte}</p><figcaption>{q.signes.legende}</figcaption></figure>
+            )}
+            <p class="recit-notice">{q.texte}</p>
+            {q.image && <Voile archive={q.image} tailles="(min-width: 64rem) 30rem, 92vw" serie="empires-oublies" />}
+            {q.reperes.length > 0 && <dl>{q.reperes.map((r) => <div><dt>{r.quand}</dt><dd>{r.quoi}</dd></div>)}</dl>}
+            {q.debattu && <p class="debattu"><strong>Ce qui est débattu.</strong> {q.debattu}</p>}
+            <p class="sur-carte"><strong>Sur la carte.</strong> {q.lieux.map((l, i) => <>{i > 0 && (i === q.lieux.length - 1 ? ' et ' : ', ')}{l.nom}{l.role && ` (${l.role})`}</>)}.{q.lieux.some((l) => l.conteste) && ' Un cercle de points : emplacement discuté.'}{q.etendue && ` ${q.etendue}`}</p>
+            <p class="ses-sources"><strong>Sources.</strong> {q.sources.map((s, i) => <>{i > 0 && ' ; '}{s.url ? <a href={s.url} rel="noopener">{s.titre}</a> : s.titre}</>)}.</p>
+            {q.episode && (q.episode.adresse ? <p><a class="etiquette-cousue etiquette-cousue--sombre" href={q.episode.adresse}>Voir l’épisode</a></p> : <p class="bientot">Bientôt en vidéo</p>)}
+            {notices.length > 1 && (
+              <p class="voisins avec-js">
+                <button type="button" data-aller={notices[(k + notices.length - 1) % notices.length]!.id}><span>Précédent{fem}</span>{notices[(k + notices.length - 1) % notices.length]!.nom}</button>
+                <button type="button" data-aller={notices[(k + 1) % notices.length]!.id}><span>Suivant{fem}</span>{notices[(k + 1) % notices.length]!.nom}</button>
+              </p>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+    {carte.brouillons > 0 && <p class="maquette">Maquette : {carte.brouillons} notice{carte.brouillons > 1 ? 's' : ''} à valider par le fondateur avant publication.</p>}
+    <p class="note">{carte.note} Fond de carte : Natural Earth, domaine public. Aucune frontière n’est tracée.</p>
+  </div>
+  <svg class="lien-fiche" aria-hidden="true"><path pathLength="1"></path><circle r="5"></circle></svg>
+</section>
+
+<script>
+  import '../scripts/territoires';
+  import '../scripts/tissu/carte';
+</script>
+
+<style>
+  .territoires { position: relative; }
+  /* Le territoire, sans la 3D : un aplat aux bords fondus, arrêté par la côte. */
+  .zones { position: absolute; inset: 0; mask: var(--terres) 0 0 / 100% 100% no-repeat; }
+  .zones svg { width: 100%; height: 100%; }
+  .zone { fill: var(--teinte); opacity: 0; filter: url(#flou); transition: opacity 500ms; }
+  .zone.actif, :global(:root:not(.js)) .zone { opacity: 0.72; }
+  .atlas .fil { display: none; }
+  .atlas .fil.actif, :global(:root:not(.js)) .atlas .fil { display: block; }
+  .lieu { cursor: pointer; }
+  .lieu b { font-weight: 600; transition: opacity 200ms; }
+  .lieu.tu { visibility: hidden; }
+  .lieu.centre b { font-family: var(--titres); padding-inline: 5px; }
+  .lieu.vu.centre b { background: var(--or); }
+  /* Changer de cadrage : la carte glisse. En 3D, la tapisserie s'en charge. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not(.t3d-pret):not(.calme)) .territoires { transition: --vx 800ms var(--tendre), --vy 800ms var(--tendre), --vl 800ms var(--tendre), --vh 800ms var(--tendre); }
+  }
+  .atlas .etat-carte { bottom: 0.9rem; }
+  .recul { position: absolute; right: var(--marge); bottom: 0.4rem; padding-inline: 0.9rem; background: var(--fond-creux); }
+  .recul[hidden], .toutes[hidden] { display: none; }
+
+  .panneau { padding: 1rem var(--marge) 3.5rem; }
+  .maquette { margin-top: 1.4rem; padding: 0.6rem 1rem; border: 2px dashed var(--or); line-height: 1.4; }
+
+  /* ---------- La règle du temps ---------- */
+  .epoque-haut { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
+  .epoque label { font-weight: 600; }
+  .epoque output { color: var(--or); font-weight: 600; }
+  .glisse { position: relative; padding-bottom: 1.7rem; }
+  /* Le curseur glisse sur la même échelle que les barres : la marge du bouton est retirée des deux côtés. */
+  input[type='range'] { -webkit-appearance: none; appearance: none; display: block; width: calc(100% + 28px); height: 2.75rem; margin: 0 -14px; background: none; cursor: grab; }
+  input[type='range']:active { cursor: grabbing; }
+  input::-webkit-slider-runnable-track { height: 6px; background: repeating-linear-gradient(115deg, #f7cd77 0 7px, #bd8524 7px 10px); }
+  input::-moz-range-track { height: 6px; background: repeating-linear-gradient(115deg, #f7cd77 0 7px, #bd8524 7px 10px); }
+  /* La navette. */
+  input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 40px; margin-top: -17px; border: 0; background: var(--coton); clip-path: polygon(50% 0, 88% 24%, 88% 76%, 50% 100%, 12% 76%, 12% 24%); transition: scale 200ms var(--ressort); }
+  input::-moz-range-thumb { width: 28px; height: 40px; border: 0; border-radius: 0; background: var(--coton); clip-path: polygon(50% 0, 88% 24%, 88% 76%, 50% 100%, 12% 76%, 12% 24%); }
+  input:hover::-webkit-slider-thumb, input:active::-webkit-slider-thumb { scale: 1.12; background: var(--or); }
+  input:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+  .graduations span { position: absolute; bottom: 0; translate: -50% 0; font-size: 1rem; line-height: 1.2; color: var(--coton-doux); font-variant-numeric: tabular-nums; }
+
+  /* ---------- La liste ---------- */
+  .notices { position: relative; margin-top: 0.4rem; }
+  .notice { position: relative; padding: 0.75rem 0 0.8rem; border-top: 1px solid rgb(230 216 191 / 0.28); transition: opacity 250ms; }
+  h2 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.4rem; line-height: 1.2; }
+  h2 button { padding: 0.2rem 0; border: 0; background: none; color: var(--coton); font: inherit; text-align: left; cursor: pointer; transition: translate 300ms var(--ressort), color 160ms; }
+  :global(.js) .notice:not(.choisi) h2 button::after { content: ''; position: absolute; inset: 0; }
+  .notice:not(.choisi):hover h2 button { color: var(--or); translate: 6px 0; }
+  .quand { color: var(--coton-doux); line-height: 1.35; }
+  .duree { position: relative; height: 7px; margin-top: 0.45rem; background: rgb(230 216 191 / 0.13); }
+  .duree i { position: absolute; inset: 0 var(--d) 0 var(--g); min-width: 5px; background: var(--trame), var(--teinte); outline: 1px solid rgb(248 240 225 / 0.55); }
+  /* Une date d'apparition : un losange, pas une durée. */
+  [data-moments] .duree { background: linear-gradient(rgb(230 216 191 / 0.28), rgb(230 216 191 / 0.28)) 0 50% / 100% 1px no-repeat; }
+  [data-moments] .duree i { right: auto; width: 13px; min-width: 0; height: 13px; top: -3px; bottom: auto; margin-left: -6px; rotate: 45deg; }
+  /* Hors de l'époque choisie : plus pâle, sans couleur, mais lisible. */
+  .notice.hors h2 button { color: var(--coton-doux); font-weight: 400; }
+  .notice.hors .quand { opacity: 0.85; }
+  .notice.hors .duree i { background: none; outline-color: rgb(248 240 225 / 0.3); }
+  :global(.js) .fiche { display: none; }
+
+  /* ---------- Le descriptif : une feuille, à la couleur du territoire ---------- */
+  .ouvert .epoque, .ouvert .notice:not(.choisi), .ouvert .note, .ouvert .maquette { display: none; }
+  .choisi { padding: 1.5rem clamp(1.1rem, 4vw, 2rem) 1.6rem; border: 0; background: var(--coton) var(--papier); color: var(--encre); color-scheme: light; box-shadow: inset 0 9px 0 var(--teinte), 0 22px 40px rgb(43 27 14 / 0.4); }
+  .choisi h2 { font-size: clamp(1.9rem, 1.5rem + 1.5vw, 2.7rem); line-height: 1.08; }
+  .choisi h2 button { padding: 0; color: var(--encre); cursor: default; }
+  .choisi .quand { margin-top: 0.35rem; color: var(--teinte); font-weight: 600; font-size: 1.25rem; }
+  .choisi .duree { display: none; }
+  .choisi .fiche { display: grid; gap: 0.95rem; }
+  .fiche a { color: var(--indigo); }
+  .choisi .fiche :focus-visible { outline-color: var(--indigo); }
+  .aujourdhui { color: var(--encre-douce); }
+  .recit-notice { font-size: 1.25rem; line-height: 1.55; text-wrap: pretty; }
+  .fiche :global(.voile-cadre) { height: clamp(10rem, 26svh, 15rem); }
+  .choisi .fiche :global(.voile figcaption) { color: var(--encre-douce); }
+  .choisi .fiche :global(.voile figcaption a) { color: inherit; }
+  dl { display: grid; gap: 0.5rem; padding-left: 1.1rem; border-left: 3px solid var(--teinte); }
+  dl div { position: relative; line-height: 1.4; }
+  dl div::before { content: ''; position: absolute; left: calc(-1.1rem - 7px); top: 0.42em; width: 11px; height: 11px; rotate: 45deg; background: var(--teinte); }
+  dt { font-weight: 600; color: var(--teinte); }
+  dd { margin: 0; }
+  .debattu, .sur-carte, .ses-sources { line-height: 1.5; }
+  .sur-carte, .ses-sources { color: var(--encre-douce); font-size: 1.0625rem; }
+  .bientot { justify-self: start; padding: 0.35rem 0.9rem; border: 2px dashed var(--teinte); color: var(--teinte); font-weight: 600; }
+  .signes p { font-family: 'Signes', var(--titres); font-size: clamp(2.6rem, 2rem + 3vw, 4rem); line-height: 1.35; color: var(--teinte); overflow-wrap: anywhere; }
+  .signes figcaption { color: var(--encre-douce); font-size: 1rem; line-height: 1.4; }
+  .voisins { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 0.4rem; border-top: 1px solid rgb(94 72 54 / 0.35); padding-top: 0.6rem; }
+  .voisins button { min-height: 3.4rem; padding: 0.4rem 0; border: 0; background: none; color: var(--indigo); font: inherit; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; transition: translate 260ms var(--ressort); }
+  .voisins button:last-child { text-align: right; }
+  .voisins button:hover { translate: -5px 0; }
+  .voisins button:last-child:hover { translate: 5px 0; }
+  .voisins button:active { scale: 0.97; }
+  .voisins span { display: block; color: var(--encre-douce); font-weight: 400; }
+  .note { margin-top: 1.4rem; color: var(--coton-doux); line-height: 1.45; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js:not(.calme)) .choisi { animation: poser-feuille 520ms var(--tendre) both; }
+    :global(.js:not(.calme)) .choisi .fiche > * { animation: venir 420ms 220ms var(--tendre) backwards; }
+  }
+  @keyframes poser-feuille { from { clip-path: inset(0 100% 0 0); transform: translateX(-28px); } to { clip-path: inset(-60px -60px -80px -60px); transform: none; } }
+  @keyframes venir { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Le fil d'or, du territoire à son descriptif. */
+  .lien-fiche { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; display: none; overflow: visible; }
+  .lien-fiche path { fill: none; stroke: var(--or); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: var(--reste, 0); filter: drop-shadow(0 2px 2px rgb(43 27 14 / 0.6)); }
+  .lien-fiche circle { fill: var(--or); stroke: var(--encre); stroke-width: 1.5; }
+  .lien-fiche.tendu path { transition: stroke-dashoffset 620ms 160ms var(--tendre); }
+
+  @media (max-width: 63.99rem) {
+    .atlas .carte { height: min(94vw, 47svh); }
+  }
+  /* Sur téléphone et tablette, la carte reste en haut pendant la lecture. */
+  @media (max-width: 63.99rem) and (min-height: 38rem) {
+    .colonne-carte { position: sticky; top: 3.5rem; z-index: 5; box-shadow: 0 10px 14px -8px rgb(43 27 14 / 0.7); }
+    .atlas .carte { height: min(94vw, 42svh); }
+    .notice { scroll-margin-top: calc(42svh + 4.5rem); }
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .colonne-carte { top: 4.25rem; }
+    .panneau { padding-top: 1.5rem; }
+    .panneau:not(.ouvert) .notices { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; }
+    .choisi .fiche { grid-template-columns: 1fr 1fr; column-gap: 2.2rem; }
+    .fiche > :is(.recit-notice, .aujourdhui, .voisins, .signes, .ses-sources) { grid-column: 1 / -1; }
+  }
+  /* Téléphone couché : la carte et le texte côte à côte. */
+  @media (max-width: 63.99rem) and (max-height: 37.99rem) and (orientation: landscape) {
+    .territoires { display: grid; grid-template-columns: 46% 1fr; }
+    .colonne-carte { position: sticky; top: 3.5rem; align-self: start; }
+    .atlas .carte { height: calc(100svh - 7.5rem - env(safe-area-inset-bottom)); min-height: 11rem; }
+  }
+  @media (min-width: 64rem) {
+    .territoires { display: grid; grid-template-columns: minmax(0, 1fr) clamp(25rem, 36vw, 36rem); }
+    .colonne-carte { position: sticky; top: 4.25rem; align-self: start; }
+    .atlas .carte { height: max(30rem, calc(100svh - 12.6rem)); }
+    .panneau { padding: 0.4rem var(--marge) 4rem 2.2rem; }
+    .panneau.ouvert { padding-top: 1.2rem; }
+    .atlas .lieu b { font-size: 1.125rem; }
+    .notice { scroll-margin-top: 6rem; }
+    .lien-fiche.tendu { display: block; }
+  }
+  @media (min-width: 100rem) { .atlas .lieu b { font-size: 1.25rem; } }
+</style>

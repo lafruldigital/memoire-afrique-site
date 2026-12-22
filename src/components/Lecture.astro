@@ -41,7 +41,7 @@ const { titre, sommaire, archive, centre } = Astro.props;
     nav { position: sticky; top: 6.5rem; align-self: start; margin-top: 1.75rem; }
     nav ul { position: relative; display: grid; padding-left: 1.5rem; }
     /* Le fil de lecture : un trait fin, et la navette à la hauteur de ce que vous lisez. */
-    nav ul::before { content: ''; position: absolute; left: 0.4rem; top: 0.6rem; bottom: 0.6rem; width: 2px; background: rgb(84 70 58 / 0.3); }
+    nav ul::before { content: ''; position: absolute; left: 0.4rem; top: 0.6rem; bottom: 0.6rem; width: 2px; background: rgb(94 72 54 / 0.3); }
     nav ul::after { content: ''; position: absolute; left: calc(0.4rem - 4px); top: 0; width: 10px; height: 34px; background: var(--terre); clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); transform: translateY(var(--ici, 5px)); transition: transform 420ms var(--ressort); }
     :global(:root:not(.js)) nav ul::after { display: none; }
     nav a[aria-current] { font-weight: 700; text-decoration-thickness: 2px; }

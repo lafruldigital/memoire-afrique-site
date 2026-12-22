@@ -1,0 +1,34 @@
+# Un modèle : deux notices fictives. Elles ne paraissent que sur la maquette, s'il n'y a aucune vraie carte.
+# Copiez ce fichier sous un autre nom, sans la ligne « demonstration ».
+demonstration: true
+titre: "Carte de démonstration"
+onglet: "Démonstration"
+ordre: 1
+presentation: "Texte de démonstration : touchez un territoire pour lire sa notice."
+description: "Une carte de démonstration, sans contenu historique."
+objet: { un: "territoire", plusieurs: "territoires" }
+note: "Texte de démonstration : les zones sont fictives."
+notices:
+  - id: territoire-fictif
+    nom: "Territoire fictif"
+    teinte: indigo
+    periode: { debut: 1000, fin: 1500, libelle: "Période fictive" }
+    texte: "Texte de démonstration. Ce paragraphe montre la place et la longueur d'une notice."
+    reperes:
+      - { quand: "Date fictive", quoi: "Texte de démonstration." }
+    lieux:
+      - { nom: "Lieu fictif", lon: 15, lat: 5 }
+      - { nom: "Autre lieu fictif", lon: 20, lat: 8, conteste: true }
+    etendue: [[8, 0], [14, -4], [22, 0], [25, 9], [17, 13], [9, 8]]
+    etendue_dit: "Étendue fictive."
+    sources: [ { titre: "Source fictive" }, { titre: "Autre source fictive" } ]
+  - id: second-territoire-fictif
+    nom: "Second territoire fictif"
+    teinte: terre
+    periode: { debut: 1300, fin: 1800, libelle: "Période fictive" }
+    texte: "Texte de démonstration."
+    lieux:
+      - { nom: "Lieu fictif du sud", lon: 28, lat: -18 }
+    etendue: [[22, -22], [30, -26], [35, -19], [31, -12], [24, -14]]
+    etendue_dit: "Étendue fictive."
+    sources: [ { titre: "Source fictive" }, { titre: "Autre source fictive" } ]

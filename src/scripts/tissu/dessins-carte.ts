@@ -8,7 +8,11 @@ uniform sampler2D uTerres;
 uniform vec4 uUV,uPerle;
 uniform float uLod;
 uniform vec3 uBase;
+uniform sampler2D uZones,uZonesAvant;
+uniform float uPousse;
 float terre(vec2 p,float flou){ return textureLod(uTerres,uUV.xy+p*uUV.zw,max(uLod+log2(flou),0.)).r; }
+/** Un territoire : la teinte, et la profondeur depuis son bord (0) jusqu'à son cœur (1). */
+vec4 zone(sampler2D t,vec2 p){ return textureLod(t,uUV.xy+p*uUV.zw,0.); }
 void main(){
   vec2 p=vP,g; float creux,b=.3,fil; vec3 T,base;
   if(uMode==3){
@@ -48,6 +52,17 @@ void main(){
   g=vec2(bout*sign(w)*.6,sin(PI*v)*1.05)*mix(.5,1.,detail)+vec2(.2,-.28)*sin(p.x*1.15+p.y*2.7)*detail;
   creux=mix(.6,1.06,cos(PI*v))*mix(1.,.76,bout);
   base=COTON*vec3(.83,.79,.71)*(.86+.22*h1(rang*3.1+n*7.7)); T=vec3(1.,0.,0.);
+  // Les territoires : des points croisés sur ceux du fond. Au bord, les fils se défont un à un : l'étendue est approximative.
+  float col=floor(p.x/4.4),mx=fract(p.x/4.4)-.5,y=p.y/21.+h1(col+53.)*7.,my=fract(y)-.5,m=floor(y),tirage=h1(col*2.7+m*9.1);
+  vec2 q=vec2((col+.5)*4.4,(m+.5-h1(col+53.)*7.)*21.); vec4 za=zone(uZonesAvant,q),zb=zone(uZones,q);
+  float defait=.02+.36*tirage*tirage;
+  bool neuf=zb.a>max(defait,(1.-uPousse)*1.04+(tirage-.5)*.1),vieux=za.a>max(defait,uPousse*1.04+(tirage-.5)*.1);
+  if(neuf||vieux){
+    vec3 teinte=pow(neuf?zb.rgb:za.rgb,vec3(2.2)); float fin=smoothstep(.4,.5,abs(my));
+    g=vec2(sin(PI*mx)*1.1,fin*sign(my)*.6)*mix(.5,1.,detail)+vec2(.2,-.28)*sin(p.y*1.15+p.x*2.7)*detail;
+    creux=mix(.62,1.12,cos(PI*mx))*mix(1.,.74,fin);
+    base=teinte*(.94+.5*h1(col*3.1+m*7.7)); T=vec3(0.,1.,0.); b=.5;
+  }
   float k=(bord-.63)/.13;
   if(abs(k)<1.){
     vec2 dir=normalize(-pente+1e-5),t=vec2(-dir.y,dir.x);

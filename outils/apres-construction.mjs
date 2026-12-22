@@ -15,10 +15,11 @@ export default function apresConstruction() {
         const pages = readdirSync(dossier, { recursive: true }).filter((f) => f.endsWith('.html')).sort().map((f) => readFileSync(join(dossier, f), 'utf8'));
 
         // Plan du site : toutes les pages, sauf celles qui demandent à ne pas être indexées.
+        const vues = new Set(); // une page à deux adresses n'est annoncée qu'une fois
         const urls = pages.filter((h) => !/<meta name="robots" content="noindex"/.test(h)).map((h) => ({
           adresse: h.match(/<link rel="canonical" href="([^"]+)"/)?.[1],
           modifie: h.match(/<meta property="article:modified_time" content="([^"]{10})/)?.[1],
-        })).filter((u) => u.adresse);
+        })).filter((u) => u.adresse && !vues.has(u.adresse) && vues.add(u.adresse));
         writeFileSync(join(dossier, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u.adresse}</loc>${u.modifie ? `<lastmod>${u.modifie}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
         writeFileSync(join(dossier, 'robots.txt'), `User-agent: *\nDisallow: /api/\nDisallow: /gestion/\n\nSitemap: ${new URL('/sitemap.xml', site)}\n`);
 

@@ -73,7 +73,7 @@ const quiz = serie.data.idee_recue && (await quizOuvert());
   .motif-serie { height: 7.5rem; background-size: auto 100%; }
   .mots { padding: 1.1rem 1.35rem 1.7rem; font-size: 1.1875rem; }
   h1 { font-size: clamp(2.4rem, 1.2rem + 5.4vw, 6.5rem); line-height: 1; margin-bottom: 0.7rem; }
-  .vers-quiz { display: grid; gap: 0.7rem; justify-items: start; padding: 2.5rem var(--marge) 5rem; border-top: 1px solid rgb(217 207 192 / 0.3); }
+  .vers-quiz { display: grid; gap: 0.7rem; justify-items: start; padding: 2.5rem var(--marge) 5rem; border-top: 1px solid rgb(230 216 191 / 0.3); }
   .vers-quiz p { max-width: 38rem; }
   .vers-quiz a { margin-top: 0.4rem; }
   .episodes { padding: 0.5rem var(--marge) 4rem; overflow: clip; }
@@ -83,9 +83,9 @@ const quiz = serie.data.idee_recue && (await quizOuvert());
   .rangee :global(.voile-cadre), .sans-image { width: 100%; height: clamp(14rem, 44svh, 22rem); object-fit: cover; }
   .recit { position: relative; isolation: isolate; line-height: 1.4; }
   /* Le numéro, en creux, dans la couleur de la série. */
-  .numero { position: absolute; right: 0; top: -0.12em; z-index: -1; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(6.5rem, 24vw, 15rem); line-height: 1; color: var(--encre); -webkit-text-stroke: 3px var(--trait); paint-order: stroke; pointer-events: none; }
-  .rangee[data-serie='empires-oublies'] { --trait: #7d8ecb; }
-  .rangee[data-serie='mythe-ou-realite'] { --trait: #c8674a; }
+  .numero { position: absolute; right: 0; top: -0.12em; z-index: -1; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(6.5rem, 24vw, 15rem); line-height: 1; color: var(--fond); -webkit-text-stroke: 3px var(--trait); paint-order: stroke; pointer-events: none; }
+  .rangee[data-serie='empires-oublies'] { --trait: #9fb2d8; }
+  .rangee[data-serie='mythe-ou-realite'] { --trait: #e08a68; }
   .rang { font-style: italic; }
   .rangee h3 { margin: 0.15rem 0 0.5rem; max-width: 15ch; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(2rem, 1.3rem + 2.6vw, 3.6rem); line-height: 1.04; text-wrap: balance; }
   .rangee h3 a { color: var(--coton); text-decoration-color: var(--or); text-decoration-thickness: 2px; }
@@ -93,6 +93,13 @@ const quiz = serie.data.idee_recue && (await quizOuvert());
   .verdict { margin-top: 0.4rem; font-weight: 700; }
   .bientot { margin-top: 0.4rem; color: var(--or); font-weight: 700; }
   .rangee .etiquette-cousue { margin-top: 0.8rem; }
+  /* Tablette : image et récit côte à côte. */
+  @media (min-width: 45rem) and (max-width: 63.99rem) {
+    .rangee, .rangee:nth-child(even) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.2rem; align-items: center; }
+    .rangee:nth-child(even) .etoffe { order: 1; }
+    .rangee :global(.voile-cadre), .sans-image { height: clamp(17rem, 34vw, 24rem); }
+    .numero { position: static; display: block; font-size: 8rem; margin: 0 0 0.6rem -0.04em; }
+  }
   @media (min-width: 64rem) {
     .episodes ol { gap: 6rem; }
     .rangee { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); gap: clamp(2rem, 5vw, 5.5rem); align-items: center; margin-left: calc(-1 * var(--marge)); }

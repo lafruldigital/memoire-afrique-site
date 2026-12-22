@@ -2,6 +2,29 @@
 
 Mesuré le 22 décembre 2026, sur un ordinateur de test, avec le site construit comme pour la mise en ligne. Les chiffres seront refaits sur la vraie adresse à l'étape 8.
 
+## Couleurs, typographie et cartes à thèmes (branche `palette-et-cartes`)
+
+Mesuré le 22 décembre 2026, une mesure par page (Lighthouse mobile, 90 demandés). Les notices ont été validées dans la copie de mesure seulement.
+
+| Page | Vitesse sans la 3D | Contenu principal | Poids |
+| --- | --- | --- | --- |
+| Accueil | 99 | 2,0 s | 290 Ko |
+| Carte des royaumes | 99 | 2,0 s | 284 Ko |
+| Carte des écritures | 100 | 1,8 s | 203 Ko |
+| Carte des routes | 100 | 1,7 s | 202 Ko |
+| Carte des épisodes | 99 | 2,0 s | 310 Ko |
+| Épisode | 99 | 2,0 s | 251 Ko |
+| Frise | 100 | 1,6 s | 241 Ko |
+| Quiz | 100 | 0,9 s | 130 Ko |
+
+- Avec la 3D : accueil, carte des épisodes et épisode 99, routes 100, royaumes 95.
+- Formats : dix tailles, de 320 × 568 à 2560 × 1300, debout et couché. Aucun débordement. Deux défauts trouvés et corrigés : un titre coupé au milieu d'un mot sur tablette (page épisode), une frise trop serrée sur tablette couchée.
+- Accessibilité : 128 contrôles automatiques à 320, 360, 768 et 1440 px, aucun défaut.
+- Contraste des textes sur le tissu : 4,7 au plus bas pour 4,5 demandés. Noms de lieux sur les cartes : 6,9 au plus bas.
+- Cartes : souris, doigt, clavier, Échap, adresse directe, sans JavaScript et animations réduites, vérifiés.
+- La version sans maquette n'affiche aucune notice non validée. Vérifié sur une construction complète.
+- Pas encore vérifié : un vrai téléphone, une vraie tablette, Safari, Firefox.
+
 ## Le même niveau partout (branche `premium-partout`)
 
 Mesuré le 22 décembre 2026, une mesure par page (Lighthouse mobile, 90 demandés).

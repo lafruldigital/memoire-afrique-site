@@ -23,7 +23,7 @@ const { archive: a, prioritaire = false, tailles = '(min-width: 64rem) 70vw, 100
   .archive-toile img { width: 100%; height: 100%; object-fit: cover; }
   /* Version dessinée : la chaîne attend au-dessus, la trame couvre le document tant qu'il n'est pas net. */
   .archive-toile::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(214 202 183 / 0.6) 0 1.5px, #0000 1.5px 4px, rgb(150 134 112 / 0.55) 4px 5.5px, #0000 5.5px 9px); opacity: calc(1 - var(--net)); }
-  .archive-toile picture::after { content: ''; position: absolute; inset: 0; background: var(--trame), repeating-linear-gradient(0deg, rgb(26 20 16 / 0.42) 0 1.5px, #0000 1.5px 4px); opacity: calc(1 - var(--net)); }
+  .archive-toile picture::after { content: ''; position: absolute; inset: 0; background: var(--trame), repeating-linear-gradient(0deg, rgb(43 27 14 / 0.42) 0 1.5px, #0000 1.5px 4px); opacity: calc(1 - var(--net)); }
   .navette-archive { position: absolute; left: 0; right: 0; top: calc((1 - var(--front)) * 100% - 2px); height: 3px; background: var(--or); opacity: calc((1 - var(--net)) * 0.95); }
   :root:not(.js) .navette-archive, .calme .navette-archive { display: none; }
 

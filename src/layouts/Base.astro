@@ -15,6 +15,8 @@ interface Props {
   accueil?: boolean;
   /** Page à ne pas montrer dans les moteurs de recherche. */
   cachee?: boolean;
+  /** L'adresse de référence, quand la même page existe à deux adresses. */
+  adresse?: string;
   /** Image montrée quand la page est partagée (1200 × 630). */
   partage?: { image: string; alt: string };
   /** Dates d'un épisode, pour les moteurs de recherche. */
@@ -22,7 +24,7 @@ interface Props {
 }
 const { titre, description, accueil = false, cachee = false, dates } = Astro.props;
 const partage = Astro.props.partage ?? { image: '/partage/accueil.jpg', alt: 'Mémoire d’Afrique : deux bandes tissées, indigo et terre rouge, et le sceau du média.' };
-const canonique = new URL(Astro.url.pathname, Astro.site);
+const canonique = new URL(Astro.props.adresse ?? Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
@@ -48,10 +50,10 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     {dates && <meta property="article:published_time" content={dates.publie.toISOString()} />}
     {dates && <meta property="article:modified_time" content={dates.modifie.toISOString()} />}
-    <meta name="theme-color" content="#1A1410" />
+    <meta name="theme-color" content="#563D2D" />
     {(AVEC_DEMONSTRATION || cachee) && <meta name="robots" content="noindex" />}
-    <link rel="preload" href="/polices/gentium-plus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/polices/ojuju-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/polices/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/polices/lora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
     {accueil && <link rel="preload" href="/sceau.svg" as="image" type="image/svg+xml" />}
     {/* Avant l'affichage : prépare l'entrée et A1 (une fois par session), puis A4 (carreau vers en-tête). */}
     <script is:inline>

@@ -1,0 +1,71 @@
+/* La carte : la même tapisserie pour les épisodes, les royaumes, les écritures et les routes. */
+@property --vx { syntax: '<number>'; inherits: true; initial-value: 545; }
+@property --vy { syntax: '<number>'; inherits: true; initial-value: 592; }
+@property --vl { syntax: '<number>'; inherits: true; initial-value: 905; }
+@property --vh { syntax: '<number>'; inherits: true; initial-value: 830; }
+.atlas { --taille: 2000; --vx: 545; --vy: 592; --vl: 905; --vh: 830; }
+.atlas[data-vue='monde'] { --vx: 30; --vy: 270; --vl: 1450; --vh: 1330; }
+
+.atlas .colonne-carte { position: relative; background: var(--fond); }
+.atlas .carte { position: relative; height: min(91.7vw, 62svh); overflow: hidden; container-type: size; }
+/* Le fond entier est mis à l'échelle ; la fenêtre ne montre que le cadrage choisi. */
+.atlas .fond { --k: min((100cqw - 44px) / var(--vl), (100cqh - 54px) / var(--vh)); /* la place de l'ourlet */ position: absolute; width: calc(var(--taille) * var(--k)); height: calc(var(--taille) * var(--k)); left: calc(50cqw - (var(--vx) + var(--vl) / 2) * var(--k)); top: calc(50cqh + 4px - (var(--vy) + var(--vh) / 2) * var(--k)); }
+.atlas .fond > img, .atlas .fond > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+
+.atlas .fil path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+/* Beaucoup d'épisodes : les fils n'apparaissent qu'au choix, pour garder la carte lisible. */
+.atlas.dense:not(.choix) .fil, .atlas.dense .fil:not(.vu) { display: none; }
+.atlas .gaine { stroke: var(--coton); stroke-width: 6px; }
+.atlas .ame { stroke: var(--bande); stroke-width: 3px; }
+.atlas .mer, .atlas .lieu { position: absolute; left: calc(var(--x) * var(--k)); top: calc(var(--y) * var(--k)); }
+.atlas .mer { translate: -50% -50%; color: var(--coton-doux); font-style: italic; font-size: 1rem; line-height: 1.1; text-align: center; width: min-content; }
+.atlas .fine { display: none; }
+.atlas[data-vue='monde'] .mer { display: none; }
+
+.atlas .lieu { width: 0; height: 0; }
+.atlas .lieu i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--or); border: 2.5px solid var(--encre); outline: 1.5px solid var(--coton); }
+.atlas .lieu.conteste i { background: var(--coton); border-style: dotted; }
+.atlas .lieu b { position: absolute; font-size: 1rem; line-height: 1.2; white-space: nowrap; padding: 0 3px; background: rgb(248 240 225 / 0.86); color: var(--encre); }
+.atlas .lieu[data-cote='d'] b, .atlas .lieu[data-cote='discret'] b { left: 11px; top: -0.6em; }
+.atlas .lieu[data-cote='g'] b { right: 11px; top: -0.6em; }
+.atlas .lieu[data-cote='h'] b { bottom: 9px; translate: -50% 0; }
+.atlas .lieu[data-cote='b'] b { top: 9px; translate: -50% 0; }
+.atlas .lieu[data-cote='hd'] b { left: 5px; bottom: 5px; }
+.atlas .lieu[data-cote='bd'] b { left: 5px; top: 5px; }
+.atlas .lieu[data-cote='hg'] b { right: 5px; bottom: 5px; }
+.atlas .lieu[data-cote='bg'] b { right: 5px; top: 5px; }
+.atlas .lieu[data-cote='discret'] b { display: none; }
+
+/* Un choix est fait : le reste s'efface. */
+.atlas.choix .lieu:not(.vu), .atlas.choix .fil:not(.vu) { opacity: 0.22; }
+.atlas.choix .lieu:not(.vu) b { display: none; }
+.atlas.choix .lieu.vu { z-index: 2; }
+.atlas.choix .lieu.vu b { display: block !important; }
+
+.atlas .barre-carte { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; padding: 0 var(--marge); }
+.atlas .vues { display: flex; gap: 1.25rem; }
+.atlas .vues button[aria-pressed='true'] { background-image: linear-gradient(var(--or), var(--or)); }
+.atlas .etat-carte { position: absolute; left: var(--marge); bottom: 3.25rem; padding: 0.2rem 0.7rem; background: var(--or); color: var(--encre); font-weight: 700; pointer-events: none; }
+.atlas .etat-carte:empty { display: none; }
+
+/* A6 : le fil relie les lieux (500 ms), puis les points apparaissent (800 ms en tout). */
+@media (prefers-reduced-motion: no-preference) {
+  .atlas.trace .fil.vu path, .atlas.trace:not(.choix) .fil path { animation: a6-fil 520ms cubic-bezier(0.45, 0, 0.3, 1) backwards; }
+  .atlas.trace .lieu.vu i, .atlas.trace:not(.choix) .lieu i { animation: a6-point 280ms 520ms var(--tendre) both; }
+}
+@keyframes a6-fil { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes a6-point { from { transform: scale(0); } to { transform: none; } }
+
+/* La tapisserie 3D est prête : le fond dessiné s'efface. */
+.t3d-pret .atlas .fond > :is(img, svg, .zones), .t3d-pret .atlas .lieu i { visibility: hidden; }
+.t3d-pret .atlas .lieu, .t3d-pret .atlas .mer { will-change: transform; }
+
+
+
+/* ---------- Les territoires ---------- */
+[data-teinte='indigo'] { --teinte: #3d5688; --bande: var(--teinte); }
+[data-teinte='terre'] { --teinte: #a4482b; --bande: var(--teinte); }
+[data-teinte='or'] { --teinte: #b0741d; --bande: var(--teinte); }
+[data-teinte='olive'] { --teinte: #6a6b35; --bande: var(--teinte); }
+[data-teinte='prune'] { --teinte: #7d3f55; --bande: var(--teinte); }
+[data-teinte='sable'] { --teinte: #8a5f3c; --bande: var(--teinte); }

@@ -24,13 +24,13 @@ const secours = await getImage({ src: a.fichier, format: 'webp', width: 1500, qu
 </script>
 
 <style>
-  .loupe-cadre { --d: clamp(8.5rem, 24vw, 17rem); position: relative; aspect-ratio: var(--forme); overflow: clip; background: #2b211a; }
+  .loupe-cadre { --d: clamp(8.5rem, 24vw, 17rem); position: relative; aspect-ratio: var(--forme); overflow: clip; background: var(--fond-creux); }
   .loupe-cadre :global(picture) { display: contents; }
   .loupe-cadre :global(img) { width: 100%; height: 100%; object-fit: cover; transition: filter 600ms; }
   :global(.js) .loupe-cadre :global(img) { filter: brightness(0.5) saturate(0.8); }
   .verre {
     position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: var(--d); height: var(--d); margin: calc(var(--d) / -2); padding: 0; cursor: grab; touch-action: none;
-    border: 6px solid var(--or); border-radius: 50%; outline: 2px solid var(--encre); outline-offset: -8px; background: var(--grande) no-repeat #8b8d86; background-size: var(--tx) var(--ty); background-position: var(--px) var(--py);
+    border: 6px solid var(--or); border-radius: 50%; outline: 2px solid var(--encre); outline-offset: -8px; background: var(--grande) no-repeat #8d8a80; background-size: var(--tx) var(--ty); background-position: var(--px) var(--py);
     box-shadow: 0 14px 30px rgb(0 0 0 / 0.55); -webkit-tap-highlight-color: transparent;
   }
   .verre:focus-visible { outline: 4px solid var(--coton); outline-offset: 3px; }

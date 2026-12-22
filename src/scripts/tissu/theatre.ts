@@ -8,7 +8,7 @@ const racine = document.documentElement;
 export const abandonner = () => racine.classList.remove('t3d', 't3d-pret');
 
 export const lineaire = (hex: string): number[] => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
-export const ENCRE = lineaire('#241b15'), COTON = lineaire('#e7dac3'), OR = lineaire('#e3a72f');
+export const ENCRE = lineaire('#412c1f'), COTON = lineaire('#ecdfc7'), OR = lineaire('#ebb149');
 export const FILS_COTON = ['#e7dac3', '#dccdb2', '#c9b897', '#f1e7d5'].flatMap(lineaire);
 export const PLAT = [0, 0, 0] as const;
 /** Rend la main au navigateur entre deux étapes : la page répond pendant la préparation. */
@@ -52,7 +52,7 @@ async function ouvrir(ou: HTMLElement, sources: Sources, preparer: (t: Theatre) 
   const moteur = await creerMoteur(toile, pagePrete, sources);
   if (!moteur) return abandonner();
   const { m } = moteur;
-  await Promise.all([document.fonts.load('700 100px Ojuju'), document.fonts.ready]);
+  await Promise.all([document.fonts.load('600 100px Lora'), document.fonts.ready]);
   await souffler();
 
   const tactile = matchMedia('(hover: none)').matches;

@@ -6,8 +6,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const COULEURS = {
-  encre: '#1A1410', coton: '#F6EFE3', or: '#E3A72F', indigo: '#23305C', terre: '#A4472A',
-  indigoClair: '#5A6CA6', terreClaire: '#D58A62',
+  encre: '#2B1B0E', coton: '#F8F0E1', or: '#F0B94E', indigo: '#32466B', terre: '#A4482B',
+  indigoClair: '#7389AE', terreClaire: '#DB9A70',
 };
 const TEXTURES = 'src/assets/textures/provisoires';
 const MOTIFS = 'src/assets/motifs/provisoires';
@@ -269,15 +269,15 @@ const motifsMythes = [
 ];
 
 ecrire(`${TEXTURES}/trame.svg`, trame());
-ecrire(`${TEXTURES}/chaine-empires-oublies.svg`, chaine(['#8E9CCB', '#5A6CA6', '#C9C6C4', '#5A6CA6'], 5));
-ecrire(`${TEXTURES}/chaine-libre-empires-oublies.svg`, chaineLibre(['#8E9CCB', '#5A6CA6', '#C9C6C4', '#5A6CA6'], 5));
-ecrire(`${TEXTURES}/chaine-mythe-ou-realite.svg`, chaine(['#C96A47', '#D58A62', '#D9CDBD', '#A4472A'], 9));
-ecrire(`${TEXTURES}/chaine-libre-mythe-ou-realite.svg`, chaineLibre(['#C96A47', '#D58A62', '#D9CDBD', '#A4472A'], 9));
+ecrire(`${TEXTURES}/chaine-empires-oublies.svg`, chaine(['#8E9CCB', '#7389AE', '#C9C6C4', '#7389AE'], 5));
+ecrire(`${TEXTURES}/chaine-libre-empires-oublies.svg`, chaineLibre(['#8E9CCB', '#7389AE', '#C9C6C4', '#7389AE'], 5));
+ecrire(`${TEXTURES}/chaine-mythe-ou-realite.svg`, chaine(['#C96A47', '#DB9A70', '#D9CDBD', '#A4482B'], 9));
+ecrire(`${TEXTURES}/chaine-libre-mythe-ou-realite.svg`, chaineLibre(['#C96A47', '#DB9A70', '#D9CDBD', '#A4482B'], 9));
 ecrire(`${TEXTURES}/couture-verticale.svg`, couture(false));
 ecrire(`${TEXTURES}/couture-horizontale.svg`, couture(true));
 ecrire(`${TEXTURES}/duites.svg`, duites());
-ecrire(`${TEXTURES}/frange-empires-oublies.svg`, frange(['#8E9CCB', '#5A6CA6', '#C9C6C4'], 15));
-ecrire(`${TEXTURES}/frange-mythe-ou-realite.svg`, frange(['#C96A47', '#D58A62', '#D9CDBD'], 19));
+ecrire(`${TEXTURES}/frange-empires-oublies.svg`, frange(['#8E9CCB', '#7389AE', '#C9C6C4'], 15));
+ecrire(`${TEXTURES}/frange-mythe-ou-realite.svg`, frange(['#C96A47', '#DB9A70', '#D9CDBD'], 19));
 ecrire(`${TEXTURES}/lisiere-gauche.svg`, lisiere(false));
 ecrire(`${TEXTURES}/lisiere-droite.svg`, lisiere(true));
 ecrire(`${TEXTURES}/papier.svg`, papier());

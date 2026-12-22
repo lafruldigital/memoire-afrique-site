@@ -204,4 +204,44 @@ const misesEnAvant = defineCollection({
   }).refine((m) => m.du <= m.au, 'la mise en avant finit avant de commencer.').refine((m) => !m.lien || m.libelle, 'écrivez aussi « libelle », le texte du lien.'),
 });
 
-export const collections = { archives, episodes, series, media, votes, quiz, misesEnAvant };
+// Les cartes à thèmes : une carte par fichier, une notice par territoire, écriture ou route.
+const point = z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)], { error: 'un point s’écrit [longitude, latitude].' });
+const cartes = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/cartes' }),
+  schema: champs({
+    titre: texte('titre'),
+    onglet: texte('onglet'), // le nom court, dans les onglets
+    ordre: z.number(),
+    presentation: texte('presentation'),
+    description: texte('description'), // pour les moteurs de recherche
+    objet: champs({ un: texte('objet › un'), plusieurs: texte('objet › plusieurs'), feminin: ouiNon.default(false) }), // « royaume », « royaumes »
+    moments: z.boolean().default(false), // une date d'apparition plutôt qu'une durée
+    note: texte('note'), // ce que la carte montre, et ce qu'elle ne prétend pas montrer
+    demonstration: z.boolean().default(false),
+    notices: z.array(champs({
+      id: z.string().regex(/^[a-z0-9-]+$/, '« id » : lettres minuscules, chiffres et tirets seulement.'),
+      nom: texte('nom'),
+      court: texteOuVide, // sur la carte, quand le nom est long
+      teinte: z.enum(['indigo', 'terre', 'or', 'olive', 'prune', 'sable'], { error: '« teinte » : indigo, terre, or, olive, prune ou sable.' }),
+      periode: champs({ debut: z.number(), fin: z.number(), libelle: texte('periode › libelle') }).refine((p) => p.debut <= p.fin, 'la période commence après sa fin.'),
+      aujourdhui: texteOuVide, // les pays actuels
+      texte: texte('texte').max(620, '« texte » : 620 caractères au plus, environ quatre phrases.'),
+      reperes: z.array(champs({ quand: texte('reperes › quand'), quoi: texte('reperes › quoi') })).max(5, 'cinq repères au plus.').default([]),
+      debattu: texteOuVide,
+      // Quelques signes, pour une écriture. Ils sont affichés avec une police libre, à titre d'illustration (src/styles/signes.css).
+      signes: z.object({ texte: z.string(), droite: z.boolean().default(false), legende: texte('signes › legende') }).nullish(),
+      // Le premier lieu est le centre : c'est lui qui porte le nom sur la carte.
+      lieux: z.array(champs({ nom: texte('lieux › nom'), lon: z.number().min(-180).max(180), lat: z.number().min(-90).max(90), role: texteOuVide, conteste: z.boolean().default(false) })).min(1, 'donnez au moins un lieu.'),
+      // Le tour approximatif du territoire. La source qui le justifie est obligatoire.
+      etendue: z.array(point).min(4, '« etendue » : quatre points au moins.').nullish(),
+      etendue_dit: texteOuVide, // la phrase sous la carte : quand, et d'après quoi
+      route: z.boolean().default(false), // relie les lieux dans l'ordre, par un fil
+      episode: texteOuVide,
+      archive: texteOuVide, // une fiche de src/content/archives/
+      sources: z.array(champs({ titre: texte('sources › titre'), url: adresse })).min(2, 'deux sources au moins.'),
+      valide: ouiNon.default(false), // rien ne paraît en ligne sans l'accord du fondateur
+    }).refine((n) => !n.etendue || n.etendue_dit, 'une étendue doit dire sa date et sa source, dans « etendue_dit ».')).min(1),
+  }),
+});
+
+export const collections = { archives, cartes, episodes, series, media, votes, quiz, misesEnAvant };

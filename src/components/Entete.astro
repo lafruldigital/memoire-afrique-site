@@ -67,7 +67,7 @@ const court: Record<string, string> = { 'La Toile': 'Toile' };
     position: sticky; top: 0; z-index: 20;
     display: flex; align-items: center; gap: 0.25rem;
     min-height: 3.5rem; padding-inline: calc(var(--marge) - 0.25rem);
-    background: var(--encre); color: var(--coton);
+    background: var(--fond); color: var(--coton);
     view-transition-name: entete;
   }
   .marque { display: flex; align-items: center; gap: 0.7rem; min-width: 2.75rem; min-height: 2.75rem; margin-right: auto; color: inherit; text-decoration: none; }
@@ -76,7 +76,7 @@ const court: Record<string, string> = { 'La Toile': 'Toile' };
   /* Le sceau vient d'arriver (fin de l'entrée), ou la visite commence par une autre page : il se pose dans le menu. */
   :global(.sceau-arrive) .marque img { animation: poser-sceau 620ms var(--ressort) both; }
   @keyframes poser-sceau { 0% { transform: scale(1); } 30% { transform: scale(1.28) rotate(-14deg); } 100% { transform: none; } }
-  .entete::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; pointer-events: none; background: repeating-linear-gradient(115deg, #f0bd52 0 7px, #b07b17 7px 10px); transform: scaleX(0); transform-origin: 0 50%; }
+  .entete::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; pointer-events: none; background: repeating-linear-gradient(115deg, #f7cd77 0 7px, #bd8524 7px 10px); transform: scaleX(0); transform-origin: 0 50%; }
   :global(.sceau-arrive) .entete::after { animation: fil-menu 1100ms var(--tendre) both; }
   @keyframes fil-menu { 0% { transform: scaleX(0); opacity: 1; } 55% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
   .nom { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.2rem; white-space: nowrap; }
@@ -102,7 +102,7 @@ const court: Record<string, string> = { 'La Toile': 'Toile' };
   @media (max-width: 21.99rem) { .nom { font-size: 1.05rem; } }
   @media (min-width: 40rem) { .entete { gap: 0.75rem; min-height: 4.25rem; } .nom { font-size: 1.3rem; } }
   @media (min-width: 64rem) {
-    .barre { display: block; padding: 5px; background: var(--trame), #2b211a; }
+    .barre { display: block; padding: 5px; background: var(--trame), var(--fond-creux); }
     .barre a, .barre .dessus > span { min-height: 2.75rem; padding-inline: 0.85rem; font-size: 1.0625rem; font-weight: 700; }
     .outil.ouvrir-menu--haut { display: inline-flex; padding-inline: 0.6rem; font-weight: 700; }
     .barre-bas { display: none; }
@@ -111,7 +111,7 @@ const court: Record<string, string> = { 'La Toile': 'Toile' };
   @media (min-width: 64rem) and (max-width: 71.99rem) { .marque .nom { display: none; } }
 
   /* Sur téléphone et tablette : une barre sous le pouce. */
-  .barre-bas { position: fixed; z-index: 30; inset: auto 0 0; padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid rgb(217 207 192 / 0.22); background: var(--trame), #2b211a; view-transition-name: barre-bas; }
+  .barre-bas { position: fixed; z-index: 30; inset: auto 0 0; padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid rgb(230 216 191 / 0.22); background: var(--trame), var(--fond-creux); view-transition-name: barre-bas; }
   .barre-bas ul { max-width: 36rem; margin-inline: auto; }
   .barre-bas li, .barre-bas .dessus > span { flex: 1 1 0; min-width: 0; }
   .barre-bas a, .barre-bas .dessus > span { flex-direction: column; gap: 0.1rem; min-height: 4rem; padding: 0.65rem 0.1rem 0.4rem; font-size: 1rem; line-height: 1.15; font-weight: 700; }
@@ -121,7 +121,7 @@ const court: Record<string, string> = { 'La Toile': 'Toile' };
   /* Le menu complet s'ouvre depuis son bouton, et y retourne. */
   .menu { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--coton); overflow: hidden; }
   .menu::backdrop { background: none; }
-  .rideau { height: 100%; overflow-y: auto; overscroll-behavior: contain; background: var(--trame), #211812; clip-path: circle(150vmax at var(--mx, 100%) var(--my, 0)); }
+  .rideau { height: 100%; overflow-y: auto; overscroll-behavior: contain; background: var(--trame), var(--fond-creux); clip-path: circle(150vmax at var(--mx, 100%) var(--my, 0)); }
   .menu.ouvre .rideau { animation: ouvrir-menu 480ms var(--tendre) both; }
   .menu.ferme .rideau { animation: ouvrir-menu 220ms ease-in reverse both; }
   @keyframes ouvrir-menu { from { clip-path: circle(0 at var(--mx, 100%) var(--my, 0)); } to { clip-path: circle(150vmax at var(--mx, 100%) var(--my, 0)); } }
@@ -129,10 +129,10 @@ const court: Record<string, string> = { 'La Toile': 'Toile' };
   .fermer { width: 3.25rem; height: 3.25rem; background: var(--trame), var(--or); color: var(--encre); }
   .fermer:hover { color: var(--encre); }
   .groupes { display: grid; gap: 1.6rem 3.5rem; padding: 0.6rem var(--marge) 3rem; }
-  .groupe { --piece: #23305c; }
-  .groupe[data-teinte='terre'] { --piece: #a4472a; }
-  .groupe[data-teinte='or'] { --piece: #e3a72f; }
-  .groupe h3 { padding-bottom: 0.55rem; border-bottom: 1px solid rgb(217 207 192 / 0.3); color: var(--coton-doux); font-style: italic; font-weight: 400; font-size: 1.125rem; }
+  .groupe { --piece: #32466b; }
+  .groupe[data-teinte='terre'] { --piece: #a4482b; }
+  .groupe[data-teinte='or'] { --piece: #f0b94e; }
+  .groupe h3 { padding-bottom: 0.55rem; border-bottom: 1px solid rgb(230 216 191 / 0.3); color: var(--coton-doux); font-style: italic; font-weight: 400; font-size: 1.125rem; }
   .groupe a { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; align-items: center; min-height: 4rem; padding: 0.5rem 0; color: var(--coton); text-decoration: none; line-height: 1.25; }
   .piece { display: grid; place-items: center; width: 3.1rem; height: 3.1rem; background: var(--trame), var(--piece); transition: rotate 300ms var(--tendre), scale 300ms var(--tendre); }
   .groupe[data-teinte='or'] .piece { color: var(--encre); }

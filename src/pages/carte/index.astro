@@ -1,0 +1,8 @@
+---
+import PageCarte from '../../components/PageCarte.astro';
+import { lireCartes } from '../../donnees/cartes';
+// La première carte prête : les royaumes dès qu'une notice est validée, sinon les épisodes.
+const premiere = (await lireCartes())[0]?.id ?? 'episodes';
+---
+
+<PageCarte id={premiere} />

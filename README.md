@@ -70,6 +70,19 @@ Les questions sont dans `src/content/quiz/`. Copiez le modèle de `demonstration
 - Ajoutez `image: oui` si le document de l'épisode parle bien de la question. Il paraît après la réponse.
 - Le quiz ouvre à partir de cinq questions. Une partie en compte dix au plus, tirées au hasard.
 
+## Cartes à thèmes : royaumes, écritures, routes
+
+Une carte = un fichier dans `src/content/cartes/`. Une notice = un royaume, une écriture ou une route. Le modèle est `demonstration.yaml`.
+
+- **Valider une notice** : relisez-la, ouvrez ses sources, puis écrivez `valide: oui`. Sans cela, elle ne paraît que sur la maquette.
+- **Lieux** : le premier lieu porte le nom sur la carte. `conteste: true` dessine un cercle de points.
+- **Étendue** : `etendue` est une liste de points [longitude, latitude]. `etendue_dit` est obligatoire : la date, et ce qui justifie ce tracé.
+- **Route** : `route: true` relie les lieux par un fil, dans l'ordre.
+- **Vidéo** : `episode: empire-du-mali` ajoute le lien vers l'épisode dès qu'il est publié.
+- **Sources** : deux au moins, sinon le site ne se construit pas.
+- **Nouvelle carte** : un nouveau fichier, et son onglet apparaît.
+- **Signes d'une écriture** : la police est réduite aux signes montrés (`src/styles/signes.css`). Pour en ajouter, il faut refaire le fichier de police.
+
 ## Mettre une date en avant sur l'accueil
 
 Dans `src/content/mises-en-avant/`, un fichier donne le titre, le texte, les dates et un lien. Trois brouillons sont prêts pour 2027 : 10 mai, 25 mai et 23 août. Écrivez le texte, puis effacez la ligne `brouillon: oui`.
@@ -134,6 +147,8 @@ Pour essayer les formulaires, copiez `.dev.vars.exemple` en `.dev.vars`, puis la
 | `src/donnees/navigation.ts` | la liste des pages : barre, menu, pied de page |
 | `src/components/Ouverture.astro`, `Archive.astro` | le premier écran et l'archive qui se tisse |
 | `src/components/Voile.astro`, `Loupe.astro` | le document sous son voile, la carte ancienne et sa loupe |
+| `src/content/cartes/` | les notices des cartes à thèmes |
+| `src/components/Territoires.astro`, `src/scripts/territoires.ts` | la carte à thème et son comportement |
 | `src/content/archives/` | les fiches des documents des autres pages |
 | `outils/archives.mjs` | recadre et teinte les images d'archives |
 | `src/components/Entree.astro` | l'entrée avec le sceau |

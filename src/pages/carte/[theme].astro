@@ -1,0 +1,10 @@
+---
+import PageCarte from '../../components/PageCarte.astro';
+import { lireCartes } from '../../donnees/cartes';
+
+export async function getStaticPaths() {
+  return [...(await lireCartes()).map((c) => c.id), 'episodes'].map((theme) => ({ params: { theme } }));
+}
+---
+
+<PageCarte id={Astro.params.theme} />

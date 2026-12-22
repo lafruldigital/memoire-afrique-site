@@ -1,16 +1,20 @@
 :root {
-  --encre: #1a1410;
-  --coton: #f6efe3;
-  --or: #e3a72f;
-  --indigo: #23305c;
-  --terre: #a4472a;
-  --coton-doux: #d9cfc0; /* texte secondaire sur fond sombre */
-  --encre-douce: #54463a; /* texte secondaire sur coton */
+  /* Les bruns : le fond de la page, ses creux (barres, pied, étoffes) et ses reliefs. */
+  --fond: #563d2d;
+  --fond-creux: #402b1e;
+  --fond-clair: #6b4f3c;
+  --encre: #2b1b0e; /* les textes sur fond clair */
+  --coton: #f8f0e1;
+  --or: #f0b94e;
+  --indigo: #32466b;
+  --terre: #a4482b;
+  --coton-doux: #e6d8bf; /* texte secondaire sur fond brun */
+  --encre-douce: #5e4836; /* texte secondaire sur coton */
 
-  --lecture: 'Gentium Plus', 'Gentium', Georgia, 'Noto Serif', serif;
-  --titres: 'Ojuju', var(--lecture);
-  --titres-graisse: 700;
-  --interligne-titre: 1.06;
+  --lecture: 'Source Sans 3', 'Source Sans Pro', 'Segoe UI', system-ui, sans-serif;
+  --titres: 'Lora', Georgia, 'Noto Serif', serif;
+  --titres-graisse: 600;
+  --interligne-titre: 1.12;
 
   --marge: clamp(1rem, 4vw, 3.5rem);
   --tendre: cubic-bezier(0.22, 1, 0.36, 1);
@@ -23,9 +27,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
 @media (max-width: 63.99rem) { html { scroll-padding-bottom: 5.5rem; } body { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); } }
 body {
   margin: 0;
-  background: var(--encre);
+  background: var(--fond);
   color: var(--coton);
-  font: 400 1.125rem/1.55 var(--lecture);
+  font: 400 1.1875rem/1.6 var(--lecture);
   overflow-wrap: break-word;
 }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; border: 0; }
@@ -39,6 +43,7 @@ a { color: var(--or); text-underline-offset: 0.18em; text-decoration-thickness: 
   font-weight: var(--titres-graisse);
   line-height: var(--interligne-titre);
   text-wrap: balance;
+  hyphens: auto;
 }
 .titre-section { font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.3rem); }
 

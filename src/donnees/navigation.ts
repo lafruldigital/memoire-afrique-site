@@ -1,3 +1,4 @@
+import { lireCartes } from './cartes';
 import { quizOuvert } from './quiz';
 
 export interface Page {
@@ -19,7 +20,7 @@ export async function lireNavigation(): Promise<Groupe[]> {
       { nom: 'La Toile', href: '/', icone: 'toile', dit: 'Tous les épisodes, tissés ensemble', barre: 1, bas: true },
       { nom: 'Séries', href: '/series/', icone: 'series', dit: 'Les épisodes rangés par série', barre: 1, bas: true },
       { nom: 'Frise', href: '/frise/', icone: 'frise', dit: 'Quand\u202f? Les épisodes dans le temps', barre: 1, bas: true },
-      { nom: 'Carte', href: '/carte/', icone: 'carte', dit: 'Où\u202f? Les épisodes sur la carte', barre: 1, bas: true },
+      { nom: 'Carte', href: '/carte/', icone: 'carte', dit: (await lireCartes()).length ? 'Les royaumes, les écritures, les routes' : 'Où\u202f? Les épisodes sur la carte', barre: 1, bas: true },
       { nom: 'Recherche', href: '/recherche/', icone: 'recherche', dit: 'Un mot, un lieu, une personne' },
     ] },
     { nom: 'Participer', serie: 'terre', pages: [

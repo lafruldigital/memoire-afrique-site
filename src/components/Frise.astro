@@ -69,11 +69,11 @@ const periodes = PERIODES.map((p) => ({
   .frise-scene { position: relative; padding: 0 var(--marge) 4rem; }
   .frise { --axe: 1rem; position: relative; }
   .axe { position: absolute; z-index: 1; left: var(--axe); top: 0; bottom: 0; width: 6px; margin-left: -3px; overflow: hidden; }
-  .axe i { display: block; height: 100%; background: repeating-linear-gradient(155deg, var(--or) 0 5px, #b57f1a 5px 6.5px); }
+  .axe i { display: block; height: 100%; background: repeating-linear-gradient(155deg, var(--or) 0 5px, #bd8524 5px 6.5px); }
   /* La navette, au bout du fil. */
   .axe i::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: var(--coton); clip-path: polygon(0 0, 100% 0, 50% 100%); opacity: var(--tire, 0); }
 
-  .periode { padding: 1.4rem 0 1.6rem 3rem; background: linear-gradient(rgb(217 207 192 / 0.28), rgb(217 207 192 / 0.28)) 3rem 0 / 100% 1px no-repeat; }
+  .periode { padding: 1.4rem 0 1.6rem 3rem; background: linear-gradient(rgb(230 216 191 / 0.28), rgb(230 216 191 / 0.28)) 3rem 0 / 100% 1px no-repeat; }
   .periode h2 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.1rem); line-height: 1.12; text-wrap: balance; }
   .vide h2 { color: var(--coton-doux); font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem); }
   .rien, .suite { margin-top: 0.5rem; color: var(--coton-doux); line-height: 1.4; }
@@ -102,16 +102,16 @@ const periodes = PERIODES.map((p) => ({
   /* Chaque épisode est une pièce de tissu, avec un bandeau du motif de sa série. Même mise en page avec ou sans 3D. */
   .point {
     --bandeau: 2.6rem; width: fit-content; min-width: min(27rem, 100%); max-width: 100%; margin-top: 2.1rem; padding: calc(var(--bandeau) + 1.25rem) 1.15rem 1.25rem;
-    background: var(--trame), var(--bande); outline: 1.5px dashed rgb(246 239 227 / 0.8); outline-offset: -7px; transform-origin: 0 0;
+    background: var(--trame), var(--bande); outline: 1.5px dashed rgb(248 240 225 / 0.8); outline-offset: -7px; transform-origin: 0 0;
   }
   .point::before { content: ''; position: absolute; inset: 10px 10px auto; height: var(--bandeau); background: var(--motif) center top / auto 100% repeat-x; }
   .point[data-serie='empires-oublies']::before { background-size: auto 250%; }
-  .point--bientot { padding-top: 1.1rem; background: #241b15; outline: 0; }
+  .point--bientot { padding-top: 1.1rem; background: var(--fond-creux); outline: 0; }
   .point--bientot::before { display: none; }
   .point:not(.point--bientot) :is(.quand, .ou), .point:not(.point--bientot) .credit-image a { color: var(--coton); }
   /* Le document sort de la pénombre quand la corde l'atteint. */
   .point .penombre { height: 9rem; margin-bottom: 0.9rem; }
-  .point .penombre::after { background: rgb(20 14 10 / 0.72); transition: opacity 900ms 200ms var(--tendre); }
+  .point .penombre::after { background: rgb(46 30 19 / 0.72); transition: opacity 900ms 200ms var(--tendre); }
   .noue .penombre::after, .frise:not(.suit) .penombre::after { opacity: 0; }
   /* Le tissu 3D est prêt : l'étoffe dessinée s'efface. */
   :global(.t3d-pret) .point { background: none; outline: 0; }
@@ -122,8 +122,9 @@ const periodes = PERIODES.map((p) => ({
     .point { --bandeau: 4.6rem; min-width: min(38rem, 100%); margin-top: 3rem; padding-inline: 2rem; }
     .point--bientot { padding-block: 1.7rem; }
     .point h3 { font-size: 2.35rem; }
-    .point:has(.penombre) { padding-right: calc(17rem + 2.4rem); min-height: 13rem; }
-    .point .penombre { position: absolute; right: 1.1rem; top: 1.1rem; bottom: 1.1rem; width: 17rem; height: auto; margin: 0; }
+    .point { --l-doc: clamp(10rem, 19vw - 1.5rem, 17rem); }
+    .point:has(.penombre) { padding-right: calc(var(--l-doc) + 2.4rem); min-height: 13rem; }
+    .point .penombre { position: absolute; right: 1.1rem; top: 1.1rem; bottom: 1.1rem; width: var(--l-doc); height: auto; margin: 0; }
     .point:not(.point--bientot) .penombre { top: calc(var(--bandeau) + 1.4rem); }
     .frise { --axe: 24rem; }
     .periode { display: grid; grid-template-columns: 20rem minmax(0, 1fr); column-gap: 7.5rem; padding: 2.5rem 0 3rem; background-position: left top; }

@@ -5,7 +5,7 @@
 
 /* ---------- L'étiquette cousue : le bouton principal ---------- */
 .etiquette-cousue {
-  --fil: rgb(26 20 16 / 0.6);
+  --fil: rgb(43 27 14 / 0.6);
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; overflow: clip;
   min-height: 3.25rem; padding: 0.75rem 1.35rem; border: 0; border-radius: 1px; cursor: pointer;
   background: var(--trame), var(--or); color: var(--encre); font-weight: 700; line-height: 1.2; text-decoration: none;
@@ -15,7 +15,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .coton .etiquette-cousue { color: var(--encre); }
-.etiquette-cousue--sombre, .coton .etiquette-cousue--sombre { --fil: rgb(246 239 227 / 0.6); background: var(--trame), var(--encre); color: var(--coton); }
+.etiquette-cousue--sombre, .coton .etiquette-cousue--sombre { --fil: rgb(248 240 225 / 0.6); background: var(--trame), var(--fond-creux); color: var(--coton); }
 
 /* La couture : quatre lignes de points, qui peuvent courir autour du bouton. */
 .etiquette-cousue::before {

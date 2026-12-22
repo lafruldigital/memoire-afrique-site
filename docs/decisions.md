@@ -8,7 +8,7 @@ Plan validé par le fondateur le 22 décembre 2026. Le cahier des charges reste 
 | Bandes de longueur inégale | Carreaux « Empires oubliés » plus hauts, puis fils non tissés en bout de bande. |
 | Dates des carreaux | Celles des fiches Notion vérifiées. |
 | Champs ajoutés aux épisodes | `verdict`, `reperes`, `image.alt`, `lieux.conteste`, `sources.appuie`. |
-| Police des titres | Ojuju (choix du fondateur, 22 décembre 2026). Tac One et Danfo sont retirées. |
+| Polices | Lora pour les titres, Source Sans 3 pour les textes (demande du fondateur, 22 décembre 2026). Elles remplacent Ojuju et Gentium Plus. |
 | Carte | Aucune frontière, même en option. Projection azimutale équivalente de Lambert, centrée sur l'Afrique : les surfaces sont respectées. |
 | Périodes de la frise | Des bornes en années et en siècles, sans nom de période, pour ne pas plaquer un découpage européen sur l'histoire africaine. |
 | Lieux discutés | Point en pointillé et mention dans la liste (`conteste: true`). Kirina est dans ce cas. |
@@ -151,6 +151,34 @@ Demande du fondateur : étendre la version premium à toutes les pages. Le sceau
 - La loupe se tient à la souris, au doigt ou aux flèches du clavier. Sa grande image ne se charge qu'à l'arrivée à l'écran : 211 Ko sur téléphone, 533 Ko sur ordinateur.
 
 **Textes nouveaux, à valider.** « L'Afrique, vue d'Anvers en 1570 », « Promenez la loupe sur la carte. », et les cinq légendes.
+
+## Couleurs, typographie et cartes à thèmes (22 décembre 2026, branche `palette-et-cartes`, à valider)
+
+Demande du fondateur : un fond brun plus clair, une police plus lisible, des couleurs mieux accordées, une carte des royaumes avec un descriptif au clic, et tous les formats d'écran soignés. Les effets ne changent pas.
+
+**Couleurs.** Une seule liste, en haut de `src/styles/base.css`. La 3D lit les mêmes teintes.
+
+| Rôle | Avant | Maintenant |
+| --- | --- | --- |
+| Fond de la page | #1A1410 | #563D2D, brun cacao |
+| Barres, pied, étoffes | #2B211A | #402B1E |
+| Or | #E3A72F | #F0B94E |
+| Indigo | #23305C | #32466B |
+| Terre | #A4472A | #A4482B |
+| Coton | #F6EFE3 | #F8F0E1 |
+| Textes sur fond clair | #1A1410 | #2B1B0E, l'encre de la charte vidéo |
+
+**Typographie.** Lora pour les titres : c'est la police des vidéos (charte visuelle, piste A). Source Sans 3 pour les textes. Ojuju et Gentium Plus sont retirées. Les deux nouvelles sont libres (licence OFL) et hébergées sur le site. 60 Ko de moins par page.
+
+**Cartes à thèmes.** Chaque carte a son adresse : `/carte/royaumes/`, `/carte/ecritures/`, `/carte/routes/`, `/carte/episodes/`. `/carte/` ouvre la première carte prête.
+
+- On choisit sur la carte, dans la liste ou au clavier. La carte s'approche, le territoire se tisse depuis son cœur, un fil d'or mène au descriptif.
+- Les bords d'un territoire s'effilochent : l'étendue est approximative. C'est la règle de la charte (« zones floues, jamais de frontière inventée »). Sous chaque notice, une phrase dit la date et la base de cette étendue.
+- « Remonter le temps » montre les royaumes présents à une date.
+- Lien direct vers une notice, à mettre sous une vidéo : `/carte/royaumes/#empire-du-mali`.
+- Une notice sans `valide: oui` ne paraît jamais en ligne. Aujourd'hui, aucune n'est validée : la carte en ligne reste celle des épisodes.
+
+**Sources des notices.** Une partie vient des fiches déjà passées par le Vérificateur. Les autres ont été préparées par recherche : les sources ont été lues en extraits, pas en entier. Le Vérificateur doit les rouvrir avant validation.
 
 ## À décider
 

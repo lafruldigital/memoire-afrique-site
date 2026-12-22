@@ -1,0 +1,23 @@
+---
+// Les cartes du site, côte à côte. Chaque carte a sa propre page : on peut la partager et la retrouver.
+import { lireCartes } from '../donnees/cartes';
+interface Props { ici: string }
+const { ici } = Astro.props;
+const cartes = [...(await lireCartes()).map((c) => ({ id: c.id, nom: c.onglet })), { id: 'episodes', nom: 'Épisodes' }];
+---
+
+{cartes.length > 1 && (
+  <nav class="onglets-carte" aria-label="Choisir une carte">
+    <ul>{cartes.map((c) => <li><a href={`/carte/${c.id}/`} aria-current={c.id === ici ? 'page' : undefined}>{c.nom}</a></li>)}</ul>
+  </nav>
+)}
+
+<style>
+  .onglets-carte { padding: 0 var(--marge) 0.7rem; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  ul { display: flex; gap: 0.5rem; width: max-content; }
+  a { display: flex; align-items: center; min-height: 2.75rem; padding: 0.35rem 1.05rem; background: var(--trame), var(--fond-creux); color: var(--coton); font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color 180ms, translate 260ms var(--ressort); }
+  @media (max-width: 27rem) { ul { gap: 0.35rem; } a { padding-inline: 0.62rem; font-size: 1.0625rem; } }
+  a:hover { background-color: var(--fond-clair); translate: 0 -2px; }
+  a:active { translate: 0 1px; }
+  a[aria-current] { background: var(--trame), var(--or); color: var(--encre); }
+</style>

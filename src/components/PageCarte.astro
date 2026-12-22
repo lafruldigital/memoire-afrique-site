@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Atlas from './Atlas.astro';
+import Loupe from './Loupe.astro';
+import OngletsCarte from './OngletsCarte.astro';
+import PreparerTissu from './PreparerTissu.astro';
+import Territoires from './Territoires.astro';
+import { lireArchive } from '../donnees/archives';
+import { lireCartes } from '../donnees/cartes';
+import { lireEpisodes, lireSeries } from '../donnees/episodes';
+import { versRepere } from '../donnees/reperes';
+
+interface Props { id: string }
+const { id } = Astro.props;
+const cartes = await lireCartes(), carte = cartes.find((c) => c.id === id);
+const series = new Map((await lireSeries()).map((s) => [s.id, s]));
+const episodes = carte ? [] : (await lireEpisodes()).map((e) => versRepere(e, series.get(e.data.serie)!));
+const premiere = id === (cartes[0]?.id ?? 'episodes');
+---
+
+<Base
+  titre={`${carte?.titre ?? 'Carte des épisodes'} · Mémoire d’Afrique`}
+  description={carte?.description ?? 'Tous les épisodes de Mémoire d’Afrique placés sur l’Afrique, les îles et les diasporas, sur une carte sans frontières.'}
+  adresse={`/carte/${id}/`}
+>
+  <PreparerTissu slot="tete" />
+  <div class="haut-carte">
+  <header class="tete-carte">
+    <h1 class="titre-page">{carte?.titre ?? 'Carte'}</h1>
+    {carte && <p>{carte.presentation}</p>}
+  </header>
+  <OngletsCarte ici={id} />
+  </div>
+  {carte ? <Territoires carte={carte} /> : <Atlas episodes={episodes} />}
+  {(premiere || !carte) && (
+    <section class="ancienne" aria-labelledby="titre-1570">
+      <div>
+        <h2 id="titre-1570" class="titre-section">L’Afrique, vue d’Anvers en 1570</h2>
+        <p class="avec-js">Promenez la loupe sur la carte.</p>
+      </div>
+      <Loupe archive={await lireArchive('afrique-1570')} />
+    </section>
+  )}
+</Base>
+
+<style>
+  .tete-carte { padding: 0.9rem var(--marge) 0.7rem; }
+  h1 { font-size: clamp(1.9rem, 1.5rem + 2vw, 2.8rem); }
+  .tete-carte p { max-width: 44rem; margin-top: 0.2rem; color: var(--coton-doux); line-height: 1.4; text-wrap: pretty; }
+  @media (min-width: 64rem) { .tete-carte { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.8rem; } }
+  /* Téléphone couché : le titre et les onglets sur une ligne, pour laisser la place à la carte. */
+  @media (max-width: 63.99rem) and (max-height: 30rem) and (orientation: landscape) {
+    .haut-carte { display: flex; align-items: center; }
+    .tete-carte { padding: 0.3rem 0 0.3rem var(--marge); }
+    .tete-carte p { display: none; }
+    h1 { font-size: 1.4rem; white-space: nowrap; }
+    .haut-carte :global(.onglets-carte) { min-width: 0; padding-block: 0.3rem; padding-left: 1.2rem; }
+  }
+  .ancienne { display: grid; gap: 1.4rem; padding: 3.5rem 0 5rem; }
+  .ancienne > div { padding-inline: var(--marge); }
+  .ancienne h2 { font-size: clamp(2rem, 1.3rem + 2.8vw, 3.8rem); max-width: 16ch; }
+  .ancienne p { margin-top: 0.6rem; color: var(--coton-doux); font-size: 1.1875rem; }
+  .ancienne :global(figcaption) { padding-inline: var(--marge); }
+  @media (min-width: 64rem) { .ancienne { padding: 5.5rem var(--marge) 7rem; gap: 2.2rem; } .ancienne > div, .ancienne :global(figcaption) { padding-inline: 0; } }
+</style>

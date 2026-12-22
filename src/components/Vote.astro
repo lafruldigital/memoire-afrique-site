@@ -43,7 +43,7 @@ const fin = dateLongue(new Date(`${vote.fermeture}T00:00:00Z`));
   form[hidden], .resultat[hidden] { display: none; }
   fieldset { display: grid; gap: 0.6rem; width: 100%; }
   /* Chaque sujet est une bande dont les fils attendent d'être tissés. */
-  label { position: relative; display: block; padding-left: 3.4rem; cursor: pointer; background: linear-gradient(var(--encre), var(--encre)) 2.6rem 0 / 100% no-repeat, var(--chaine-libre) left center; outline: 1.5px dashed rgb(246 239 227 / 0.45); outline-offset: -1px; }
+  label { position: relative; display: block; padding-left: 3.4rem; cursor: pointer; background: linear-gradient(var(--encre), var(--encre)) 2.6rem 0 / 100% no-repeat, var(--chaine-libre) left center; outline: 1.5px dashed rgb(248 240 225 / 0.45); outline-offset: -1px; }
   label span { display: flex; align-items: center; min-height: 3.5rem; padding: 0.6rem 0.9rem 0.6rem 0; line-height: 1.3; font-size: 1.1875rem; }
   label input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   label:has(:checked) { background: linear-gradient(var(--encre), var(--encre)) 2.6rem 0 / 100% no-repeat, var(--trame), var(--indigo); outline: 2px solid var(--or); }
@@ -53,7 +53,7 @@ const fin = dateLongue(new Date(`${vote.fermeture}T00:00:00Z`));
   .total { font-weight: 700; }
   .resultat li p { display: flex; justify-content: space-between; gap: 1.25rem; line-height: 1.35; }
   .part { flex: none; font-variant-numeric: tabular-nums; }
-  .etoffe-vote { display: block; height: 1.5rem; margin-top: 0.35rem; background: var(--chaine-libre) left center / auto 240px; outline: 1.5px dashed rgb(246 239 227 / 0.45); overflow: hidden; }
+  .etoffe-vote { display: block; height: 1.5rem; margin-top: 0.35rem; background: var(--chaine-libre) left center / auto 240px; outline: 1.5px dashed rgb(248 240 225 / 0.45); overflow: hidden; }
   .etoffe-vote i { display: block; height: 100%; background: var(--trame), var(--indigo); border-right: 3px solid var(--coton); transform-origin: left; width: calc(var(--part, 0) * 100%); transition: width 600ms var(--tendre); }
   .etoffe-vote i.nul { border: 0; }
   .mien .sujet { font-weight: 700; color: var(--or); }

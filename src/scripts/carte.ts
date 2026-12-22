@@ -1,5 +1,5 @@
 import { placerNoms } from '../donnees/etiquettes';
-import { VUES } from '../donnees/projection';
+import { vueDe } from '../donnees/projection';
 
 // Carte : choisir un épisode dans la liste ou un point sur la carte. A6 au moment du choix.
 const atlas = document.querySelector<HTMLElement>('.atlas');
@@ -17,7 +17,7 @@ if (atlas) {
   const carte = atlas.querySelector<HTMLElement>('.carte')!;
   /** Replace les noms visibles selon la taille de l'écran, le cadrage et le choix. */
   function nommer() {
-    const vue = VUES[atlas!.dataset.vue as keyof typeof VUES];
+    const vue = vueDe(atlas!);
     const choix = atlas!.classList.contains('choix');
     const vus = lieux.filter((l) => !choix || l.classList.contains('vu'));
     const pixels = Math.min(carte.clientWidth, (carte.clientHeight * vue.l) / vue.h);

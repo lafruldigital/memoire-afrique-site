@@ -1,0 +1,10 @@
+/* Quelques signes, pour illustrer les notices des écritures. Polices Noto (licence OFL), réduites aux signes montrés.
+   Pour en ajouter : voir README.md, « Cartes à thèmes ». */
+@font-face { font-family: 'Signes'; font-display: swap; src: url('/polices/signes-egypte.woff2') format('woff2'); unicode-range: U+13000-1342F; }
+@font-face { font-family: 'Signes'; font-display: swap; src: url('/polices/signes-meroitique.woff2') format('woff2'); unicode-range: U+10980-109FF; }
+@font-face { font-family: 'Signes'; font-display: swap; src: url('/polices/signes-tifinagh.woff2') format('woff2'); unicode-range: U+2D30-2D7F; }
+@font-face { font-family: 'Signes'; font-display: swap; src: url('/polices/signes-gueze.woff2') format('woff2'); unicode-range: U+1200-137F; }
+@font-face { font-family: 'Signes'; font-display: swap; src: url('/polices/signes-arabe.woff2') format('woff2'); unicode-range: U+0600-06FF; }
+@font-face { font-family: 'Signes'; font-display: swap; src: url('/polices/signes-vai.woff2') format('woff2'); unicode-range: U+A500-A63F; }
+@font-face { font-family: 'Signes'; font-display: swap; src: url('/polices/signes-bamoum.woff2') format('woff2'); unicode-range: U+A6A0-A6FF; }
+@font-face { font-family: 'Signes'; font-display: swap; src: url('/polices/signes-nko.woff2') format('woff2'); unicode-range: U+07C0-07FF; }

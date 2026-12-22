@@ -10,16 +10,16 @@
 }
 /* Une série = une couleur, ses fils et sa frange. */
 [data-serie='empires-oublies'] {
-  --bande: #23305c;
-  --fils: #2f3e72 #44548c #5a6ca6 #b4b6c4; /* fils tendus, en 3D */
+  --bande: #32466b;
+  --fils: #3c5279 #526a93 #7389ae #c3c9d4; /* fils tendus, en 3D */
   --chaine: url('../assets/textures/provisoires/chaine-empires-oublies.svg');
   --chaine-libre: url('../assets/textures/provisoires/chaine-libre-empires-oublies.svg');
   --frange: url('../assets/textures/provisoires/frange-empires-oublies.svg');
   --h-motif: 18rem;
 }
 [data-serie='mythe-ou-realite'] {
-  --bande: #a4472a;
-  --fils: #a4472a #8d3b22 #c0643f #d3b9a4;
+  --bande: #a4482b;
+  --fils: #a4482b #8d3b22 #c4714a #dcc3a8;
   --chaine: url('../assets/textures/provisoires/chaine-mythe-ou-realite.svg');
   --chaine-libre: url('../assets/textures/provisoires/chaine-libre-mythe-ou-realite.svg');
   --frange: url('../assets/textures/provisoires/frange-mythe-ou-realite.svg');

@@ -24,3 +24,9 @@ export const VUES: Record<'afrique' | 'monde', Vue> = {
   afrique: { nom: 'Afrique et ses îles', x: 545, y: 592, l: 905, h: 830 },
   monde: { nom: 'Afrique et diasporas', x: 30, y: 270, l: 1450, h: 1330 },
 };
+
+/** Le cadrage d'une carte : serré sur un territoire (« data-cadre »), sinon l'une des deux vues. */
+export function vueDe(atlas: HTMLElement): Vue {
+  const c = atlas.dataset.cadre?.split(' ').map(Number);
+  return c ? { nom: '', x: c[0]!, y: c[1]!, l: c[2]!, h: c[3]! } : VUES[atlas.dataset.vue as keyof typeof VUES];
+}

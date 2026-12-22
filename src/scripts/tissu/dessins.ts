@@ -48,7 +48,7 @@ uniform vec2 uTaille;
 uniform float uPx,uT;
 const float PI=3.14159265;
 const vec3 LUM=vec3(-.52,-.6,.608);
-const vec3 COTON=vec3(.922,.863,.768), OR=vec3(.766,.386,.028), ENCRE=vec3(.0103,.007,.0052);
+const vec3 COTON=vec3(.922,.863,.768), OR=vec3(.8355,.4479,.0638), ENCRE=vec3(.0494,.021,.0097);
 float h1(float n){ return fract(sin(n*91.17+3.7)*43758.5453); }
 float net(){ return clamp(1.75-uPx*1.05,.0,1.); }
 /** Lumière rasante venue du haut à gauche. g : inclinaison du fil ; T : sens du fil ; b : brillance. */

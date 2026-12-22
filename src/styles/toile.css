@@ -67,10 +67,10 @@
 .verdict { margin-top: 0.5rem; font-weight: 700; }
 
 /* Épisode à venir : les fils sont tendus, rien n'est encore tissé. */
-.carreau--bientot .texte { margin: 1.1rem 0.35rem 1.35rem; padding: 0.75rem 0.7rem 0.85rem; background: rgb(26 20 16 / 0.92); }
-.bientot { margin-top: 0.55rem; color: var(--or); font-weight: 700; }
+.carreau--bientot .texte { margin: 1.1rem 0.35rem 1.35rem; padding: 0.75rem 0.7rem 0.85rem; background: rgb(43 27 14 / 0.92); }
+.bientot { margin-top: 0.55rem; color: #f7cd77; font-weight: 700; }
 .credit-image { font-size: 1rem; line-height: 1.32; }
-.credit-image a { position: relative; z-index: 1; display: inline-block; padding-block: 0.35rem; color: var(--coton-doux); text-decoration-color: rgb(217 207 192 / 0.5); }
+.credit-image a { position: relative; z-index: 1; display: inline-block; padding-block: 0.35rem; color: var(--coton-doux); text-decoration-color: rgb(230 216 191 / 0.5); }
 
 /* Un détail d'archive dans la pénombre. La lumière suit la souris ; au doigt, elle vient quand le carreau est au centre. */
 @property --lueur { syntax: '<length>'; inherits: true; initial-value: 0px; }
@@ -80,7 +80,7 @@
 .penombre img { width: 100%; height: 100%; object-fit: cover; }
 .penombre::after {
   content: ''; position: absolute; inset: 0; transition: --lueur 700ms var(--tendre);
-  background: radial-gradient(circle at var(--lx, 50%) var(--ly, 55%), rgb(20 14 10 / 0.06) calc(var(--lueur) * 0.35), rgb(20 14 10 / 0.56) calc(var(--lueur) + 1px));
+  background: radial-gradient(circle at var(--lx, 50%) var(--ly, 55%), rgb(46 30 19 / 0.06) calc(var(--lueur) * 0.35), rgb(46 30 19 / 0.56) calc(var(--lueur) + 1px));
 }
 :is(li, .carreau).au-centre .penombre::after { --lueur: 40rem; }
 @media (hover: hover) { :is(li, .carreau):hover .penombre::after { --lueur: 19rem; } }
@@ -161,7 +161,7 @@
   .bande + .bande { margin-top: 2rem; }
   .nom-bande { justify-content: flex-start; padding: 0; font-size: 1.5rem; height: auto; }
   .carreaux { padding: 0; }
-  .carreau { border-top: 1px solid rgb(217 207 192 / 0.3); }
+  .carreau { border-top: 1px solid rgb(230 216 191 / 0.3); }
   .carreau .etoffe { transform: none; display: block; padding-left: 1.4rem; }
   .carreau .etoffe::after { content: ''; position: absolute; left: 0; top: 1.4rem; bottom: 1rem; width: 0.6rem; background: var(--trame), var(--bande); outline: 1px solid var(--coton-doux); }
   .carreau .texte { margin: 0; padding: 1.2rem 0 1rem; background: none; outline: 0; }

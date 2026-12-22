@@ -23,14 +23,14 @@ const ici = Astro.url.pathname;
 </footer>
 
 <style>
-  .pied { display: grid; gap: 2rem; padding: 3rem var(--marge) 3.5rem; border-top: 1px solid rgb(217 207 192 / 0.3); background: var(--encre); scroll-margin-top: 4rem; content-visibility: auto; contain-intrinsic-size: auto 30rem; }
+  .pied { display: grid; gap: 2rem; padding: 3rem var(--marge) 3.5rem; border-top: 1px solid rgb(230 216 191 / 0.3); background: var(--fond-creux); scroll-margin-top: 4rem; content-visibility: auto; contain-intrinsic-size: auto 30rem; }
   .pied:focus { outline: none; }
   img { max-width: none; }
   nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1.5rem; }
   h2 { width: fit-content; margin-bottom: 0.4rem; padding: 0.15rem 0.7rem 0.25rem; background: var(--trame), var(--teinte); font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.25rem; line-height: 1.5; }
-  [data-teinte='indigo'] { --teinte: #23305c; }
-  [data-teinte='terre'] { --teinte: #a4472a; }
-  [data-teinte='or'] { --teinte: #e3a72f; }
+  [data-teinte='indigo'] { --teinte: #32466b; }
+  [data-teinte='terre'] { --teinte: #a4482b; }
+  [data-teinte='or'] { --teinte: #f0b94e; }
   [data-teinte='or'] h2 { color: var(--encre); }
   a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--coton); }
   a:hover, a[aria-current] { color: var(--or); }

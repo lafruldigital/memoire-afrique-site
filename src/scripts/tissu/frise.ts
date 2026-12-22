@@ -11,7 +11,7 @@ interface Piece {
   motif: WebGLTexture | null; motifN: [number, number]; maille: [number, number];
   noue: number; approche: number; elan: number; leve: number; biais: [number, number]; plan: [number, number, number];
 }
-const BRUN = lineaire('#4a3a2e');
+const BRUN = lineaire('#6b4f3c');
 const FIXE = 1e6; // une pièce sans vent : attachée très loin en dessous
 
 function preparer({ ou, moteur, tactile, doigt, placer, demander, vide }: Theatre): Jeu {

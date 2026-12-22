@@ -52,15 +52,15 @@ const { series, carreaux, index = '/recherche.json' } = Astro.props;
   .champ { grid-column: 1 / -1; }
   .champ label, .filtre label { display: block; padding: 0; margin-bottom: 0.4rem; color: var(--coton-doux); }
   .champ { position: relative; }
-  .champ input { width: 100%; min-height: 4.6rem; padding: 0.5rem 0.2rem; background: none; color: var(--coton); border: 0; border-bottom: 2px solid rgb(217 207 192 / 0.4); border-radius: 0; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.6rem); line-height: 1.2; caret-color: var(--or); }
+  .champ input { width: 100%; min-height: 4.6rem; padding: 0.5rem 0.2rem; background: none; color: var(--coton); border: 0; border-bottom: 2px solid rgb(230 216 191 / 0.4); border-radius: 0; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.6rem); line-height: 1.2; caret-color: var(--or); }
   .champ input:focus-visible { outline: none; border-bottom-color: var(--coton); box-shadow: 0 3px 0 var(--coton); }
   .champ:has(input:focus-visible) label { color: var(--or); }
-  .champ input::placeholder { color: #8f8577; opacity: 1; }
+  .champ input::placeholder { color: #bfae95; opacity: 1; }
   /* Le fil d'or s'allonge avec les mots, la navette au bout. */
-  .fil-saisie { display: block; height: 5px; margin-top: -4px; background: repeating-linear-gradient(115deg, #f0bd52 0 7px, #b07b17 7px 10px); transform: scaleX(var(--saisie, 0)); transform-origin: 0 50%; transition: transform 380ms var(--tendre); }
+  .fil-saisie { display: block; height: 5px; margin-top: -4px; background: repeating-linear-gradient(115deg, #f7cd77 0 7px, #bd8524 7px 10px); transform: scaleX(var(--saisie, 0)); transform-origin: 0 50%; transition: transform 380ms var(--tendre); }
   #exemples { margin-top: 0.35rem; color: var(--coton-doux); }
   #exemples button { margin-right: 0.9rem; }
-  select { width: 100%; min-height: 3rem; padding: 0.4rem 0.8rem; background: var(--encre); color: var(--coton); border: 1.5px solid var(--coton-doux); border-radius: 1px; font: inherit; }
+  select { width: 100%; min-height: 3rem; padding: 0.4rem 0.8rem; background: var(--fond-creux); color: var(--coton); border: 1.5px solid var(--coton-doux); border-radius: 1px; font: inherit; }
   .compte { margin-bottom: 1rem; font-weight: 700; }
   .grille-carreaux > :global([hidden]) { display: none; }
   .vide { display: grid; gap: 1.25rem; justify-items: start; max-width: 34rem; }

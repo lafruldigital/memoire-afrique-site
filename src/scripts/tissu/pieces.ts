@@ -188,7 +188,7 @@ function preparer(theatre: Theatre): Jeu {
         continue;
       }
       if (p.genre === 'bouton') {
-        const cl = p.e.classList, base = cl.contains('bonne') ? OR.map((x) => x * 0.92) : cl.contains('choisie') ? lineaire('#a4472a') : p.e.hasAttribute('aria-disabled') ? ENCRE : lineaire('#33271e');
+        const cl = p.e.classList, base = cl.contains('bonne') ? OR.map((x) => x * 0.92) : cl.contains('choisie') ? lineaire('#a4482b') : p.e.hasAttribute('aria-disabled') ? ENCRE : lineaire('#33271e');
         ombre(p.r, p, p.plan[0], 0.6);
         etoffe({ ...p, base }, p.r, p.plan);
         poser(p, p.plan);
@@ -210,7 +210,7 @@ function preparer(theatre: Theatre): Jeu {
         p.gros += (but - p.gros) * vite(13);
         grosseurs.set(p.e, p.gros);
         moteur.dessiner('corde', { x: p.x - 24, y: cy - 24, w: 48, h: 48 }, FIXE, 0, [12, 0, 0], {
-          uMode: 1, uNoeud: [0, p.gros, 1, 0], uBille: juste ? OR : faux ? lineaire('#a4472a') : ici ? COTON : lineaire('#6b5a4a'), uBase: juste ? lineaire('#23305c') : lineaire('#3a2d23'),
+          uMode: 1, uNoeud: [0, p.gros, 1, 0], uBille: juste ? OR : faux ? lineaire('#a4482b') : ici ? COTON : lineaire('#8a6d56'), uBase: juste ? lineaire('#32466b') : lineaire('#3a2d23'),
         });
       }
     }
