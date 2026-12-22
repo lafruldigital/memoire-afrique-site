@@ -1,3 +1,5 @@
+import { refuser } from './boutons';
+
 // Envoi des formulaires : vérification anti-robot, messages près des champs, état annoncé.
 interface Turnstile { render(el: HTMLElement, o: Record<string, unknown>): string; reset(id: string): void }
 declare global { interface Window { turnstile?: Turnstile } }
@@ -49,10 +51,11 @@ export function brancher<T>(form: HTMLFormElement, options: { adresse: string; d
   form.addEventListener('focusin', commencer, { once: true });
   form.addEventListener('pointerdown', commencer, { once: true });
 
-  const dire = (texte: string, erreur = false) => { etat.textContent = texte; etat.classList.toggle('etat--erreur', erreur); };
+  const dire = (texte: string, erreur = false) => { if (erreur) refuser(bouton); etat.textContent = texte; etat.classList.toggle('etat--erreur', erreur); };
   const signaler = (champ: string, texte: string) => {
     const el = form.querySelector<HTMLElement>(`[name="${champ}"]`), message = form.querySelector<HTMLElement>(`[data-erreur="${champ}"]`);
     if (!el || !message) return dire(texte, true);
+    refuser(bouton);
     message.textContent = texte;
     el.setAttribute('aria-invalid', 'true');
     el.focus();

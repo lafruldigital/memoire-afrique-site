@@ -1,5 +1,6 @@
 // Ce que l'accueil, la carte et la frise partagent en 3D : démarrer sans bloquer la page, suivre le doigt et le défilement,
 // dessiner image par image, alléger sur un appareil lent, et revenir à la page dessinée si la 3D n'est pas possible.
+import { rideauFerme, rideauLeve, sceauPose } from '../rideau';
 import { creerMoteur, type Moteur, type Rect, type Sources } from './moteur';
 
 const racine = document.documentElement;
@@ -47,6 +48,7 @@ export interface Theatre {
 async function ouvrir(ou: HTMLElement, sources: Sources, preparer: (t: Theatre) => Jeu) {
   const toile = ou.querySelector<HTMLCanvasElement>('.etoffe-3d')!;
   const pagePrete = document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => addEventListener('load', r, { once: true }));
+  await sceauPose();
   const moteur = await creerMoteur(toile, pagePrete, sources);
   if (!moteur) return abandonner();
   const { m } = moteur;
@@ -56,7 +58,7 @@ async function ouvrir(ou: HTMLElement, sources: Sources, preparer: (t: Theatre) 
   const tactile = matchMedia('(hover: none)').matches;
   const calme = () => racine.classList.contains('calme');
   const finesseVoulue = Math.min(devicePixelRatio || 1, innerWidth < 768 ? 1.75 : 1.5);
-  let finesse = finesseVoulue, hauteur = 0, debut = performance.now();
+  let finesse = finesseVoulue, hauteur = 0, debut = performance.now(), lever = 0;
 
   /** Place d'un élément dans la scène, sans tenir compte des transformations. */
   const placer = (e: HTMLElement): Rect => {
@@ -79,6 +81,7 @@ async function ouvrir(ou: HTMLElement, sources: Sources, preparer: (t: Theatre) 
   document.addEventListener('pointerleave', () => (doigt.dedans = false));
 
   /* ---------- Une image ---------- */
+  let aRefaire = false; // la page a changé de taille pendant l'entrée
   let demande = 0, avant = 0, sauter = false, fini = false, defile = scrollY, elan = 0, penche = 0;
   function demander() { if (!demande && !document.hidden && !fini) demande = requestAnimationFrame(image); }
 
@@ -115,9 +118,13 @@ async function ouvrir(ou: HTMLElement, sources: Sources, preparer: (t: Theatre) 
     m.cx = m.W / 2 + penche;
     m.cy = jeu.oeilFixe ? hauteur / 2 : haut + innerHeight * 0.5;
 
-    const faite = jeu.dessiner({ maintenant, dt, age: maintenant - debut, fixe, haut, bas, vu: (r, d = 90) => r.y < bas + d && r.y + r.h > haut - d });
+    // Derrière le rideau de l'entrée, l'étoffe est prête mais ne se tisse pas encore.
+    if (!rideauFerme()) lever ||= maintenant;
+    const faite = jeu.dessiner({ maintenant, dt, age: lever && maintenant - lever, fixe, haut, bas, vu: (r, d = 90) => r.y < bas + d && r.y + r.h > haut - d });
     if (faite !== false && !racine.classList.contains('t3d-pret')) racine.classList.add('t3d-pret');
-    if (!fixe) demander();
+    // Une seule image derrière le rideau, puis plus rien jusqu'à ce qu'il se lève : l'entrée garde toute la puissance.
+    if (rideauFerme()) { fini = true; void rideauLeve().then(() => { fini = false; avant = 0; debut = performance.now(); if (aRefaire) mesurer(); demander(); }); }
+    else if (!fixe) demander();
   }
 
   /* ---------- Appareil lent : alléger, puis figer, puis revenir à la page dessinée. Jamais de saccades. ---------- */
@@ -150,6 +157,9 @@ async function ouvrir(ou: HTMLElement, sources: Sources, preparer: (t: Theatre) 
 
   function mesurer() {
     jeu.mesurer();
+    cadrer();
+  }
+  function cadrer() {
     hauteur = ou.offsetHeight;
     const H = Math.min(Math.ceil(hauteur / moteur!.PAS), Math.ceil((innerHeight + 440) / moteur!.PAS)) * moteur!.PAS;
     moteur!.tailler(ou.offsetWidth, H, finesse);
@@ -157,11 +167,13 @@ async function ouvrir(ou: HTMLElement, sources: Sources, preparer: (t: Theatre) 
     toile.style.height = `${H}px`;
   }
 
+  cadrer();
+  await souffler();
   const jeu = preparer({ ou, moteur, tactile, doigt, placer, demander, calme, vide: moteur.texture() });
   mesurer();
   await souffler();
   debut = performance.now();
-  const refaire = () => { if (fini) return; mesurer(); demander(); };
+  const refaire = () => { if (fini) { aRefaire = true; return; } mesurer(); demander(); };
   new ResizeObserver(refaire).observe(ou);
   addEventListener('calme', refaire);
   addEventListener('refaire-3d', refaire);

@@ -2,6 +2,8 @@
 // le tissage attend qu'elle entre à l'écran, sinon personne ne le verrait.
 // A2 : un fil traverse chaque carreau qui entre à l'écran, puis l'étoffe s'ouvre (400 ms).
 // A3 : sur écran tactile, le carreau arrivé au centre se soulève et montre son image (200 ms).
+import { rideauLeve } from './rideau';
+
 const tactile = matchMedia('(hover: none)');
 const racine = document.documentElement;
 const metier = document.querySelector<HTMLElement>('.metier');
@@ -11,29 +13,28 @@ const a1 = racine.classList.contains('a1') && metier !== null;
 if (a1) {
   const jouer = () => {
     racine.classList.remove('a1-attend');
-    setTimeout(() => racine.classList.remove('a1'), 1300);
+    void rideauLeve().then(() => setTimeout(() => racine.classList.remove('a1'), 1300));
   };
-  if (metier.getBoundingClientRect().top < innerHeight * 0.6) jouer();
-  else {
-    racine.classList.add('a1-attend');
-    const arrivee = new IntersectionObserver(([v]) => {
-      if (!v?.isIntersecting) return;
-      arrivee.disconnect();
-      jouer();
-    }, { root: document, rootMargin: '0px 0px -30% 0px' });
-    arrivee.observe(metier);
-  }
+  // La position vient de l'observateur : la demander tout de suite obligerait à recalculer la page.
+  const arrivee = new IntersectionObserver(([v]) => {
+    if (!v?.isIntersecting) return racine.classList.add('a1-attend');
+    arrivee.disconnect();
+    jouer();
+  }, { root: document, rootMargin: '0px 0px -30% 0px' });
+  arrivee.observe(metier);
 }
 
 if (!racine.classList.contains('calme') && 'IntersectionObserver' in window) {
-  const bas = innerHeight;
-  const attente = tisses.filter((c) => c.getBoundingClientRect().top > bas && !(a1 && c.matches(':nth-child(-n + 4)')));
-  attente.forEach((c) => c.classList.add('en-attente'));
-
+  // Premier passage de l'observateur : les carreaux sous l'écran attendent leur tour, les autres sont déjà tissés.
+  const attente = tisses.filter((c) => !(a1 && c.matches(':nth-child(-n + 4)'))), neufs = new Set<Element>(attente);
   const entree = new IntersectionObserver((vus) => {
     for (const v of vus) {
-      if (!v.isIntersecting) continue;
       const c = v.target as HTMLElement;
+      if (neufs.delete(c)) {
+        if (v.boundingClientRect.top > innerHeight) c.classList.add('en-attente'); else entree.unobserve(c);
+        continue;
+      }
+      if (!v.isIntersecting) continue;
       entree.unobserve(c);
       c.classList.replace('en-attente', 'se-tisse');
       c.querySelector('.tissage')?.addEventListener('animationend', () => c.classList.remove('se-tisse'), { once: true });

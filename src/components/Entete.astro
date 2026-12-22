@@ -1,11 +1,11 @@
 ---
-const liens = [
-  { nom: 'Séries', href: '/series/' },
-  { nom: 'Frise', href: '/frise/' },
-  { nom: 'Carte', href: '/carte/' },
-  { nom: 'Sources', href: '/sources/' },
-];
+import Icone from './Icone.astro';
+import { estIci, lireNavigation } from '../donnees/navigation';
+
+const groupes = await lireNavigation();
+const pages = groupes.flatMap((g) => g.pages);
 const ici = Astro.url.pathname;
+const court: Record<string, string> = { 'La Toile': 'Toile' };
 ---
 
 <header class="entete">
@@ -13,15 +13,54 @@ const ici = Astro.url.pathname;
     <img src="/sceau.svg" alt="" width="40" height="40" />
     <span class="nom" aria-hidden="true">Mémoire d’Afrique</span>
   </a>
-  <nav aria-label="Menu principal">
-    <ul>
-      {liens.map((l) => <li><a href={l.href} aria-current={ici.startsWith(l.href) ? 'page' : undefined}>{l.nom}</a></li>)}
+  <nav class="barre" aria-label="Menu principal">
+    <ul data-onglets="haut">
+      {pages.filter((p) => p.barre).map((p) => (
+        <li class:list={{ large: p.barre === 2 }}><a href={p.href} aria-current={estIci(p, ici) ? 'page' : undefined}>{p.nom}</a></li>
+      ))}
+      {/* La même liste, en sombre sur l'étiquette d'or : on n'en voit que la partie couverte. */}
+      <li class="dessus" aria-hidden="true">{pages.filter((p) => p.barre).map((p) => <span class:list={{ large: p.barre === 2 }}>{p.nom}</span>)}</li>
     </ul>
   </nav>
-  <a class="loupe" href="/recherche/" aria-label="Rechercher un épisode" aria-current={ici.startsWith('/recherche/') ? 'page' : undefined}>
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg>
-  </a>
+  <a class="outil loupe" href="/recherche/" aria-label="Rechercher un épisode" aria-current={ici.startsWith('/recherche/') ? 'page' : undefined}><Icone nom="recherche" /></a>
+  <a class="outil ouvrir-menu ouvrir-menu--haut" href="#plan" data-menu><Icone nom="menu" /><span>Menu</span></a>
 </header>
+
+<nav class="barre-bas" aria-label="Pages principales">
+  <ul data-onglets="bas">
+    {pages.filter((p) => p.bas).map((p) => <li><a href={p.href} aria-current={estIci(p, ici) ? 'page' : undefined}><Icone nom={p.icone} /><span>{court[p.nom] ?? p.nom}</span></a></li>)}
+    <li><a href="#plan" data-menu class="ouvrir-menu"><Icone nom="menu" /><span>Menu</span></a></li>
+    <li class="dessus" aria-hidden="true">{pages.filter((p) => p.bas).map((p) => <span><Icone nom={p.icone} /><span>{court[p.nom] ?? p.nom}</span></span>)}<span><Icone nom="menu" /><span>Menu</span></span></li>
+  </ul>
+</nav>
+
+<dialog class="menu" id="menu" aria-labelledby="titre-menu">
+  <div class="rideau">
+    <div class="haut-menu">
+      <h2 id="titre-menu" class="titre-section">Tout le site</h2>
+      <button type="button" class="outil fermer" aria-label="Fermer le menu"><Icone nom="fermer" /></button>
+    </div>
+    <div class="groupes">
+      {groupes.map((g) => (
+        <section class="groupe" data-teinte={g.serie} aria-labelledby={`menu-${g.serie}`}>
+          <h3 id={`menu-${g.serie}`}>{g.nom}</h3>
+          <ul>
+            {g.pages.map((p) => (
+              <li><a href={p.href} aria-current={estIci(p, ici) ? 'page' : undefined}>
+                <span class="piece"><Icone nom={p.icone} taille={26} /></span>
+                <span><b>{p.nom}{p.bientot && <i>Bientôt</i>}</b><small>{p.dit}</small></span>
+              </a></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/navigation';
+</script>
 
 <style>
   .entete {
@@ -32,19 +71,89 @@ const ici = Astro.url.pathname;
     view-transition-name: entete;
   }
   .marque { display: flex; align-items: center; gap: 0.7rem; min-width: 2.75rem; min-height: 2.75rem; margin-right: auto; color: inherit; text-decoration: none; }
-  .nom { display: none; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.2rem; white-space: nowrap; }
-  ul { display: flex; }
-  nav a { display: flex; align-items: center; min-height: 2.75rem; padding-inline: 0.5rem; color: inherit; font-size: 1.0625rem; text-decoration: none; }
-  nav a:hover, nav a[aria-current] { color: var(--or); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
-  .loupe { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: inherit; }
-  .loupe:hover, .loupe[aria-current] { color: var(--or); }
-  @media (max-width: 22rem) {
-    .entete { gap: 0; padding-inline: 0.5rem 0; }
-    nav a { padding-inline: 0.36rem; font-size: 1rem; }
+  .marque img { transition: rotate 500ms var(--tendre); }
+  .marque:hover img { rotate: 360deg; }
+  /* Le sceau vient d'arriver (fin de l'entrée), ou la visite commence par une autre page : il se pose dans le menu. */
+  :global(.sceau-arrive) .marque img { animation: poser-sceau 620ms var(--ressort) both; }
+  @keyframes poser-sceau { 0% { transform: scale(1); } 30% { transform: scale(1.28) rotate(-14deg); } 100% { transform: none; } }
+  .entete::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; pointer-events: none; background: repeating-linear-gradient(115deg, #f0bd52 0 7px, #b07b17 7px 10px); transform: scaleX(0); transform-origin: 0 50%; }
+  :global(.sceau-arrive) .entete::after { animation: fil-menu 1100ms var(--tendre) both; }
+  @keyframes fil-menu { 0% { transform: scaleX(0); opacity: 1; } 55% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+  .nom { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.2rem; white-space: nowrap; }
+  .barre, .outil.ouvrir-menu--haut { display: none; }
+  .outil { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+  .outil:hover, .outil[aria-current] { color: var(--or); }
+
+  /* La barre des pages : un galon tissé. L'étiquette d'or glisse d'une page à l'autre. */
+  [data-onglets] { position: relative; display: flex; }
+  [data-onglets] a, [data-onglets] .dessus > span { display: flex; align-items: center; justify-content: center; white-space: nowrap; text-decoration: none; }
+  [data-onglets] a { color: var(--coton); }
+  [data-onglets] .dessus {
+    position: absolute; inset: 0; display: flex; pointer-events: none; color: var(--encre);
+    background: var(--trame), var(--or); clip-path: inset(0 var(--onglet-d, 100%) 0 var(--onglet-g, 0px));
+    transition: --onglet-g 320ms var(--tendre) 110ms, --onglet-d 320ms var(--tendre);
   }
-  @media (min-width: 40rem) {
-    .entete { gap: 1rem; min-height: 4.25rem; }
-    .nom { display: block; }
-    nav a { padding-inline: 0.85rem; font-size: 1.125rem; }
+  [data-onglets] .dessus.retour { transition: --onglet-g 320ms var(--tendre), --onglet-d 320ms var(--tendre) 110ms; }
+  [data-onglets] .dessus.tout-de-suite { transition: none; }
+  /* Sans script, ou avant lui : la page ouverte porte l'étiquette. */
+  :global(:root:not(.js)) [data-onglets] a[aria-current] { background: var(--trame), var(--or); color: var(--encre); }
+  :global(:root:not(.js)) .dessus { display: none; }
+
+  @media (max-width: 21.99rem) { .nom { font-size: 1.05rem; } }
+  @media (min-width: 40rem) { .entete { gap: 0.75rem; min-height: 4.25rem; } .nom { font-size: 1.3rem; } }
+  @media (min-width: 64rem) {
+    .barre { display: block; padding: 5px; background: var(--trame), #2b211a; outline: 1.5px dashed rgb(246 239 227 / 0.38); outline-offset: -3px; }
+    .barre a, .barre .dessus > span { min-height: 2.75rem; padding-inline: 0.85rem; font-size: 1.0625rem; font-weight: 700; }
+    .outil.ouvrir-menu--haut { display: inline-flex; padding-inline: 0.6rem; font-weight: 700; }
+    .barre-bas { display: none; }
+  }
+  @media (min-width: 64rem) and (max-width: 84.99rem) { .large, .barre .dessus > .large { display: none !important; } }
+  @media (min-width: 64rem) and (max-width: 71.99rem) { .marque .nom { display: none; } }
+
+  /* Sur téléphone et tablette : une barre sous le pouce. */
+  .barre-bas { position: fixed; z-index: 30; inset: auto 0 0; padding-bottom: env(safe-area-inset-bottom); background: var(--couture-h) repeat-x left top, var(--trame), #2b211a; view-transition-name: barre-bas; }
+  .barre-bas ul { max-width: 36rem; margin-inline: auto; }
+  .barre-bas li, .barre-bas .dessus > span { flex: 1 1 0; min-width: 0; }
+  .barre-bas a, .barre-bas .dessus > span { flex-direction: column; gap: 0.1rem; min-height: 4rem; padding: 0.65rem 0.1rem 0.4rem; font-size: 1rem; line-height: 1.15; font-weight: 700; }
+  .barre-bas .dessus { inset-block: 8px 5px; }
+  .barre-bas .dessus > span { min-height: 0; padding-block: 2px 0; }
+
+  /* Le menu complet s'ouvre depuis son bouton, et y retourne. */
+  .menu { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--coton); overflow: hidden; }
+  .menu::backdrop { background: none; }
+  .rideau { height: 100%; overflow-y: auto; overscroll-behavior: contain; background: var(--trame), #211812; clip-path: circle(150vmax at var(--mx, 100%) var(--my, 0)); }
+  .menu.ouvre .rideau { animation: ouvrir-menu 480ms var(--tendre) both; }
+  .menu.ferme .rideau { animation: ouvrir-menu 220ms ease-in reverse both; }
+  @keyframes ouvrir-menu { from { clip-path: circle(0 at var(--mx, 100%) var(--my, 0)); } to { clip-path: circle(150vmax at var(--mx, 100%) var(--my, 0)); } }
+  .haut-menu { display: flex; align-items: center; justify-content: space-between; padding: 0.9rem var(--marge) 0.6rem; }
+  .fermer { width: 3.25rem; height: 3.25rem; background: var(--trame), var(--or); color: var(--encre); }
+  .fermer:hover { color: var(--encre); }
+  .groupes { display: grid; gap: 1.6rem 3.5rem; padding: 0.6rem var(--marge) 3rem; }
+  .groupe { --piece: #23305c; }
+  .groupe[data-teinte='terre'] { --piece: #a4472a; }
+  .groupe[data-teinte='or'] { --piece: #e3a72f; }
+  .groupe h3 { padding-bottom: 0.7rem; background: var(--couture-h) repeat-x left bottom; color: var(--coton-doux); font-style: italic; font-weight: 400; font-size: 1.125rem; }
+  .groupe a { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; align-items: center; min-height: 4rem; padding: 0.5rem 0; color: var(--coton); text-decoration: none; line-height: 1.25; }
+  .piece { display: grid; place-items: center; width: 3.1rem; height: 3.1rem; background: var(--trame), var(--piece); outline: 1.5px dashed var(--coton); outline-offset: -5px; transition: rotate 300ms var(--tendre), scale 300ms var(--tendre); }
+  .groupe[data-teinte='or'] .piece { color: var(--encre); outline-color: rgb(26 20 16 / 0.6); }
+  .groupe a:is(:hover, :focus-visible) .piece { rotate: -5deg; scale: 1.1; }
+  .groupe a:is(:hover, [aria-current]) b { color: var(--or); }
+  .groupe a[aria-current] b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  b { display: block; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.4rem; }
+  b i { margin-left: 0.6rem; font-family: var(--lecture); font-weight: 700; font-style: normal; font-size: 1rem; color: var(--or); }
+  small { font-size: 1.0625rem; color: var(--coton-doux); }
+  .menu.ouvre .groupe li { animation: poser-ligne 380ms var(--tendre) both; animation-delay: calc(110ms + var(--n) * 28ms); }
+  @keyframes poser-ligne { from { opacity: 0; transform: translateY(14px) rotateX(-35deg); } to { opacity: 1; transform: none; } }
+  @media (min-width: 48rem) { .groupes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) {
+    .rideau { display: flex; flex-direction: column; }
+    .haut-menu { padding-top: 1.4rem; }
+    .haut-menu h2 { font-size: 2.6rem; }
+    .groupes { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: auto; padding-block: 1rem 3rem; }
+    .groupe h3 { font-size: 1.375rem; }
+    .groupe a { gap: 0 1.3rem; min-height: clamp(4.2rem, 12.5vh, 7.2rem); }
+    .piece { width: clamp(3.3rem, 9vh, 4.8rem); height: clamp(3.3rem, 9vh, 4.8rem); }
+    .piece > :global(.icone) { width: 52%; height: auto; }
+    b { font-size: clamp(1.5rem, 1.7vw, 2.1rem); }
   }
 </style>

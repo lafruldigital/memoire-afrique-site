@@ -129,12 +129,14 @@ const lieux = d.lieux.map((l) => l.nom).join(', ');
 </Base>
 
 <script>
+  import { reussir } from '../../scripts/boutons';
   document.querySelector<HTMLButtonElement>('[data-copier]')?.addEventListener('click', async (e) => {
     const bouton = e.currentTarget as HTMLButtonElement;
     const etat = document.querySelector('.etat-copie')!;
     try {
       await navigator.clipboard.writeText(bouton.dataset.copier!);
       etat.textContent = 'Lien copié.';
+      reussir(bouton, 'Lien copié');
     } catch {
       etat.textContent = `Copie impossible. Voici le lien : ${bouton.dataset.copier}`;
     }

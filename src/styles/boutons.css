@@ -1,0 +1,86 @@
+/* Tous les boutons du site. Le mouvement suit la matière : la couture se coud, le tissu se soulève, s'enfonce, revient. */
+@property --cousu { syntax: '<angle>'; inherits: true; initial-value: 360deg; }
+@property --onglet-g { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --onglet-d { syntax: '<length>'; inherits: true; initial-value: 9999px; }
+
+/* ---------- L'étiquette cousue : le bouton principal ---------- */
+.etiquette-cousue {
+  --fil: rgb(26 20 16 / 0.6);
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; overflow: clip;
+  min-height: 3.25rem; padding: 0.75rem 1.35rem; border: 0; border-radius: 1px; cursor: pointer;
+  background: var(--trame), var(--or); color: var(--encre); font-weight: 700; line-height: 1.2; text-decoration: none;
+  transform: translate(var(--ax, 0px), var(--ay, 0px)) translateY(var(--haut, 0px)) rotate(var(--penche, 0deg)) scale(var(--appui, 1));
+  box-shadow: 0 var(--ombre, 2px) var(--flou, 3px) rgb(0 0 0 / var(--noir, 0.3));
+  transition: transform 380ms var(--ressort), box-shadow 380ms var(--tendre);
+  -webkit-tap-highlight-color: transparent;
+}
+.coton .etiquette-cousue { color: var(--encre); }
+.etiquette-cousue--sombre, .coton .etiquette-cousue--sombre { --fil: rgb(246 239 227 / 0.6); background: var(--trame), var(--encre); color: var(--coton); }
+
+/* La couture : quatre lignes de points, qui peuvent courir autour du bouton. */
+.etiquette-cousue::before {
+  content: ''; position: absolute; inset: 4px; pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--fil) 62%, #0000 0) 0 0 / 10px 1.5px repeat-x,
+    linear-gradient(0deg, var(--fil) 62%, #0000 0) 100% 0 / 1.5px 10px repeat-y,
+    linear-gradient(90deg, var(--fil) 62%, #0000 0) 0 100% / 10px 1.5px repeat-x,
+    linear-gradient(0deg, var(--fil) 62%, #0000 0) 0 0 / 1.5px 10px repeat-y;
+  mask: conic-gradient(from -80deg, #000 var(--cousu), #0000 0);
+}
+@keyframes coudre { from { --cousu: 0deg; } to { --cousu: 360deg; } }
+@keyframes courir { to { background-position: 10px 0, 100% 10px, -10px 100%, 0 -10px; } }
+.js:not(.calme) .etiquette-cousue:not(.cousue)::before { --cousu: 0deg; }
+.se-coud::before { animation: coudre 900ms cubic-bezier(0.5, 0, 0.2, 1) both; }
+.etiquette-cousue:focus-visible::before { animation: courir 420ms linear infinite; }
+@media (hover: hover) {
+  .etiquette-cousue:hover:not([aria-disabled]) { --haut: -4px; --penche: -1.2deg; --ombre: 11px; --flou: 13px; --noir: 0.42; }
+  .etiquette-cousue:hover::before { animation: courir 420ms linear infinite; }
+}
+.etiquette-cousue:active:not([aria-disabled]) { --haut: 1px; --penche: 0deg; --appui: 0.955; --ombre: 0px; --flou: 1px; transition-duration: 80ms; }
+
+/* L'onde part de l'endroit touché, comme un doigt sur un tissu tendu. */
+.onde { position: absolute; left: var(--ox, 50%); top: var(--oy, 50%); width: 3rem; height: 3rem; margin: -1.5rem; border: 3px dashed currentColor; border-radius: 50%; pointer-events: none; animation: onde 520ms var(--tendre) both; }
+@keyframes onde { from { transform: scale(0.1); opacity: 0.75; } to { transform: scale(var(--or-max, 6)) rotate(50deg); opacity: 0; } }
+
+/* Envoi en cours : la navette passe et repasse. Elle ne promet pas une durée. */
+.etiquette-cousue[aria-disabled='true'] { cursor: progress; }
+.etiquette-cousue[aria-disabled='true']::before { animation: courir 260ms linear infinite; }
+.etiquette-cousue[aria-disabled='true']::after { content: ''; position: absolute; left: 0; bottom: 0; width: 34%; height: 5px; background: currentColor; clip-path: polygon(0 50%, 12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%); animation: navette 620ms ease-in-out infinite alternate; }
+@keyframes navette { from { transform: translateX(0); } to { transform: translateX(194%); } }
+/* Refus : le bouton dit non. Réussite : une boucle de fil. */
+.refus { animation: refus 380ms ease-in-out; }
+@keyframes refus { 20% { translate: -7px 0; } 45% { translate: 6px 0; } 70% { translate: -3px 0; } 100% { translate: 0 0; } }
+.coche { flex: none; width: 1.15em; height: 1.15em; margin-left: -0.15em; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.coche path { stroke-dasharray: 1; animation: tracer 380ms var(--tendre) both; }
+@keyframes tracer { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* ---------- Le bouton de texte : son fil se recoud ---------- */
+.bouton-texte {
+  min-height: 2.75rem; padding: 0; border: 0; color: var(--or); cursor: pointer; text-align: left; text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.68em) / 100% 1.5px no-repeat;
+  transition: transform 300ms var(--ressort), color 160ms; -webkit-tap-highlight-color: transparent;
+}
+.coton .bouton-texte { color: var(--indigo); }
+.bouton-texte[aria-pressed='true'] { color: var(--coton); background-size: 100% 3px; }
+@keyframes recoudre { from { background-size: 0 2.5px; } to { background-size: 100% 2.5px; } }
+@media (hover: hover) { .bouton-texte:hover { transform: translateX(3px); animation: recoudre 420ms var(--tendre) both; } }
+.bouton-texte:is(:focus-visible) { animation: recoudre 420ms var(--tendre) both; }
+.bouton-texte:active { transform: scale(0.95); transition-duration: 80ms; }
+
+/* ---------- Les icônes : le fil repasse dans le dessin ---------- */
+.icone path { stroke-dasharray: 1 0; }
+:is(a, button):is(:hover, :focus-visible, :active) > .icone path,
+:is(a, button):is(:hover, :focus-visible, :active) > .piece .icone path { stroke-dasharray: 1; animation: tracer 520ms var(--tendre) both; }
+:is(a, button) > .icone path:nth-child(2) { animation-delay: 60ms !important; }
+:is(a, button) > .icone path:nth-child(n + 3) { animation-delay: 110ms !important; }
+.outil > .icone { transition: rotate 380ms var(--ressort), scale 380ms var(--ressort); }
+.loupe:hover > .icone { rotate: -14deg; scale: 1.15; }
+.fermer:hover > .icone { rotate: 90deg; }
+.outil:active > .icone { scale: 0.82; transition-duration: 80ms; }
+
+/* ---------- Les réponses du quiz, sans 3D ---------- */
+html:not(.t3d-pret) .choix button { transition: transform 380ms var(--ressort), background-color 160ms, color 160ms; }
+html:not(.t3d-pret) .choix button:active:not([aria-disabled]) { transform: scale(0.955); transition-duration: 80ms; }
+html:not(.t3d-pret) .choix .bonne { animation: gagner 460ms var(--ressort); }
+html:not(.t3d-pret) .choix .choisie:not(.bonne) { animation: refus 380ms ease-in-out; }
+@keyframes gagner { 40% { transform: scale(1.05) rotate(-1deg); } }

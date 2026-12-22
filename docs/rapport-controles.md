@@ -4,23 +4,27 @@ Mesuré le 22 décembre 2026, sur un ordinateur de test, avec le site construit 
 
 ## Pages en 3D
 
-Sept pages ont changé après ce rapport. Mesures refaites le même jour (Lighthouse mobile, 90 demandés) :
+Sept pages sont passées en 3D après ce rapport, puis tout le site a reçu une nouvelle navigation, des boutons animés et une entrée avec le sceau. Mesures refaites le même jour sur la dernière version (Lighthouse mobile, 90 demandés) :
 
 | Page | Vitesse avec la 3D | Au plus bas | Vitesse sans la 3D | Contenu principal | Saut de page |
 | --- | --- | --- | --- | --- | --- |
-| Accueil | 96 | 93 | 99 | 2,0 s au plus | 0,003 |
-| Carte | 93 | 92 | 100 | 1,9 s au plus | 0,002 |
-| Frise | 100 | 99 | 100 | 0,9 s | 0,001 |
-| Épisode | 95 | 93 | 100 | 1,9 s au plus | 0 |
-| Séries | 97 | 95 | 100 | 1,3 s au plus | 0 |
-| Une série | 98 | 97 | 100 | 1,5 s au plus | 0 |
-| Quiz | 93 | 91 | 100 | 0,9 s | 0,001 |
+| Accueil (10 mesures) | 93 | 82 | 99 | 0,9 s, 2,7 s dans 3 mesures sur 10 | 0,003 |
+| Carte (2) | 93 | 92 | 100 | 2,0 s au plus | 0,002 |
+| Frise (1) | 94 | 94 | 100 | 0,9 s | 0,001 |
+| Épisode (5) | 95 | 88 | 100 | 1,9 s au plus | 0,001 |
+| Séries (2) | 94 | 93 | non remesuré | 0,8 s | 0 |
+| Une série (2) | 95 | 94 | non remesuré | 0,9 s | 0 |
+| Quiz (6) | 93 | 86 | 100 | 1,8 s au plus | 0,001 |
 
-- JavaScript compressé : de 15 à 19 Ko selon la page, pour 100 Ko permis.
+« Vitesse » est la note médiane. Les notes « avec la 3D » varient d'un essai à l'autre, car l'ordinateur de test doit simuler la carte graphique. Un appareil sans carte graphique, comme les serveurs de test, reçoit la version sans 3D.
+
+- JavaScript compressé : de 19 à 22 Ko sur les pages en 3D, pour 100 Ko permis.
 - Contraste des textes sur le tissu : 4,55 au plus bas pour 4,5 demandés. Noms de lieux de la carte : 11,7 au plus bas.
 - Animations aux trois tailles : A1 1,1 s, A2 400 ms, A3 200 ms, A5 suit le défilement, A6 800 ms.
 
 **Limite importante.** L'ordinateur de test n'a pas de carte graphique. La note « avec la 3D » compte tout le travail de la page, mais pas le dessin fait par la carte graphique. La fluidité et la batterie sont à mesurer sur de vrais téléphones.
+
+**Entrée, menu et boutons.** Le sceau arrive au bon endroit dans le menu aux trois tailles. Un clic ou une touche termine l'entrée. Elle ne se joue qu'une fois par session, jamais si les animations sont réduites ni sans JavaScript. Les 51 boutons des 12 pages testées réagissent au survol. Le menu se ferme au clavier et rend sa place au bouton. Envoi refusé, en attente et réussi : vérifiés avec un serveur simulé.
 
 Vérifié aussi : clavier, partie de quiz complète au clavier, réponse invisible avant le choix, clic sur un lieu, sans JavaScript, animations réduites, « Voir en liste », 48 épisodes, accueil sans aucun épisode publié.
 

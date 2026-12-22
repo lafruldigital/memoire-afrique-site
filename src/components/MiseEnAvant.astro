@@ -12,7 +12,9 @@ const liste = await lireMisesEnAvant();
 {liste.length > 0 && (
   <script is:inline>
     {
-      const jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+      // La date à Paris. L'heure d'été va du dernier dimanche de mars au dernier dimanche d'octobre, à 1 h UTC.
+      const t = new Date(), bascule = (m) => { const d = new Date(Date.UTC(t.getUTCFullYear(), m, 31, 1)); d.setUTCDate(31 - d.getUTCDay()); return d; };
+      const jour = new Date(+t + (t >= bascule(2) && t < bascule(9) ? 2 : 1) * 36e5).toISOString().slice(0, 10);
       for (const m of document.querySelectorAll('.mise-en-avant')) m.hidden = jour < m.dataset.du || jour > m.dataset.au;
     }
   </script>

@@ -13,7 +13,7 @@ const { series, carreaux, index = '/recherche.json' } = Astro.props;
     <div class="champ">
       <label for="q">Mot, lieu, personne ou période</label>
       <input id="q" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="exemples" />
-      <p id="exemples">Par exemple : {['Tombouctou', 'XIVᵉ siècle'].map((x) => <button type="button" data-exemple={x}>{x}</button>)}</p>
+      <p id="exemples">Par exemple : {['Tombouctou', 'XIVᵉ siècle'].map((x) => <button type="button" class="bouton-texte" data-exemple={x}>{x}</button>)}</p>
     </div>
     <div class="filtre">
       <label for="serie">Série</label>
@@ -52,7 +52,7 @@ const { series, carreaux, index = '/recherche.json' } = Astro.props;
   .champ label, .filtre label { display: block; padding: 0; margin-bottom: 0.4rem; color: var(--coton-doux); }
   .champ input { width: 100%; min-height: 3.6rem; padding: 0.5rem 1rem; background: var(--coton); color: var(--encre); color-scheme: light; border: 0; border-radius: 1px; font-size: 1.35rem; box-shadow: inset 0 0 0 4px var(--coton), inset 0 0 0 5.5px rgb(26 20 16 / 0.35); }
   #exemples { margin-top: 0.35rem; color: var(--coton-doux); }
-  #exemples button { min-height: 2.75rem; padding: 0 0.6rem 0 0; border: 0; background: none; color: var(--or); text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+  #exemples button { margin-right: 0.9rem; }
   select { width: 100%; min-height: 3rem; padding: 0.4rem 0.8rem; background: var(--encre); color: var(--coton); border: 1.5px solid var(--coton-doux); border-radius: 1px; font: inherit; }
   .compte { margin-bottom: 1rem; font-weight: 700; }
   .grille-carreaux > :global([hidden]) { display: none; }

@@ -104,9 +104,9 @@
   .se-tisse .navette { animation: a2-fil 400ms linear both; }
   .carreaux .carreau--tisse:nth-child(even) .navette { transform-origin: right; }
 
-  .a1 .bande .chaine, .a1 .bande .reste { transform-origin: top; animation: a1-tendre 380ms var(--tendre) both; animation-delay: calc(min(var(--rang, 0), 2) * 50ms); }
-  .a1 .carreau--tisse:nth-child(-n + 4) .tissage { animation: a1-tisser 520ms steps(9, jump-none) both; animation-delay: calc(300ms + min(var(--rang), 3) * 110ms); }
-  .a1 .carreau--tisse:nth-child(-n + 4) .navette { width: 34%; right: auto; animation: a1-navette 520ms linear both; animation-delay: calc(300ms + min(var(--rang), 3) * 110ms); }
+  .a1:not(.rideau-ferme) .bande .chaine, .a1:not(.rideau-ferme) .bande .reste { transform-origin: top; animation: a1-tendre 380ms var(--tendre) both; animation-delay: calc(min(var(--rang, 0), 2) * 50ms); }
+  .a1:not(.rideau-ferme) .carreau--tisse:nth-child(-n + 4) .tissage { animation: a1-tisser 520ms steps(9, jump-none) both; animation-delay: calc(300ms + min(var(--rang), 3) * 110ms); }
+  .a1:not(.rideau-ferme) .carreau--tisse:nth-child(-n + 4) .navette { width: 34%; right: auto; animation: a1-navette 520ms linear both; animation-delay: calc(300ms + min(var(--rang), 3) * 110ms); }
   .a1-attend .metier * { animation-play-state: paused !important; }
   .a1-attend .navette { visibility: hidden; }
 }

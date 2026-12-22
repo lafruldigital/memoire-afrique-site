@@ -27,7 +27,7 @@ const fin = dateLongue(new Date(`${vote.fermeture}T00:00:00Z`));
     <ol>
       {vote.choix.map((c) => <li data-choix={c.id}><p><span class="sujet">{c.titre}</span> <span class="part"></span></p><span class="etoffe-vote" aria-hidden="true"><i></i></span></li>)}
     </ol>
-    {ouvert && <button type="button" class="changer">Changer mon choix</button>}
+    {ouvert && <button type="button" class="bouton-texte changer">Changer mon choix</button>}
   </div>
   <p class="sans-js">Le vote a besoin de JavaScript. Les sujets proposés : {vote.choix.map((c) => c.titre).join(' ; ')}.</p>
 </div>
@@ -59,5 +59,5 @@ const fin = dateLongue(new Date(`${vote.fermeture}T00:00:00Z`));
   .mien .sujet { font-weight: 700; color: var(--or); }
   .mien .sujet::after { content: ' (votre choix)'; font-weight: 400; }
   .mien .etoffe-vote i { background: var(--trame), var(--terre); }
-  .changer { min-height: 2.75rem; margin-top: 0.75rem; padding: 0; border: 0; background: none; color: var(--or); text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+  .changer { margin-top: 0.75rem; }
 </style>

@@ -2,6 +2,8 @@
 import '../styles/polices.css';
 import '../styles/textures.css';
 import '../styles/base.css';
+import '../styles/boutons.css';
+import Entree from '../components/Entree.astro';
 import Entete from '../components/Entete.astro';
 import Pied from '../components/Pied.astro';
 import { AVEC_DEMONSTRATION } from '../donnees/episodes';
@@ -50,7 +52,8 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
     {(AVEC_DEMONSTRATION || cachee) && <meta name="robots" content="noindex" />}
     <link rel="preload" href="/polices/gentium-plus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/polices/ojuju-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
-    {/* Avant l'affichage : prépare A1 (une fois par session) et A4 (carreau vers en-tête). */}
+    {accueil && <link rel="preload" href="/sceau.svg" as="image" type="image/svg+xml" />}
+    {/* Avant l'affichage : prépare l'entrée et A1 (une fois par session), puis A4 (carreau vers en-tête). */}
     <script is:inline>
       (() => {
         const h = document.documentElement;
@@ -58,14 +61,15 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
         try { calme ||= localStorage.getItem('animations') === 'non'; } catch {}
         h.classList.add('js');
         h.classList.toggle('calme', calme);
-        if (!calme && 'accueil' in h.dataset) {
-          try {
-            if (!sessionStorage.getItem('toile-tissee')) {
-              h.classList.add('a1');
-              sessionStorage.setItem('toile-tissee', 'oui');
-            }
-          } catch {}
-        }
+        try {
+          const premiere = !sessionStorage.getItem('entre'); // première page de la visite
+          sessionStorage.setItem('entre', 'oui');
+          if (!calme && 'accueil' in h.dataset && !sessionStorage.getItem('toile-tissee')) {
+            sessionStorage.setItem('toile-tissee', 'oui');
+            h.classList.add('a1');
+            if (premiere && !location.hash) h.classList.add('entree-joue', 'rideau-ferme', 'sceau-tourne');
+          } else if (premiere && !calme) h.classList.add('sceau-arrive');
+        } catch {}
 
         let touche = null;
         addEventListener('click', (e) => {
@@ -103,12 +107,14 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
     <slot name="tete" />
   </head>
   <body>
+    {accueil && <Entree />}
     <a class="evitement" href="#contenu">Aller au contenu</a>
     <Entete />
     <main id="contenu"><slot /></main>
     <Pied />
     <script>
       import '../scripts/animations';
+      import '../scripts/boutons';
     </script>
   </body>
 </html>

@@ -123,7 +123,7 @@ function preparer({ ou, moteur, tactile, doigt, placer, demander, calme, vide }:
     /** Où en est cette pièce : tissage, puis carreau soulevé et incliné. */
     function avancer(p: Piece, visible: boolean, d: { x: number; y: number }) {
       if (p.avance < 1) {
-        if (!p.depart && visible) p.depart = maintenant + (age < 900 && premiere && p.genre !== 'titre' ? 300 + 110 * Math.min(ordre++, 4) : 0);
+        if (!p.depart && visible && (age > 0 || !premiere)) p.depart = maintenant + (age < 900 && premiere && p.genre !== 'titre' ? 300 + 110 * Math.min(ordre++, 4) : 0);
         if (p.depart) p.avance = Math.max(0, Math.min(1, (maintenant - p.depart) / p.duree));
       }
       const actif = p.genre !== 'titre' && p.genre !== 'attente' && (p.zone.matches(':focus-within') || (tactile ? p.zone.matches('.au-centre') : p.zone.matches(':hover')) || !!p.zone.closest('.dernier:hover'));

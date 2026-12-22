@@ -66,6 +66,26 @@ Demande du fondateur : garder le style, en plus spectaculaire, sur les pages enc
 - Quiz : chaque question se déroule, une bonne réponse fait courir une vague dans l'étoffe, une mauvaise donne un coup sourd. Le score final est tissé par la navette. La réponse n'est jamais dessinée avant le choix.
 - La page Recherche reste à plat : ses carreaux glissent déjà à chaque filtre (A7).
 
+## Navigation, boutons et entrée (22 décembre 2026)
+
+Demandes du fondateur : animer tous les boutons, ranger le site pour que chacun comprenne les pages, et une belle entrée avec le logo.
+
+**Rangement.** Trois groupes : Explorer, Participer, Le média. Une seule liste, `src/donnees/navigation.ts`, nourrit la barre, le menu, le pied de page et la rubrique « Continuez la visite ».
+
+- Ordinateur : une barre tissée avec six pages, huit sur grand écran. L'étiquette d'or glisse d'une page à l'autre.
+- Téléphone et tablette : une barre en bas, sous le pouce, avec Toile, Séries, Frise, Carte et Menu.
+- Menu : les douze pages, chacune avec une icône et une phrase. Sans JavaScript, le bouton mène au pied de page, qui liste tout.
+- Les icônes sont dessinées pour le site.
+
+**Boutons.** `src/styles/boutons.css` et `src/scripts/boutons.ts`. La couture se coud quand le bouton arrive à l'écran, court au survol, et le tissu s'enfonce à l'appui. Un envoi montre une navette qui va et vient : elle ne promet pas de durée. « Réussi » ne s'affiche qu'après la réponse du serveur.
+
+**Entrée.** Sur l'accueil, une fois par session : deux pagnes cousus, le sceau tourne et se pose, la couture se défait, les rideaux s'ouvrent, le sceau rejoint le menu.
+
+- Le cahier des charges limite A1 à 1,2 s. Le tissage de la Toile garde cette durée ; l'entrée s'y ajoute, à la demande du fondateur. Les rideaux commencent à s'ouvrir vers 1 s, et 1,5 s plus tard au maximum si l'étoffe 3D n'est pas prête.
+- Un clic, une touche ou un défilement la termine aussitôt. Elle ne se joue pas si les animations sont réduites, ni sans JavaScript.
+- Une visite qui commence par une autre page n'a pas de rideau : le sceau se pose dans le menu.
+- Le sceau est le fichier fourni, sans retouche. Son dos est un simple disque cousu.
+
 ## À décider
 
 - « L'Afrique n'avait pas d'écriture » : points à placer sur la carte pour l'Égypte et le Cameroun.

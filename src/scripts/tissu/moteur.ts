@@ -41,12 +41,13 @@ export async function creerMoteur(toile: HTMLCanvasElement, pagePrete: Promise<u
   await souffler();
   const enParallele = gl.getExtension('KHR_parallel_shader_compile');
   if (enParallele) while (Object.values(programmes).some(({ p }) => !gl.getProgramParameter(p, enParallele.COMPLETION_STATUS_KHR))) await new Promise((r) => setTimeout(r, 16));
-  for (const { p } of Object.values(programmes)) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-    console.warn('3D :', gl.getProgramInfoLog(p), ...(gl.getAttachedShaders(p) ?? []).map((x) => gl.getShaderInfoLog(x)));
-    return null;
+  for (const { p } of Object.values(programmes)) {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      console.warn('3D :', gl.getProgramInfoLog(p), ...(gl.getAttachedShaders(p) ?? []).map((x) => gl.getShaderInfoLog(x)));
+      return null;
+    }
+    await souffler();
   }
-
-  await souffler();
 
   // Une seule grille de triangles, étirée sur chaque pièce d'étoffe.
   const N = 44, pts = new Float32Array((N + 1) ** 2 * 2), tri = new Uint16Array(N * N * 6);
@@ -89,8 +90,9 @@ export async function creerMoteur(toile: HTMLCanvasElement, pagePrete: Promise<u
   for (const c of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, c, gl.NEAREST);
 
   function tailler(W: number, H: number, finesse: number) {
-    toile.width = Math.round(W * finesse);
-    toile.height = Math.round(H * finesse);
+    const l = Math.round(W * finesse), h = Math.round(H * finesse);
+    if (toile.width !== l) toile.width = l; // changer la taille, même pour la même, oblige à refaire le cadre
+    if (toile.height !== h) toile.height = h;
     m.px = 1 / finesse;
     if (W === m.W && H === m.H) return;
     m.W = W; m.H = H; m.echelle = Math.min(1, Math.max(0.5, W / 1000));

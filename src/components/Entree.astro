@@ -1,0 +1,122 @@
+---
+// L'entrée du site : deux pagnes cousus ensemble, le sceau au milieu. La couture se défait, le sceau rejoint le menu.
+// Une fois par session, sur l'accueil. Un clic, une touche ou un défilement la termine aussitôt.
+---
+
+<div class="entree" aria-hidden="true">
+  <div class="pan pan-g"><span class="moitie">Mémoire</span></div>
+  <div class="pan pan-d"><span class="moitie">d’Afrique</span></div>
+  <div class="couture"></div>
+  <i class="fil fil-g"></i><i class="fil fil-d"></i>
+  <div class="vol-x"><div class="vol-y"><div class="medaillon"><div class="piece">
+    <span class="dos"></span>
+    <img src="/sceau.svg" alt="" width="240" height="240" />
+  </div></div></div></div>
+</div>
+
+<script is:inline>
+  {
+    const h = document.documentElement, scene = document.querySelector('.entree');
+    if (!h.classList.contains('entree-joue')) scene.remove();
+    else {
+      let leve = false, fini = false;
+      const lever = () => { if (leve) return; leve = true; h.classList.remove('rideau-ferme'); dispatchEvent(new Event('rideau-leve')); };
+      const finir = () => {
+        if (fini) return;
+        fini = true;
+        poser();
+        lever();
+        h.classList.remove('entree-joue');
+        h.classList.add('sceau-arrive');
+        scene.remove();
+        for (const t of gestes) removeEventListener(t, passer);
+      };
+      const passer = () => { if (fini) return; lever(); scene.classList.add('passe'); setTimeout(finir, 170); };
+      const gestes = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+      for (const t of gestes) addEventListener(t, passer, { passive: true });
+      // Le sceau est posé : le rideau s'ouvre dès que l'étoffe 3D est prête derrière lui, 1,5 s plus tard au maximum.
+      const ouvrir = () => scene.classList.add('ouvre');
+      const prete = () => !h.classList.contains('t3d') || h.classList.contains('t3d-pret');
+      const poser = () => { if (!h.classList.contains('sceau-tourne')) return; h.classList.remove('sceau-tourne'); dispatchEvent(new Event('sceau-pose')); };
+      const attendre = () => {
+        poser();
+        if (prete()) return ouvrir();
+        const guet = new MutationObserver(() => { if (prete()) { guet.disconnect(); ouvrir(); } });
+        guet.observe(h, { attributeFilter: ['class'] });
+        setTimeout(() => { guet.disconnect(); ouvrir(); }, 1500);
+      };
+      scene.addEventListener('animationstart', (e) => { if (e.animationName === 'ouvrir-pan-g') lever(); });
+      scene.addEventListener('animationend', (e) => { if (e.animationName === 'retourner') attendre(); if (e.animationName === 'vol-x') finir(); });
+      addEventListener('calme', finir);
+      setTimeout(finir, 5000); // quoi qu'il arrive, la page n'est jamais retenue
+    }
+  }
+</script>
+
+<style is:global>
+  .entree { display: none; }
+  .entree-joue .entree {
+    --sceau: 168px;
+    position: fixed; inset: 0; z-index: 100; display: block; overflow: clip; container-type: size; contain: strict; cursor: pointer;
+  }
+  .entree.passe { opacity: 0; transition: opacity 160ms linear !important; }
+  .entree .pan { position: absolute; top: -2%; bottom: -2%; width: calc(50.1% + 6rem); will-change: transform; color: var(--coton); }
+  /* Les plis, le motif en bas, la trame : tout est dessiné, rien n'est calculé pendant le mouvement. */
+  .entree .pan-g {
+    left: -6rem; transform-origin: 0 0;
+    background:
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.42) 0, rgb(0 0 0 / 0) 9%, rgb(255 255 255 / 0.07) 14%, rgb(0 0 0 / 0) 19%, rgb(0 0 0 / 0.42) 25%),
+      url('../assets/motifs/provisoires/empires-oublies-2.svg') right bottom 7% / auto 15% repeat-x,
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.16) 0 1.5px, rgb(255 255 255 / 0.035) 1.5px 3px, #0000 3px 4.5px), #23305c;
+  }
+  .entree .pan-d {
+    right: -6rem; transform-origin: 100% 0;
+    background:
+      repeating-linear-gradient(270deg, rgb(0 0 0 / 0.42) 0, rgb(0 0 0 / 0) 9%, rgb(255 255 255 / 0.07) 14%, rgb(0 0 0 / 0) 19%, rgb(0 0 0 / 0.42) 25%),
+      url('../assets/motifs/provisoires/mythe-ou-realite-2.svg') left bottom 7% / auto 15% repeat-x,
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.16) 0 1.5px, rgb(255 255 255 / 0.035) 1.5px 3px, #0000 3px 4.5px), #a4472a;
+  }
+  .entree.ouvre .pan-g { animation: ouvrir-pan-g 760ms cubic-bezier(0.55, 0, 0.2, 1) 150ms both; }
+  .entree.ouvre .pan-d { animation: ouvrir-pan-d 760ms cubic-bezier(0.55, 0, 0.2, 1) 150ms both; }
+  /* Le tissu se fronce vers le bord ; le bas suit avec un temps de retard. */
+  @keyframes ouvrir-pan-g { 0% { transform: none; } 45% { transform: scaleX(0.58) skewX(5deg); } 100% { transform: translateX(-6%) scaleX(0.03) skewX(0deg); } }
+  @keyframes ouvrir-pan-d { 0% { transform: none; } 45% { transform: scaleX(0.58) skewX(-5deg); } 100% { transform: translateX(6%) scaleX(0.03) skewX(0deg); } }
+
+  /* Chaque mot est cousu sur son pagne : il part avec lui. */
+  .entree .moitie { position: absolute; top: calc(42% + var(--sceau) * 0.5 + 2.2rem); font-family: var(--titres); font-weight: var(--titres-graisse); font-size: min(9.4cqw, 6.5rem); line-height: 1; white-space: nowrap; animation: nom-pose 440ms var(--tendre) 380ms both; }
+  .entree .pan-g .moitie { right: 0.16em; --d: -0.6em; }
+  .entree .pan-d .moitie { left: 0.16em; --d: 0.6em; }
+  @keyframes nom-pose { from { opacity: 0; transform: translateX(var(--d)); } to { opacity: 1; transform: none; } }
+
+  .entree .couture { position: absolute; left: calc(50% - 3px); top: 0; width: 6px; height: 100%; background: repeating-linear-gradient(172deg, var(--coton) 0 17px, #0000 17px 27px); }
+  .entree.ouvre .couture { animation: defaire 280ms cubic-bezier(0.6, 0, 0.9, 0.5) both; }
+  @keyframes defaire { to { transform: translateY(-101%); } }
+
+  /* Le fil d'or arrive des deux bords et porte le médaillon. */
+  .entree .fil { position: absolute; top: calc(42% - 2px); width: 50%; height: 4px; background: repeating-linear-gradient(115deg, #f0bd52 0 7px, #b07b17 7px 10px); }
+  .entree .fil-g { left: 0; transform-origin: 0 50%; animation: tendre-fil 380ms var(--tendre) both; }
+  .entree .fil-d { right: 0; transform-origin: 100% 50%; animation: tendre-fil 380ms var(--tendre) both; }
+  .entree.ouvre .fil { animation: lacher-fil 200ms ease-in both; }
+  @keyframes tendre-fil { from { transform: scaleX(0); } to { transform: none; } }
+  @keyframes lacher-fil { to { transform: scaleX(0); } }
+
+  /* Le vol vers le menu : largeur et hauteur ne vont pas au même rythme, le sceau décrit donc une courbe. */
+  .entree .vol-x, .entree .vol-y { position: absolute; inset: 0; }
+  .entree.ouvre .vol-x { animation: vol-x 680ms cubic-bezier(0.5, 0, 0.25, 1) 240ms both; }
+  .entree.ouvre .vol-y { animation: vol-y 680ms cubic-bezier(0.3, -0.25, 0.4, 1) 240ms both; }
+  @keyframes vol-x { to { transform: translateX(calc(-50cqw + var(--marge) - 0.25rem + 20px)); } }
+  @keyframes vol-y { to { transform: translateY(calc(-42cqh + var(--haut-menu, 1.75rem))); } }
+  .entree .medaillon { position: absolute; left: calc(50% - var(--sceau) / 2); top: calc(42% - var(--sceau) / 2); width: var(--sceau); height: var(--sceau); perspective: 900px; }
+  .entree.ouvre .medaillon { animation: reduire 680ms cubic-bezier(0.5, 0, 0.25, 1) 240ms both; }
+  @keyframes reduire { to { transform: scale(var(--petit, 0.2381)); } }
+  .entree .piece { width: 100%; height: 100%; transform-style: preserve-3d; animation: retourner 820ms cubic-bezier(0.3, 0.9, 0.35, 1) 60ms both; }
+  .entree .piece > * { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; backface-visibility: hidden; }
+  .entree .piece > img { filter: none; }
+  .entree .dos { transform: rotateY(180deg); background: var(--encre); box-shadow: inset 0 0 0 12px var(--or); outline: 2px dashed var(--coton); outline-offset: -26px; }
+  @keyframes retourner { 0% { transform: rotateY(-540deg) scale(0); } 60% { transform: rotateY(-40deg) scale(1.1); } 80% { transform: rotateY(9deg) scale(1); } 100% { transform: none; } }
+
+  @media (min-width: 40rem) { .entree-joue .entree { --sceau: 240px; --petit: 0.1667; --haut-menu: 2.125rem; } }
+  @media (max-height: 30rem) { .entree-joue .entree { --sceau: 120px; --petit: 0.3333; } }
+
+  .entree-joue .marque img { visibility: hidden; }
+</style>

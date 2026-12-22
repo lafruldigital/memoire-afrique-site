@@ -50,7 +50,7 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
     </div>
     <div class="barre-carte">
       <div class="vues avec-js" role="group" aria-label="Cadrage de la carte">
-        {Object.entries(VUES).map(([id, v]) => <button type="button" data-voir={id} aria-pressed={id === depart ? 'true' : 'false'}>{v.nom}</button>)}
+        {Object.entries(VUES).map(([id, v]) => <button type="button" class="bouton-texte" data-voir={id} aria-pressed={id === depart ? 'true' : 'false'}>{v.nom}</button>)}
       </div>
     </div>
     <p class="etat-carte" role="status"></p>
@@ -71,7 +71,7 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
         </li>
       ))}
     </ol>
-    <button type="button" class="tout avec-js" hidden>Montrer tous les épisodes</button>
+    <button type="button" class="bouton-texte tout avec-js" hidden>Montrer tous les épisodes</button>
     <p class="credit">Fond de carte : Natural Earth, domaine public. Les surfaces sont respectées. Aucune frontière n’est tracée.</p>
   </div>
 </section>
@@ -123,8 +123,7 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
   .barre-carte { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; padding: 0 var(--marge); }
   .vues { display: flex; gap: 1.25rem; }
-  .vues button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--or); cursor: pointer; }
-  .vues button[aria-pressed='true'] { color: var(--coton); text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--or); text-underline-offset: 0.35em; }
+  .vues button[aria-pressed='true'] { background-image: linear-gradient(var(--or), var(--or)); }
   .etat-carte { position: absolute; left: var(--marge); bottom: 3.25rem; padding: 0.2rem 0.7rem; background: var(--or); color: var(--encre); font-weight: 700; pointer-events: none; }
   .etat-carte:empty { display: none; }
 
@@ -136,14 +135,16 @@ const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
   .liste-carte h2 { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.4rem; line-height: 1.15; }
   .liste-carte h2 button { padding: 0.35rem 0; border: 0; background: none; color: var(--coton); font: inherit; text-align: left; cursor: pointer; }
   :global(.js) .liste-carte h2 button::after { content: ''; position: absolute; inset: 0; }
-  .liste-carte h2 button:hover { color: var(--or); }
+  .liste-carte h2 button { transition: translate 300ms var(--ressort), color 160ms; }
+  .liste-carte li:hover h2 button { color: var(--or); translate: 6px 0; }
+  .liste-carte h2 button:active { scale: 0.97; }
   .liste-carte .choisi h2 button { color: var(--or); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
   .liste-carte .choisi::before { width: 1rem; }
   .nuance { display: block; font-style: italic; color: var(--coton-doux); }
   .suite a { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 2.75rem; }
   .suite b { color: var(--or); }
   .choix .liste-carte li:not(.choisi) { opacity: 0.75; }
-  .tout { min-height: 2.75rem; margin-top: 0.75rem; padding: 0; border: 0; background: none; color: var(--or); text-decoration: underline; cursor: pointer; }
+  .tout { margin-top: 0.75rem; }
   .tout[hidden] { display: none; }
 
   /* A6 : le fil relie les lieux (500 ms), puis les points apparaissent (800 ms en tout). */

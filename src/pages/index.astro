@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Accueil from '../components/Accueil.astro';
 import PreparerTissu from '../components/PreparerTissu.astro';
+import Visite from '../components/Visite.astro';
 import MiseEnAvant from '../components/MiseEnAvant.astro';
 import { lireEpisodes, lireSeries, versCarreau } from '../donnees/episodes';
 
@@ -14,4 +15,5 @@ const carreaux = (await lireEpisodes()).map((e) => versCarreau(e, parId.get(e.da
   <PreparerTissu slot="tete" />
   <MiseEnAvant />
   <Accueil series={series} carreaux={carreaux} />
+  <Visite />
 </Base>

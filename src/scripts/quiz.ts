@@ -1,3 +1,4 @@
+import { reussir } from './boutons';
 import { commencerPar, motDeFin, tirer } from './tirage';
 
 const quiz = document.querySelector<HTMLElement>('.quiz');
@@ -77,7 +78,7 @@ if (quiz) {
   });
   $('.recommencer').addEventListener('click', () => commencer(true));
   $('.copier').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(phrase()); etat.textContent = 'Score copié.'; }
+    try { await navigator.clipboard.writeText(phrase()); etat.textContent = 'Score copié.'; reussir($('.copier'), 'Score copié'); }
     catch { etat.textContent = phrase(); }
   });
   commencer();

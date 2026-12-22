@@ -50,7 +50,7 @@ const brouillons = questions.filter((q) => q.aValider).length;
     <div class="gestes">
       <a class="etiquette-cousue whatsapp" rel="noopener" href="https://wa.me/">Partager sur WhatsApp</a>
       <button type="button" class="etiquette-cousue copier">Copier mon score</button>
-      <button type="button" class="recommencer">Rejouer</button>
+      <button type="button" class="bouton-texte recommencer">Rejouer</button>
     </div>
     <p class="etat" role="status"></p>
   </section>
@@ -104,7 +104,6 @@ const brouillons = questions.filter((q) => q.aValider).length;
   .mot { display: inline-block; }
   .mot-fin { max-width: 34rem; margin: 0.7rem 0 1.4rem; font-size: 1.1875rem; }
   .gestes { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: center; }
-  .recommencer { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--or); text-decoration: underline; cursor: pointer; }
   .fin .etat { margin-top: 0.75rem; }
 
   @media (min-width: 48rem) {

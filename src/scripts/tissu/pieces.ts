@@ -124,7 +124,7 @@ function preparer({ ou, moteur, tactile, doigt, placer, demander, vide }: Theatr
         }
       }
       const cible = p.genre === 'bouton' ? !p.e.hasAttribute('aria-disabled') : p.genre === 'carreau' || (p.genre === 'panneau' && !!p.e.querySelector('a'));
-      const actif = cible && (p.e.matches(':focus-within') || (!tactile && p.e.matches(':hover')));
+      const actif = cible && (p.e.matches(':focus-within') || (!tactile && p.e.matches(':hover')) || (p.genre === 'bouton' && p.e.matches(':active')));
       if (actif && !p.actif && p.genre === 'panneau' && doigt.dedans && !fixe) moteur.choc(doigt.x, doigt.y, 700, 4);
       p.actif = actif;
       if (fixe) p.leve = actif ? 1 : 0;
