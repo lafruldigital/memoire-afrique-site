@@ -4,12 +4,14 @@ import Base from '../layouts/Base.astro';
 import Courriel from '../components/Courriel.astro';
 import Lecture from '../components/Lecture.astro';
 import { lireArchive, lireArchives } from '../donnees/archives';
+import { lireRecits } from '../donnees/recits';
 import { dateLongue, lireEpisodes, lireSeries, titreAffiche, typo, versArchive } from '../donnees/episodes';
 
 const series = new Map((await lireSeries()).map((s) => [s.id, s]));
 const publies = (await lireEpisodes()).filter((e) => e.data.statut === 'publie').map((e) => ({ adresse: `/episodes/${e.id}/`, titre: titreAffiche(e.data.titre, series.get(e.data.serie)!), sources: e.data.sources.length, corrections: e.data.corrections }));
-const images = [...(await lireEpisodes()).filter((e) => !e.data.demonstration).flatMap((e) => { const i = versArchive(e); return i ? [{ ...i, titre: titreAffiche(e.data.titre, series.get(e.data.serie)!) }] : []; }), ...(await lireArchives())];
-const corrections = publies.flatMap((e) => e.corrections.map((c) => ({ ...c, e }))).sort((a, b) => b.date.getTime() - a.date.getTime());
+const recits = [...(await lireRecits()).values()].filter((r) => !r.brouillon).map((r) => ({ ...r, titre: `${r.titre}, l’histoire complète` }));
+const images = [...(await lireEpisodes()).filter((e) => !e.data.demonstration).flatMap((e) => { const i = versArchive(e); return i ? [{ ...i, titre: titreAffiche(e.data.titre, series.get(e.data.serie)!) }] : []; }), ...recits.flatMap((r) => r.chapitres.flatMap((c) => c.images.map((i) => ({ ...i, titre: r.titre })))), ...(await lireArchives())];
+const corrections = [...publies, ...recits].flatMap((e) => e.corrections.map((c) => ({ ...c, e }))).sort((a, b) => b.date.getTime() - a.date.getTime());
 
 const sommaire = [
   { id: 'methode', nom: 'Notre méthode' },
@@ -61,7 +63,7 @@ const etapes = [
       <h2>Les sources, par épisode</h2>
       {publies.length === 0
         ? <p>Les premiers épisodes arrivent bientôt. Leurs sources paraîtront en même temps qu’eux.</p>
-        : <ul class="liste-sources">{publies.map((e) => <li><a href={`${e.adresse}#titre-sources`}>{e.titre}</a><span>{e.sources} source{e.sources > 1 ? 's' : ''}</span></li>)}</ul>}
+        : <ul class="liste-sources">{[...publies, ...recits.map((r) => ({ adresse: r.adresse, titre: r.titre, sources: r.sources.length }))].map((e) => <li><a href={`${e.adresse}#titre-sources`}>{e.titre}</a><span>{e.sources} source{e.sources > 1 ? 's' : ''}</span></li>)}</ul>}
     </section>
 
     {images.length > 0 && (

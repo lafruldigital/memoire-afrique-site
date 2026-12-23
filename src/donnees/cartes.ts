@@ -22,13 +22,13 @@ export interface CarteTheme {
 
 const n = (v: number) => v.toFixed(1);
 /** Les siècles et les rois portent leur exposant : XVIIᵉ, Afonso Iᵉʳ. */
-const typo = (t: string) => typographier(t).replace(/\b([IVX]+)er\b/g, '$1ᵉʳ').replace(/\b([IVX]+)e\b/g, '$1ᵉ');
+export const typoSiecles = (t: string) => typographier(t).replace(/\b([IVX]+)er\b/g, '$1ᵉʳ').replace(/\b([IVX]+)e\b/g, '$1ᵉ');
 
 /** Une marge autour des points, et jamais plus serré qu'une région : la carte garde ses repères. */
-function cadrer(points: [number, number][]): string {
+export function cadrer(points: [number, number][], [lMin, hMin, marge]: [number, number, number] = [210, 200, 1.45]): string {
   const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const l = Math.max(210, (x1 - x0) * 1.45), h = Math.max(200, (y1 - y0) * 1.45);
+  const l = Math.max(lMin, (x1 - x0) * marge), h = Math.max(hMin, (y1 - y0) * marge);
   const v: Vue = { nom: '', x: (x0 + x1) / 2 - l / 2, y: (y0 + y1) / 2 - h / 2, l, h };
   return [v.x, v.y, v.l, v.h].map((a) => Math.round(a)).join(' ');
 }
@@ -55,18 +55,18 @@ export async function lireCartes(): Promise<CarteTheme[]> {
       const lieux = q.lieux.map((l) => { const [x, y] = placer(l.lon, l.lat); return { nom: l.nom, role: l.role, conteste: l.conteste, x, y }; });
       const zone = q.etendue?.map(([lon, lat]) => placer(lon, lat)) ?? null;
       notices.push({
-        id: q.id, nom: typo(q.nom), court: typo(q.court ?? q.nom), teinte: q.teinte, debut: q.periode.debut, fin: q.periode.fin, periode: typo(q.periode.libelle), aujourdhui: q.aujourdhui && typo(q.aujourdhui),
-        texte: typo(q.texte), reperes: q.reperes.map((r) => ({ quand: typo(r.quand), quoi: typo(r.quoi) })), debattu: q.debattu && typo(q.debattu), signes: q.signes ?? null,
-        lieux, zone: zone && zone.map((p) => p.map(n).join(',')).join(' '), etendue: q.etendue_dit && typo(q.etendue_dit),
+        id: q.id, nom: typoSiecles(q.nom), court: typoSiecles(q.court ?? q.nom), teinte: q.teinte, debut: q.periode.debut, fin: q.periode.fin, periode: typoSiecles(q.periode.libelle), aujourdhui: q.aujourdhui && typoSiecles(q.aujourdhui),
+        texte: typoSiecles(q.texte), reperes: q.reperes.map((r) => ({ quand: typoSiecles(r.quand), quoi: typoSiecles(r.quoi) })), debattu: q.debattu && typoSiecles(q.debattu), signes: q.signes ?? null,
+        lieux, zone: zone && zone.map((p) => p.map(n).join(',')).join(' '), etendue: q.etendue_dit && typoSiecles(q.etendue_dit),
         fil: q.route && lieux.length > 1 ? tracer(lieux.map((l) => [l.x, l.y])) : null,
-        sources: q.sources.map((s) => ({ titre: typo(s.titre), url: s.url })),
+        sources: q.sources.map((s) => ({ titre: typoSiecles(s.titre), url: s.url })),
         episode: e ? { adresse: e.data.statut === 'publie' ? `/episodes/${e.id}/` : null } : null,
         image: q.archive ? await lireArchive(q.archive) : e ? versArchive(e) : null, aValider: !q.valide,
         idEpisode: q.episode,
         cadre: cadrer([...lieux.map((l): [number, number] => [l.x, l.y]), ...(zone ?? [])]),
       });
     }
-    if (notices.length) cartes.push({ id: f.id, titre: typo(d.titre), onglet: typo(d.onglet), presentation: typo(d.presentation), description: d.description, note: typo(d.note), moments: d.moments, objet: d.objet, notices, brouillons: notices.filter((x) => x.aValider).length });
+    if (notices.length) cartes.push({ id: f.id, titre: typoSiecles(d.titre), onglet: typoSiecles(d.onglet), presentation: typoSiecles(d.presentation), description: d.description, note: typoSiecles(d.note), moments: d.moments, objet: d.objet, notices, brouillons: notices.filter((x) => x.aValider).length });
   }
   return cartes;
 }

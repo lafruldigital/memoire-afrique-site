@@ -1,0 +1,46 @@
+---
+// La carte d'un récit : les lieux d'un chapitre, ou ceux de tous les chapitres quand elle suit la lecture.
+import '../styles/carte.css';
+import terres from '../assets/carte/terres.svg?url';
+import { placerNoms } from '../donnees/etiquettes';
+import { TAILLE } from '../donnees/projection';
+import { enumerer } from '../donnees/reperes';
+import type { Chapitre } from '../donnees/recits';
+
+interface Props { chapitres: Chapitre[]; /** La taille prévue, en pixels : elle sert à placer les noms. */ taille: [number, number] }
+const { chapitres, taille } = Astro.props;
+const couches = chapitres.map((c) => {
+  const [x, y, l, h] = c.cadre.split(' ').map(Number) as [number, number, number, number];
+  const k = Math.min((taille[0] - 44) / l, (taille[1] - 54) / h);
+  return { c, vue: `--vx:${x};--vy:${y};--vl:${l};--vh:${h}`, cotes: placerNoms(c.lieux, { nom: '', x, y, l, h }, l * k, true) };
+});
+const dire = (c: Chapitre) => (c.lieux.length ? `Carte : ${enumerer(c.lieux.map((l) => l.nom))}.${c.lieux.some((l) => l.conteste) ? ' Un cercle de points : emplacement discuté.' : ''}` : 'Carte : la région du récit.');
+---
+
+<div class="atlas carte-recit" style={couches[0]!.vue}>
+  <div class="carte" role="img" aria-label={dire(chapitres[0]!)}>
+    <div class="fond">
+      <img src={terres} alt="" width={TAILLE} height={TAILLE} loading="lazy" decoding="async" />
+      {couches.map(({ c, vue, cotes }, i) => (
+        <div class:list={['couche', { ici: i === 0 }]} data-chapitre={c.n} data-vue-chapitre={vue} data-dit={dire(c)}>
+          {c.fil && <svg viewBox={`0 0 ${TAILLE} ${TAILLE}`} aria-hidden="true"><g class="fil"><path class="gaine" d={c.fil}></path><path class="ame" d={c.fil}></path></g></svg>}
+          {c.lieux.map((l, k) => <span class:list={['lieu', { conteste: l.conteste }]} data-cote={cotes[k]} style={`--x:${l.x.toFixed(1)};--y:${l.y.toFixed(1)}`}><i></i><b>{l.nom}</b></span>)}
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .carte-recit .carte { height: var(--h-carte, 15rem); background: var(--trame), var(--fond); color: var(--encre); }
+  .carte-recit .carte::after { content: ''; position: absolute; inset: 7px; border: 1.5px dashed rgb(248 240 225 / 0.7); pointer-events: none; }
+  .carte-recit .couche, .carte-recit .couche svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  .carte-recit .couche { opacity: 0; visibility: hidden; transition: opacity 300ms, visibility 300ms; }
+  .carte-recit .couche.ici { opacity: 1; visibility: visible; transition-delay: 350ms; }
+  .carte-recit .ame { stroke: var(--terre); }
+  .carte-recit .lieu b { font-weight: 600; }
+  /* Ici, la carte reste dessinée, même quand la bannière est en 3D. */
+  .t3d-pret .carte-recit.atlas .fond > img, .t3d-pret .carte-recit.atlas .lieu i { visibility: inherit; }
+  /* D'un chapitre à l'autre, la carte glisse. */
+  @media (prefers-reduced-motion: no-preference) { .compagnon .carte-recit { transition: --vx 900ms var(--tendre), --vy 900ms var(--tendre), --vl 900ms var(--tendre), --vh 900ms var(--tendre); } }
+</style>

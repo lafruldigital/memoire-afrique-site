@@ -61,6 +61,45 @@ Le site refuse de se construire, avec un message en français qui donne le fichi
 - l'adresse TikTok est l'adresse courte : il faut la longue, avec `/video/` et des chiffres ;
 - deux épisodes d'une même série portent le même numéro.
 
+## Ajouter un récit long
+
+Un récit long raconte l'histoire complète d'un épisode de la série « Empires oubliés ». Il s'ouvre depuis la page de l'épisode, avec le bouton « Lire l'histoire complète ».
+
+1. Dans `src/content/recits/`, copiez `demonstration-empires.md`. Donnez au nouveau fichier **le même nom que l'épisode** : `empire-du-mali.md`.
+2. Effacez la ligne `demonstration: true` et laissez `statut: brouillon`.
+3. En haut du fichier, remplissez la région, le chapeau, les lieux, les chapitres et les sources.
+4. Dessous, écrivez le texte. Chaque ligne `## Titre` ouvre un chapitre, avec le même titre qu'en haut.
+5. Lancez `npm run dev` et ouvrez la page. En haut, une liste dit ce qu'il reste à faire.
+6. Quand tout est relu, écrivez `statut: valide`. Le récit paraît avec son épisode, s'il est publié.
+
+Dans le texte :
+
+| Vous écrivez | Le lecteur voit |
+| --- | --- |
+| `[1]` ou `[1, 3]` | le numéro de la source, qui s'ouvre sur place |
+| `[débattu]` ou `[incertain]` | la mention, avec une phrase générale |
+| `[débattu : la raison en une phrase]` | la mention, avec votre explication |
+| `[image 1]`, seul sur sa ligne | la première image du chapitre, avec sa légende, son crédit et sa licence |
+| `> Une citation [2]` | une citation |
+
+Le temps de lecture, le sommaire, la carte, la frise et la barre de progression se calculent tout seuls.
+
+**Vidéo longue** : `video_longue: { type: youtube, url: "https://…" }`. Effacez la ligne s'il n'y en a pas : rien ne s'affiche. Avec YouTube, complétez d'abord la partie « Vidéos et cookies » des mentions légales.
+
+**Ce qui bloque un récit validé**, avec un message qui donne le chapitre :
+
+- un numéro sans source, une source sans lien, ou une source jamais citée ;
+- un passage qui donne une année ou un siècle sans renvoyer à une source ;
+- un chapitre sans aucune source, sans période, ou avec un lieu inconnu ;
+- une image sans légende, crédit, licence ou source ;
+- un texte factice ou « [À COMPLÉTER] » ;
+- une marque mal écrite, par exemple `[debatu]` ;
+- un récit pour une série qui n'en a pas (« Mythe ou réalité ? »).
+
+Le site vérifie que les renvois existent. Il ne vérifie pas que la source dit bien ce que vous écrivez : c'est le travail du Vérificateur.
+
+**Dépôt public** : Git ignore les récits, pour qu'un brouillon ne soit jamais visible. Gardez-en une copie. Une fois le récit validé : `git add -f src/content/recits/empire-du-mali.md`, et ses images de la même façon.
+
 ## Ajouter des questions au quiz
 
 Les questions sont dans `src/content/quiz/`. Copiez le modèle de `demonstration.yaml` dans un autre fichier, sans la ligne `demonstration: true`.

@@ -6,3 +6,7 @@ worker/types.d.ts
 .env
 .env.*
 .dev.vars
+
+# Récits longs : le dépôt est public, un brouillon n'y entre pas. Une fois validé : git add -f src/content/recits/nom.md
+src/content/recits/*
+!src/content/recits/demonstration-empires.md

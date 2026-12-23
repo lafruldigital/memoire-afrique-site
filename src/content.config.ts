@@ -29,12 +29,17 @@ const A_REMPLIR = /\[À COMPLÉTER\]|texte de démonstration/i;
 
 const centre = z.string().regex(/^\d{1,3}% \d{1,3}%$/, '« centre » s’écrit « 50% 90% ».').nullish().or(z.literal('')).transform((v) => v || '50% 50%');
 
+/** Un document affiché : jamais sans légende, crédit, licence ni source. */
+const document = <T extends z.ZodType>(fichier: T) => ({
+  fichier, alt: texte('alt'), legende: texte('legende'), credit: texte('credit'), licence: texte('licence'),
+  source: z.url({ error: 'donnez l’adresse de la page où l’on peut vérifier l’image.' }), retouche: texteOuVide, centre,
+});
+
 // Les archives des autres pages : une fiche par document, avec les mêmes obligations que pour un épisode.
 const archives = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/archives' }),
   schema: ({ image }) => champs({
-    fichier: image(), alt: texte('alt'), legende: texte('legende'), credit: texte('credit'), licence: texte('licence'),
-    source: z.url({ error: 'donnez l’adresse de la page où l’on peut vérifier l’image.' }), retouche: texteOuVide, centre,
+    ...document(image()),
     pages: texte('pages'), // où le document paraît, pour la liste des images
   }),
 });
@@ -131,6 +136,8 @@ const series = defineCollection({
     idee_recue: z.boolean().default(false),
     // Nombre de motifs superposés sur un carreau : 2 donne un carreau plus haut.
     motifs: z.number().int().min(1).max(3).default(1),
+    // Vrai si les épisodes de la série peuvent avoir un récit long.
+    recits_longs: z.boolean().default(false),
   }),
 });
 
@@ -244,4 +251,41 @@ const cartes = defineCollection({
   }),
 });
 
-export const collections = { archives, cartes, episodes, series, media, votes, quiz, misesEnAvant };
+// Un récit long = un fichier, au même nom que son épisode. Le texte est sous l'en-tête ; un titre « ## » ouvre un chapitre.
+const annees = (champ: string) => champs({
+  debut: z.number({ error: `« ${champ} › debut » doit être une année ; négative avant notre ère.` }),
+  fin: z.number({ error: `« ${champ} › fin » doit être une année ; négative avant notre ère.` }),
+  libelle: texte(`${champ} › libelle`),
+}).refine((p) => p.debut <= p.fin, 'la période commence après sa fin.');
+const recits = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/recits' }),
+  schema: ({ image }) => champs({
+    statut: z.enum(['brouillon', 'valide'], { error: '« statut » doit être « brouillon » ou « valide ».' }),
+    demonstration: z.boolean().default(false), // jamais en ligne, même validé
+    region: texte('region'),
+    chapeau: texte('chapeau').max(320, '« chapeau » : 320 caractères au plus, deux ou trois phrases.'),
+    periode: annees('periode').nullish(), // vide : celle de l'épisode
+    video_longue: champs({
+      type: z.enum(['youtube', 'fichier', 'aucune'], { error: '« video_longue › type » doit être youtube, fichier ou aucune.' }),
+      url: texteOuVide,
+    }).nullish(),
+    lieux: sansLignesVides(champs({
+      nom: texte('lieux › nom'),
+      lat: z.number({ error: '« lat » doit être un nombre.' }).min(-90).max(90),
+      lon: z.number({ error: '« lon » doit être un nombre.' }).min(-180).max(180),
+      conteste: z.boolean().default(false),
+    })),
+    chapitres: sansLignesVides(champs({
+      titre: texte('chapitres › titre'),
+      periode: annees('chapitres › periode'),
+      lieux: z.array(z.string()).nullish().transform((v) => v ?? []),
+      images: sansLignesVides(champs(document(image()))),
+    })),
+    sources: sansLignesVides(champs({ titre: texte('sources › titre'), auteur: texteOuVide, annee: nombreOuVide, url: adresse, appuie: texteOuVide })),
+    corrections: sansLignesVides(champs({
+      date: z.coerce.date({ error: '« corrections › date » doit s’écrire 2027-01-04.' }), avant: texte('corrections › avant'), apres: texte('corrections › apres'),
+    })),
+  }).refine((r) => !r.video_longue || r.video_longue.type === 'aucune' || r.video_longue.url, 'l’adresse de la vidéo longue manque. Sans vidéo, effacez « video_longue ».'),
+});
+
+export const collections = { archives, cartes, episodes, series, media, votes, quiz, misesEnAvant, recits };

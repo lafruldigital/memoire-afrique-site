@@ -185,3 +185,24 @@ Demande du fondateur : un fond brun plus clair, une police plus lisible, des cou
 - « L'Afrique n'avait pas d'écriture » : points à placer sur la carte pour l'Égypte et le Cameroun.
 - Épisodes prêts pour le 4 janvier 2027.
 - Nom, adresse, contact et liens des réseaux : [À COMPLÉTER].
+
+## Récits longs (23 décembre 2026, à adopter)
+
+Demande du fondateur : la vidéo courte donne l'essentiel, le site raconte l'histoire complète, comme un livre illustré. Plan validé avant le code.
+
+| Sujet | Décision |
+| --- | --- |
+| Série | « Empires oubliés » seulement (`recits_longs: true` dans la fiche de la série). Un récit pour une autre série bloque la construction. |
+| Fichier | Un fichier Markdown par récit, au même nom que l'épisode. |
+| Adresse | `/episodes/nom/recit/` |
+| Statut | `brouillon` ou `valide`. Un brouillon n'existe que sur l'ordinateur du fondateur : ni page, ni texte, ni image dans la version en ligne. |
+| Page épisode | Inchangée, avec sa transcription. Un bouton s'ajoute sous le résumé. |
+| Renvois | Chaque passage daté renvoie à une source numérotée, avec un lien. La construction le vérifie. |
+| Incertitude | « débattu » en tirets, « incertain » en points : les mêmes traits que sur la page Sources. |
+| Lecture | Fond de coton, sans 3D. Seule la bannière de couverture est en tissu 3D, comme sur l'épisode. |
+| Menu du haut | Il défile avec la couverture. La barre de lecture le remplace : chapitre, sommaire, temps restant, fil d'or. |
+| Carte et frise | Ordinateur : à côté du texte, elles suivent le chapitre. Téléphone et tablette : au début de chaque chapitre. |
+| Carte | Les lieux et un fil dans l'ordre du texte. Aucune frontière, aucune étendue. |
+| Hors périmètre | Aucun paiement, abonnement, compte ou contenu verrouillé. |
+
+**Textes nouveaux, à valider.** « Comment lire ce récit » et ses quatre lignes, « Les historiens ne sont pas d'accord sur ce point. », « Les sources manquent ou se contredisent sur ce point. »

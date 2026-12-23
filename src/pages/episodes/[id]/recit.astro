@@ -1,0 +1,389 @@
+---
+// L'histoire complète d'un épisode, à lire comme un livre illustré. Le texte vient de src/content/recits/.
+import '../../../styles/toile.css';
+import Base from '../../../layouts/Base.astro';
+import Carreau from '../../../components/Carreau.astro';
+import CarteRecit from '../../../components/CarteRecit.astro';
+import FriseRecit from '../../../components/FriseRecit.astro';
+import Icone from '../../../components/Icone.astro';
+import Inscription from '../../../components/Inscription.astro';
+import LecteurVideo from '../../../components/LecteurVideo.astro';
+import PreparerTissu from '../../../components/PreparerTissu.astro';
+import Tissu from '../../../components/Tissu.astro';
+import Voile from '../../../components/Voile.astro';
+import { dateLongue, motifPour, typo } from '../../../donnees/episodes';
+import { DEGRES } from '../../../donnees/recit-texte';
+import { lireRecits, type Recit } from '../../../donnees/recits';
+import { enumerer } from '../../../donnees/reperes';
+
+export const getStaticPaths = async () => [...(await lireRecits()).values()].map((recit) => ({ params: { id: recit.id }, props: { recit } }));
+interface Props { recit: Recit }
+const { recit: r } = Astro.props;
+const d = r.episode.data, serie = r.serie.id, episode = `/episodes/${r.id}/`;
+const n = r.chapitres.length;
+const discute = r.chapitres.some((c) => c.lieux.some((l) => l.conteste));
+---
+
+<Base
+  titre={`${r.titre}, l’histoire complète · Mémoire d’Afrique`}
+  description={r.chapeau.slice(0, 155)}
+  partage={{ image: `/partage/${r.id}.jpg`, alt: `${r.titre}. ${typo(r.serie.data.nom)}, ${r.carreau.etiquette.toLowerCase()}.` }}
+  dates={d.date_publication ? { publie: d.date_publication, modifie: new Date(Math.max(d.date_publication.getTime(), ...r.corrections.map((k) => k.date.getTime()))) } : undefined}
+>
+  <PreparerTissu slot="tete" />
+  <Tissu />
+  <article class="recit" data-recit data-serie={serie} data-minutes={r.minutes}>
+    {r.brouillon && (
+      <aside class="avis-brouillon" aria-label="Brouillon">
+        <p><strong>Récit en brouillon.</strong> Il n’est visible que sur votre ordinateur.</p>
+        {r.aCorriger.length > 0 && <details><summary>À faire avant de valider : {r.aCorriger.length}</summary><ul>{r.aCorriger.map((m) => <li>{typo(m)}</li>)}</ul></details>}
+      </aside>
+    )}
+
+    <header class:list={['couverture', { 'couverture--image': r.image }]}>
+      <div id="entete-episode" class="entete-episode suspendu" data-tissu="banniere" data-serie={serie}>
+        <div class="frise-motif" data-zone="motif" style={`background-image:url('${motifPour(serie, d.numero)}')`} aria-hidden="true"></div>
+        <div class="cartouche" data-zone="texte">
+          <p class="serie"><a href={`/series/${serie}/`}>{typo(r.serie.data.nom)}</a>, {r.carreau.etiquette.toLowerCase()}</p>
+          <h1 class="titre-page">{r.titre}</h1>
+          <p>L’histoire complète</p>
+        </div>
+      </div>
+      <div class="annonce">
+        <p class="chapeau">{r.chapeau}</p>
+        <dl class="fiche-recit">
+          <div><dt>Période</dt><dd>{r.periode}</dd></div>
+          <div><dt>Région</dt><dd>{r.region}</dd></div>
+          <div><dt>Lecture</dt><dd>{r.minutes} min</dd></div>
+        </dl>
+        <p class="commencer"><a class="etiquette-cousue" href="#chapitre-1">Commencer la lecture</a></p>
+      </div>
+      {r.image && <Voile archive={r.image} serie={serie} prioritaire tailles="(min-width: 64rem) 46vw, 100vw" />}
+    </header>
+
+    <div class="coton">
+      {/* Elle reste en haut pendant la lecture : le chapitre en cours, les autres chapitres, et le fil. */}
+      <div class="barre-recit avec-js">
+        <a class="retour" href={episode} aria-label="Retour à l’épisode"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l-7 7 7 7M7.500 12H20"></path></svg></a>
+        <button type="button" class="ou-suis-je" popovertarget="sommaire-recit">
+          <span class="numero-ici">Chapitre 1 sur {n}</span>
+          <b class="titre-ici">{r.chapitres[0]?.titre}</b>
+          <svg viewBox="0 0 16 10" width="16" height="10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6 6-6"></path></svg>
+        </button>
+        <span class="temps-restant">{r.minutes} min</span>
+        <div class="chemin" aria-hidden="true"><i class="tire"></i>{r.chapitres.map(() => <i class="noeud"></i>)}</div>
+      </div>
+      <nav id="sommaire-recit" popover aria-label="Les chapitres">
+        <ol>{r.chapitres.map((c) => <li><a href={`#${c.id}`}><span aria-hidden="true">{c.n}</span>{c.titre}</a></li>)}</ol>
+      </nav>
+
+      <div class="avant-lire">
+        <nav class="sommaire" aria-labelledby="titre-sommaire">
+          <h2 id="titre-sommaire" class="titre-section">Sommaire</h2>
+          <ol>
+            {r.chapitres.map((c) => <li><a href={`#${c.id}`}><span class="no" aria-hidden="true">{c.n}</span><span class="nom">{c.titre}</span>{c.periode && <span class="date">{c.periode.libelle}</span>}</a></li>)}
+          </ol>
+        </nav>
+        <section class="cle" aria-labelledby="titre-cle">
+          <h2 id="titre-cle">Comment lire ce récit</h2>
+          <dl>
+            <div><dt><sup class="appel" aria-hidden="true"><span>1</span></sup><span class="hors-ecran">Un numéro</span></dt><dd>La source du fait. Touchez le numéro pour la voir.</dd></div>
+            <div><dt><span class="degre" data-degre="debattu">{DEGRES.debattu.nom}</span></dt><dd>{DEGRES.debattu.dit}</dd></div>
+            <div><dt><span class="degre" data-degre="incertain">{DEGRES.incertain.nom}</span></dt><dd>{DEGRES.incertain.dit}</dd></div>
+            {discute && <div><dt><i class="point-discute" aria-hidden="true"></i><span class="hors-ecran">Un cercle de points</span></dt><dd>Sur la carte, un lieu dont l’emplacement est discuté.</dd></div>}
+          </dl>
+        </section>
+      </div>
+
+      {r.video && (
+        <section class="video-longue" aria-labelledby="titre-video">
+          <h2 id="titre-video" class="titre-section">La version longue, en vidéo</h2>
+          <LecteurVideo titre={`${r.titre}, version longue`} serie={serie} numero={d.numero} video={r.video} large />
+        </section>
+      )}
+
+      <div class:list={['livre', { 'livre--seul': !r.frise }]}>
+        <div class="pages">
+          {r.chapitres.map((c) => (
+            <section class="chapitre" id={c.id} aria-labelledby={`titre-${c.id}`} data-titre={c.titre}>
+              <header>
+                <span class="numero" style={`background-image:url('${motifPour(serie, d.numero + c.n)}')`} aria-hidden="true">{c.n}</span>
+                <h2 id={`titre-${c.id}`} class="titre-section"><span class="hors-ecran">Chapitre {c.n}. </span>{c.titre}</h2>
+                {c.periode && <p class="quand-ou"><strong>{c.periode.libelle}</strong>{c.lieux.length > 0 && <span>{enumerer(c.lieux.map((l) => l.nom))}</span>}</p>}
+              </header>
+              {r.frise && (
+                <div class="situer">
+                  <CarteRecit chapitres={[c]} taille={[330, 184]} />
+                  <FriseRecit frise={r.frise} actif={c.n} />
+                </div>
+              )}
+              <div class="corps-chapitre">
+                {c.morceaux.map((m) => {
+                  if (m.genre === 'texte') return <Fragment set:html={m.html} />;
+                  const i = c.images[m.rang - 1]!;
+                  return <div class="planche" style={`--forme:${i.fichier.width} / ${i.fichier.height}`}><Voile archive={i} serie={serie} tailles="(min-width: 64rem) 44rem, 100vw" /></div>;
+                })}
+              </div>
+            </section>
+          ))}
+          <p class="fin" aria-hidden="true"><i></i></p>
+        </div>
+        {r.frise && (
+          <aside class="compagnon avec-js" aria-label="La carte et la frise du chapitre">
+            <div class="fixe">
+              <CarteRecit chapitres={r.chapitres} taille={[400, 380]} />
+              <p class="quand-ou"></p>
+              <FriseRecit frise={r.frise} actif={1} liens />
+            </div>
+          </aside>
+        )}
+      </div>
+
+      <section class="ses-sources" aria-labelledby="titre-sources">
+        <h2 id="titre-sources" class="titre-section">Sources</h2>
+        <ol>
+          {r.sources.map((s, i) => {
+            const ou = r.appels.filter((a, k, l) => a.source === i + 1 && l.findIndex((b) => b.source === a.source && b.chapitre === a.chapitre) === k); // un retour par chapitre
+            return (
+              <li id={`source-${i + 1}`}>
+                <p class="source-titre">{s.url ? <a href={s.url} rel="noopener">{s.titre}</a> : s.titre}</p>
+                {(s.auteur || s.annee) && <p class="source-auteur">{[s.auteur, s.annee].filter(Boolean).join(', ')}</p>}
+                {s.appuie && <p class="appuie">{s.appuie}</p>}
+                {ou.length > 0 && <p class="retours">Revenir au texte : {ou.map((a) => <a href={`#${a.id}`} aria-label={`Chapitre ${a.chapitre}, source ${i + 1}`}>chapitre {a.chapitre}</a>)}</p>}
+              </li>
+            );
+          })}
+        </ol>
+        {r.corrections.length > 0 && (
+          <>
+            <h2 class="titre-section">Corrections</h2>
+            <ul class="corrections">
+              {r.corrections.map((k) => (
+                <li>
+                  <p><time datetime={k.date.toISOString().slice(0, 10)}>{dateLongue(k.date)}</time></p>
+                  <p>Avant : <del>{typo(k.avant)}</del></p>
+                  <p>Après : <ins>{typo(k.apres)}</ins></p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+    </div>
+
+    <div id="bulle" class="bulle" popover tabindex="-1" role="dialog">
+      <div class="contenu"></div>
+      <button type="button" class="fermer-bulle" aria-label="Fermer"><Icone nom="fermer" taille={20} /></button>
+    </div>
+  </article>
+
+  <section class="suite" aria-labelledby="titre-suite">
+    <div>
+      <h2 id="titre-suite" class="titre-section">{r.suivant && r.suivant.numero > d.numero ? 'L’épisode suivant' : 'Un autre épisode'}</h2>
+      <p><a href={episode}>Revoir l’épisode et sa vidéo</a></p>
+      <p><a href="/">Retour à la Toile</a></p>
+    </div>
+    {r.suivant && <div class="un" data-grille><Carreau carreau={r.suivant} niveau="h3" as="div" /></div>}
+  </section>
+  <Inscription />
+</Base>
+
+<script>
+  import '../../../scripts/recit';
+</script>
+
+<style is:global>
+  /* Dans le texte : les renvois et les mentions. */
+  .appel { font-size: 1rem; line-height: 0; vertical-align: 0.42em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .appel a, .appel > span { position: relative; display: inline-block; min-width: 1.5rem; margin-left: 0.2rem; padding: 0 0.3rem; background: rgb(50 70 107 / 0.13); line-height: 1.5rem; text-align: center; text-decoration: none; }
+  .appel a::after { content: ''; position: absolute; inset: -0.55em -0.3em; } /* plus facile à toucher */
+  .appel a:hover { background: var(--indigo); color: var(--coton); }
+  .appel--vide { color: var(--terre); text-decoration: line-through; }
+  .degre { margin-left: 0.15em; padding: 0 0.1em; border: 0; border-bottom: 2.5px dashed var(--terre); background: none; color: var(--terre); font: inherit; font-size: 0.92em; font-weight: 600; line-height: 1.25; }
+  .degre[data-degre='incertain'] { border-bottom-style: dotted; }
+  button.degre { position: relative; cursor: pointer; }
+  button.degre::after { content: ''; position: absolute; inset: -0.4em -0.2em; }
+  button.degre:hover { background: var(--terre); color: var(--coton); }
+</style>
+
+<style>
+  /* La page entière est au récit : le menu du haut défile avec la couverture. */
+  :global(body:has(.recit) .entete) { position: relative; }
+  :global(html:has(.recit)) { scroll-padding-top: 5rem; }
+
+  .avis-brouillon { margin: 1rem var(--marge) 0; padding: 0.7rem 1rem; border: 2px dashed var(--or); line-height: 1.45; }
+  .avis-brouillon summary { min-height: 2.5rem; padding-top: 0.4rem; cursor: pointer; font-weight: 600; color: var(--or); }
+  .avis-brouillon li { padding: 0.3rem 0; }
+
+  /* ---------- La couverture ---------- */
+  .couverture { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3.6rem 0; padding-bottom: 2.5rem; }
+  .entete-episode { margin: 1.4rem var(--marge) 0; view-transition-name: episode; }
+  .frise-motif { height: 4.6rem; background-size: auto 9.2rem; }
+  .cartouche { padding: 1rem 1.35rem 1.4rem; container-type: inline-size; }
+  .cartouche p { line-height: 1.35; }
+  .cartouche a { color: inherit; }
+  .serie { font-style: italic; }
+  h1 { font-size: clamp(2rem, 12.4cqi, 5rem); line-height: 1.03; margin: 0.25rem 0 0.6rem; }
+  .annonce { padding-inline: var(--marge); }
+  .chapeau { max-width: 36rem; font-size: 1.3125rem; line-height: 1.5; text-wrap: pretty; }
+  .fiche-recit { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.9rem 1.6rem; max-width: 38rem; margin-top: 1.5rem; }
+  .fiche-recit dt { color: var(--coton-doux); line-height: 1.3; }
+  .fiche-recit dd { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.3125rem; line-height: 1.25; }
+  .commencer { margin-top: 1.7rem; }
+  .couverture :global(.voile-cadre) { height: clamp(14rem, 44svh, 26rem); }
+  .couverture :global(figcaption) { padding-inline: var(--marge); }
+  .couverture > :global(.voile) { margin-top: -1rem; }
+  @media (min-width: 48rem) { .frise-motif { height: 7rem; background-size: auto 14rem; } .cartouche { padding: 1.5rem 2.2rem 2rem; font-size: 1.1875rem; } }
+  @media (min-width: 64rem) {
+    .couverture { padding: 1.9rem 0 3rem; }
+    .couverture--image { grid-template-columns: minmax(0, 1fr) 46vw; grid-template-rows: auto 1fr; column-gap: clamp(2.2rem, 4vw, 4.5rem); }
+    .entete-episode { margin: 0 0 0 var(--marge); }
+    .couverture:not(.couverture--image) .entete-episode { margin-right: var(--marge); }
+    .annonce { padding-right: 0; }
+    .couverture > :global(.voile) { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+    .couverture :global(.voile-cadre) { height: clamp(26rem, calc(100svh - 11rem), 44rem); }
+    .couverture :global(figcaption) { padding-left: 0; }
+  }
+
+  /* ---------- La barre de lecture ---------- */
+  .barre-recit { --p: 0; position: sticky; top: 0; z-index: 15; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 0.6rem; min-height: 4rem; padding: 0 var(--marge) 0.75rem calc(var(--marge) - 0.6rem); background: var(--trame), var(--fond-creux); color: var(--coton); }
+  .retour { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+  .coton .retour { color: var(--or); }
+  .retour svg { transition: translate 300ms var(--ressort); }
+  .retour:hover svg { translate: -4px 0; }
+  .ou-suis-je { display: grid; grid-template-columns: minmax(0, auto) auto; justify-content: start; align-items: center; column-gap: 0.7rem; min-height: 2.9rem; padding: 0; border: 0; background: none; text-align: left; line-height: 1.2; cursor: pointer; }
+  .numero-ici { grid-column: 1; font-size: 1rem; color: var(--coton-doux); }
+  .titre-ici { grid-column: 1; overflow: hidden; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+  .ou-suis-je svg { grid-column: 2; grid-row: 1 / span 2; color: var(--or); transition: translate 300ms var(--ressort); }
+  .ou-suis-je:hover svg { translate: 0 3px; }
+  .temps-restant { font-size: 1rem; color: var(--coton-doux); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .barre-recit :focus-visible { outline-color: var(--or); outline-offset: 0; }
+  /* Le fil : la navette tire l'or d'un chapitre à l'autre. */
+  .chemin { position: absolute; left: 0; right: 0; bottom: 5px; height: 6px; overflow-x: clip; background: linear-gradient(rgb(230 216 191 / 0.35), rgb(230 216 191 / 0.35)) 0 50% / 100% 2px no-repeat; }
+  .tire { position: absolute; inset: 0; background: repeating-linear-gradient(115deg, #f7cd77 0 7px, #bd8524 7px 10px); transform: translateX(calc((var(--p) - 1) * 100%)); }
+  .tire::after { content: ''; position: absolute; right: -6px; top: -4px; width: 34px; height: 14px; background: var(--coton); clip-path: polygon(0 50%, 24% 0, 76% 0, 100% 50%, 76% 100%, 24% 100%); }
+  .noeud { position: absolute; z-index: 2; top: -3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2.5px solid var(--coton-doux); background: var(--fond-creux); transition: background-color 240ms, scale 300ms var(--ressort); }
+  .noeud:first-of-type { margin-left: 0; }
+  .noeud.passe { background: var(--or); border-color: var(--encre); scale: 1.15; }
+  .tire { z-index: 1; }
+  @media (max-width: 29.99rem) { .temps-restant { display: none; } }
+
+  [popover] { border: 0; color: inherit; }
+  #sommaire-recit { position: fixed; inset: 4rem auto auto 0; width: min(30rem, 100vw); max-height: calc(100svh - 9rem); margin: 0; padding: 0.6rem var(--marge) 1.1rem; overflow: auto; background: var(--trame), var(--fond-creux); color: var(--coton); box-shadow: 0 26px 40px rgb(43 27 14 / 0.5); }
+  #sommaire-recit a { display: flex; gap: 0.9rem; align-items: baseline; padding: 0.75rem 0; border-top: 1px solid rgb(230 216 191 / 0.22); color: var(--coton); line-height: 1.3; text-decoration: none; }
+  #sommaire-recit li:first-child a { border-top: 0; }
+  #sommaire-recit a span { flex: none; min-width: 1.2rem; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.3rem; color: var(--or); }
+  #sommaire-recit a:hover, #sommaire-recit .ici a { color: var(--or); }
+  #sommaire-recit .ici a { font-weight: 700; }
+  #sommaire-recit :focus-visible { outline-color: var(--or); }
+
+  /* ---------- Avant de lire ---------- */
+  .avant-lire { display: grid; gap: 2.4rem; padding: 2.2rem var(--marge) 0.5rem; }
+  .sommaire ol { margin-top: 0.7rem; }
+  .sommaire a { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); align-items: baseline; padding: 0.75rem 0; border-top: 1px solid rgb(94 72 54 / 0.35); color: var(--encre); line-height: 1.3; text-decoration: none; transition: translate 300ms var(--ressort); }
+  .sommaire a:hover { translate: 6px 0; }
+  .sommaire .no { grid-row: 1 / span 2; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.7rem; line-height: 1; color: var(--terre); }
+  .sommaire .nom { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.25rem; }
+  .sommaire .date { grid-column: 2; color: var(--encre-douce); }
+  .cle h2 { font-size: 1.1875rem; line-height: 1.3; }
+  .cle dl { display: grid; gap: 0.55rem; margin-top: 0.7rem; }
+  .cle dl > div { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: 0.8rem; align-items: baseline; line-height: 1.4; }
+  .cle .appel { vertical-align: baseline; }
+  .cle .appel span { margin: 0; color: var(--indigo); }
+  .cle .degre { margin: 0; }
+  .point-discute { display: inline-block; width: 15px; height: 15px; border: 3px dotted var(--encre); border-radius: 50%; background: var(--coton); }
+  .video-longue { padding: 2.5rem var(--marge) 0; }
+  .video-longue :global(.lecteur) { max-width: 60rem; margin-top: 1rem; }
+  .video-longue :global(.lecteur figcaption), .video-longue :global(.lecteur figcaption a) { color: var(--encre-douce); }
+
+  /* ---------- Les pages ---------- */
+  .livre { padding: 1rem var(--marge) 3rem; }
+  .chapitre { padding-top: 3.4rem; }
+  .chapitre > header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.9rem; }
+  .chapitre > header .quand-ou { grid-column: 1 / -1; }
+  /* Le numéro est coupé dans l'étoffe de la série. */
+  .numero { display: block; width: max-content; font-family: var(--titres); font-weight: 700; font-size: 5.5rem; line-height: 0.95; color: transparent; background-color: var(--bande); background-size: auto 5.5rem; background-clip: text; -webkit-background-clip: text; }
+  .chapitre h2 { font-size: clamp(1.9rem, 1.4rem + 1.9vw, 3rem); line-height: 1.08; }
+  .quand-ou { margin-top: 0.6rem; line-height: 1.4; color: var(--encre-douce); }
+  .quand-ou :global(strong) { display: block; font-weight: 600; font-size: 1.25rem; color: var(--terre); }
+  .situer { --h-carte: 11.5rem; margin: 1.1rem calc(-1 * var(--marge)) 0; }
+  .situer :global(.frise-recit) { margin-inline: var(--marge); }
+  .corps-chapitre { margin-top: 1.5rem; font-size: 1.25rem; line-height: 1.68; hanging-punctuation: first; }
+  .corps-chapitre > :global(p + p) { margin-top: 1.15rem; }
+  .corps-chapitre > :global(p) { text-wrap: pretty; }
+  .corps-chapitre > :global(p:first-child)::first-letter { float: left; margin: 0.07em 0.09em 0 0; font-family: var(--titres); font-weight: 700; font-size: 3.5em; line-height: 0.76; color: var(--bande); }
+  .corps-chapitre > :global(blockquote) { margin: 1.6rem 0; padding: 0.2rem 0 0.2rem 1.4rem; border-left: 5px solid var(--terre); font-family: var(--titres); font-size: 1.3125rem; line-height: 1.5; }
+  .corps-chapitre > :global(:is(ul, ol)) { margin: 1.15rem 0; padding-left: 1.4rem; list-style: square; }
+  .corps-chapitre > :global(h3) { margin: 1.9rem 0 0.4rem; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.4rem; line-height: 1.25; }
+  .planche { margin: 2rem calc(-1 * var(--marge)); }
+  .planche :global(.voile-cadre) { aspect-ratio: var(--forme); max-height: 76svh; width: min(100%, calc(76svh * (var(--forme)))); margin-inline: auto; }
+  .planche :global(figcaption) { padding-inline: var(--marge); color: var(--encre-douce); }
+  .planche :global(figcaption a) { color: inherit; }
+  /* La fin : la navette posée sur son fil. */
+  .fin { position: relative; height: 1.2rem; margin: 3.4rem 0 0.6rem; background: repeating-linear-gradient(115deg, #c98f2c 0 7px, #8d6118 7px 10px) 0 50% / 100% 4px no-repeat; }
+  .fin i { position: absolute; left: 50%; top: 0; width: 3.4rem; height: 1.2rem; margin-left: -1.7rem; background: var(--bande); clip-path: polygon(0 50%, 20% 0, 80% 0, 100% 50%, 80% 100%, 20% 100%); box-shadow: 0 0 0 8px var(--coton); }
+  .compagnon { display: none; }
+
+  @media (min-width: 48rem) {
+    .situer { --h-carte: 20rem; margin-inline: 0; }
+    .situer :global(.frise-recit) { margin-inline: 0; }
+    .avant-lire { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); max-width: 84rem; margin-inline: auto; padding-block: 3rem 1rem; }
+    .pages, .ses-sources { max-width: 39rem; margin-inline: auto; }
+    .planche { margin-inline: 0; }
+    .planche :global(figcaption) { padding-inline: 0; }
+    .chapitre > header { display: block; }
+    .numero { margin-bottom: 0.35rem; font-size: 8.5rem; line-height: 0.86; background-size: auto 7rem; }
+    .corps-chapitre { font-size: 1.3125rem; }
+  }
+  @media (min-width: 64rem) {
+    .avant-lire { padding-inline: var(--marge); }
+    :global(.js) .livre:not(.livre--seul) { display: grid; grid-template-columns: minmax(0, 39rem) minmax(19rem, 28rem); justify-content: space-between; gap: clamp(2.5rem, 6vw, 7rem); max-width: 84rem; margin-inline: auto; }
+    :global(.js) .livre:not(.livre--seul) .pages { margin: 0; }
+    :global(.js) .situer { display: none; }
+    :global(.js) .compagnon { display: block; padding-top: 3.4rem; }
+    .fixe { --h-carte: min(27rem, calc(100svh - 18.5rem)); position: sticky; top: 5rem; }
+    .fixe .quand-ou { min-height: 3.4rem; }
+    .planche { margin-right: -2.5rem; }
+    .chapitre { padding-top: 4.5rem; }
+    .chapitre:first-child { padding-top: 3.4rem; }
+  }
+
+  /* ---------- Les sources ---------- */
+  .ses-sources { padding: 1.5rem var(--marge) 4rem; }
+  .ses-sources ol { counter-reset: s; margin-top: 0.9rem; }
+  .ses-sources ol li { counter-increment: s; position: relative; padding: 0.9rem 0 0.9rem 2.6rem; border-top: 1px solid rgb(94 72 54 / 0.35); line-height: 1.42; }
+  .ses-sources ol li::before { content: counter(s); position: absolute; left: 0; top: 0.75rem; font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.4rem; line-height: 1.2; color: var(--terre); }
+  .ses-sources li:target { background: rgb(240 185 78 / 0.3); }
+  .source-titre { font-weight: 700; }
+  .source-titre a { display: inline-block; padding-block: 0.15rem; }
+  .appuie { margin-top: 0.25rem; color: var(--encre-douce); }
+  .retours { margin-top: 0.2rem; color: var(--encre-douce); }
+  .retours a { display: inline-block; padding: 0.3rem 0.5rem; }
+  .corrections { margin-top: 0.9rem; }
+  .corrections li { padding: 0.9rem 0; border-top: 1px solid rgb(94 72 54 / 0.35); }
+  .corrections time { font-weight: 700; }
+  ins { text-decoration: none; }
+
+  /* ---------- Une source, sur place ---------- */
+  .bulle { position: fixed; inset: auto 0 calc(4rem + env(safe-area-inset-bottom)); width: auto; margin: 0; padding: 1.1rem 3.4rem 1.2rem var(--marge); background: var(--trame), var(--fond-creux); color: var(--coton); line-height: 1.42; box-shadow: 0 -14px 34px rgb(43 27 14 / 0.45); outline: 0; }
+  .bulle::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: repeating-linear-gradient(115deg, #f7cd77 0 7px, #bd8524 7px 10px); }
+  .bulle :global(p + p) { margin-top: 0.3rem; }
+  .bulle :global(.bulle-nom) { font-family: var(--titres); font-weight: var(--titres-graisse); font-size: 1.25rem; color: var(--or); }
+  .bulle :global(.source-titre) { font-weight: 700; }
+  .bulle :global(.source-auteur), .bulle :global(.appuie) { color: var(--coton-doux); }
+  .bulle :global(.bulle-suite) { margin-top: 0.7rem; }
+  .bulle :global(a) { display: inline-block; padding-block: 0.2rem; color: var(--or); }
+  .bulle :global(:focus-visible) { outline-color: var(--or); }
+  .fermer-bulle { position: absolute; right: 0.4rem; top: 0.6rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; }
+  @media (min-width: 48rem) { .bulle { position: absolute; inset: auto; width: 25rem; padding: 1.2rem 3.2rem 1.3rem 1.4rem; box-shadow: 0 18px 40px rgb(43 27 14 / 0.5); } }
+  @media (prefers-reduced-motion: no-preference) { :global(:root:not(.calme)) .bulle:popover-open { animation: poser-bulle 260ms var(--ressort) both; } }
+  @keyframes poser-bulle { from { opacity: 0; transform: translateY(12px); } }
+
+  /* ---------- La suite ---------- */
+  .suite { display: grid; gap: 1.5rem; padding: 3.2rem var(--marge) 1rem; }
+  .suite a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .suite h2 { margin-bottom: 0.6rem; }
+  .un :global(.carreau) { --h-motif: 9rem; margin: 3px; }
+  .un :global(.motif) { background-size: auto 100% !important; background-position: center !important; background-image: var(--premier) !important; }
+  @media (min-width: 48rem) { .suite { grid-template-columns: 1fr 1fr; gap: 4rem; padding-top: 4.5rem; } }
+</style>

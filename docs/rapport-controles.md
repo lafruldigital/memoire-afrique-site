@@ -185,3 +185,31 @@ Un seul fichier ajouté : l'épisode apparaît sur l'accueil, dans sa série, su
 - L'envoi réel d'un e-mail par Brevo et le vrai contrôle Turnstile.
 - Le test des 5 personnes : trouver un épisode en moins de 30 secondes.
 - La double authentification sur les comptes Cloudflare et GitHub, à activer par le fondateur.
+
+## Récits longs (23 décembre 2026)
+
+Mesures faites en local, sur un récit factice.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Vitesse sur téléphone (Lighthouse) | 100 sur les trois dernières mesures, 98 sur les quatre premières ; accessibilité, bonnes pratiques et référencement 100 |
+| Contenu principal | de 1,1 à 2,3 s, pour 2,5 s au plus |
+| Poids | 41 Ko de JavaScript, 321 Ko au total |
+| Défilement, processeur ralenti 4 fois | 59 images par seconde sur téléphone, 54 sur ordinateur |
+| Accès (axe, 320 à 1440 px, source ouverte ou fermée) | aucun défaut, aucun débordement, aucun texte sous 16 px |
+| Contrastes calculés | 5,24 au plus bas pour 4,5 demandés |
+| Gestes | 23 contrôles sur 23 : source, mention, sommaire, frise, carte, Échap, Tab |
+| Sans JavaScript | tout se lit ; chaque chapitre a sa carte ; un numéro mène à la liste des sources |
+| Animations réduites | aucune animation, aucun voile |
+| Liens internes et ancres | aucun en défaut |
+| Formats | dix, de 320 × 568 à 2560 × 1300 |
+| Récit exigeant | neuf chapitres, titres longs, dates avant notre ère, vidéo longue, correction : mise en page tenue |
+
+**Publication.** Quatre constructions d'essai :
+
+- un vrai brouillon dont l'épisode est publié : ni page, ni texte, ni image dans la version en ligne ;
+- un récit validé mais mal rempli : bloqué, avec six messages qui donnent le chapitre ;
+- un récit pour « Mythe ou réalité ? » : bloqué ;
+- un récit validé dont l'épisode est à venir : il attend, sans rien bloquer.
+
+**Pas encore vérifié** : un vrai téléphone, Safari et Firefox, un lecteur d'écran, une vraie vidéo longue, un vrai récit.
