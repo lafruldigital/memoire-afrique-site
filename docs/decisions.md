@@ -186,7 +186,7 @@ Demande du fondateur : un fond brun plus clair, une police plus lisible, des cou
 - Épisodes prêts pour le 4 janvier 2027.
 - Nom, adresse, contact et liens des réseaux : [À COMPLÉTER].
 
-## Récits longs (23 décembre 2026, à adopter)
+## Récits longs (23 décembre 2026, version adoptée)
 
 Demande du fondateur : la vidéo courte donne l'essentiel, le site raconte l'histoire complète, comme un livre illustré. Plan validé avant le code.
 
